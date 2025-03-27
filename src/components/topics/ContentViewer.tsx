@@ -40,7 +40,7 @@ const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentVie
         </Button>
       )}
       <div 
-        className="prose prose-slate max-w-none dark:prose-invert prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-md prose-code:text-blue-600 dark:prose-code:text-blue-400"
+        className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-semibold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-md prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-md prose-img:shadow-md"
         dangerouslySetInnerHTML={{ __html: content }}
       />
     </div>

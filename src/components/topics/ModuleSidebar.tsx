@@ -1,5 +1,4 @@
-
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Sidebar, 
   SidebarContent, 
@@ -10,7 +9,7 @@ import {
   SidebarMenuButton,
   SidebarTrigger 
 } from '@/components/ui/sidebar';
-import { BookOpen, Lock, ChevronRight } from 'lucide-react';
+import { BookOpen, Lock, ChevronRight, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -36,6 +35,19 @@ const ModuleSidebar = ({
   onSelectLesson,
   isAdmin = false 
 }: ModuleSidebarProps) => {
+  const [openModules, setOpenModules] = useState<number[]>([0]); // Default Module 1 is open
+
+  const toggleModule = (moduleIndex: number) => {
+    setOpenModules(prev => {
+      // If the module is already open, close it
+      if (prev.includes(moduleIndex)) {
+        return prev.filter(idx => idx !== moduleIndex);
+      }
+      // Otherwise, close all other modules and open this one
+      return [moduleIndex];
+    });
+  };
+
   return (
     <Sidebar collapsible="icon">
       <SidebarContent>
@@ -46,7 +58,14 @@ const ModuleSidebar = ({
           <SidebarGroup key={moduleIndex}>
             <SidebarGroupContent>
               <Collapsible 
-                defaultOpen={moduleIndex === activeModuleIndex}
+                open={openModules.includes(moduleIndex)}
+                onOpenChange={(open) => {
+                  if (open) {
+                    toggleModule(moduleIndex);
+                  } else {
+                    setOpenModules(prev => prev.filter(idx => idx !== moduleIndex));
+                  }
+                }}
                 className="w-full"
               >
                 <CollapsibleTrigger asChild>
@@ -55,7 +74,11 @@ const ModuleSidebar = ({
                     className="flex w-full justify-between items-center py-2 px-1 hover:bg-accent"
                   >
                     <span className="text-sm font-medium truncate">Module {moduleIndex + 1}: {module.title}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                    {openModules.includes(moduleIndex) ? (
+                      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                    )}
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>

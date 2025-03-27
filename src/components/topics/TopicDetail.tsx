@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,92 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import ModuleSidebar from './ModuleSidebar';
 import ContentViewer from './ContentViewer';
 import { apiService } from '@/lib/api';
+
+// Rich text sample content with various formatting elements
+const richTextExamples = {
+  heading: `
+    <h1>Headings and Typography</h1>
+    <h2>Secondary Heading (H2)</h2>
+    <h3>Tertiary Heading (H3)</h3>
+    <p>Regular paragraph text with <strong>bold text</strong>, <em>italic text</em>, and <u>underlined text</u>.</p>
+    <blockquote>This is a blockquote for important notes or quotes from sources.</blockquote>
+  `,
+  lists: `
+    <h2>Lists and Organization</h2>
+    <p>Unordered list:</p>
+    <ul>
+      <li>First item with <a href="#">link</a></li>
+      <li>Second item with <code>inline code</code></li>
+      <li>Third item with <strong>emphasis</strong></li>
+    </ul>
+    <p>Ordered list:</p>
+    <ol>
+      <li>First step in the process</li>
+      <li>Second step in the process</li>
+      <li>Third step with nested list:
+        <ul>
+          <li>Sub-item one</li>
+          <li>Sub-item two</li>
+        </ul>
+      </li>
+    </ol>
+  `,
+  code: `
+    <h2>Code Examples</h2>
+    <p>Here's a code snippet in Java:</p>
+    <pre><code>@SpringBootApplication
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+    
+    @Bean
+    public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
+        return args -> {
+            System.out.println("Beans provided by Spring Boot:");
+            Arrays.stream(ctx.getBeanDefinitionNames())
+                  .sorted()
+                  .forEach(System.out::println);
+        };
+    }
+}</code></pre>
+  `,
+  tables: `
+    <h2>Tabular Data</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Annotation</th>
+          <th>Purpose</th>
+          <th>Example</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>@Controller</td>
+          <td>Mark class as web controller</td>
+          <td><code>@Controller public class WebController {}</code></td>
+        </tr>
+        <tr>
+          <td>@RestController</td>
+          <td>Mark class as REST API controller</td>
+          <td><code>@RestController public class ApiController {}</code></td>
+        </tr>
+        <tr>
+          <td>@RequestMapping</td>
+          <td>Map web requests to handler methods</td>
+          <td><code>@RequestMapping("/api/users")</code></td>
+        </tr>
+      </tbody>
+    </table>
+  `,
+  media: `
+    <h2>Media and Visuals</h2>
+    <p>Images can be embedded within lessons:</p>
+    <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=500&auto=format&fit=crop" alt="Coding on a laptop" />
+    <p>Videos can be embedded as well through iframes.</p>
+  `
+};
 
 const topicsData = [
   {
@@ -42,7 +129,7 @@ const topicsData = [
     modules: [
       {
         title: "Getting Started with Spring Boot",
-        lessons: ["Introduction to Spring Framework", "Setting Up Development Environment", "Your First Spring Boot Application"],
+        lessons: ["Introduction to Spring Framework", "Setting Up Development Environment", "Your First Spring Boot Application", "Rich Text Examples"],
         lessonContents: [
           `<h1>Introduction to Spring Framework</h1>
           <p>Spring Framework is a comprehensive framework for enterprise Java. It provides infrastructure support for developing Java applications.</p>
@@ -72,7 +159,14 @@ public class MyApplication {
         SpringApplication.run(MyApplication.class, args);
     }
 }</code></pre>
-          <p>This annotation combines @Configuration, @EnableAutoConfiguration, and @ComponentScan.</p>`
+          <p>This annotation combines @Configuration, @EnableAutoConfiguration, and @ComponentScan.</p>`,
+          
+          // Combined rich text examples
+          `${richTextExamples.heading}
+           ${richTextExamples.lists}
+           ${richTextExamples.code}
+           ${richTextExamples.tables}
+           ${richTextExamples.media}`
         ],
         isLocked: false // First module is free
       },

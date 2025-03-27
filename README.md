@@ -1,69 +1,235 @@
-# Welcome to your Lovable project
 
-## Project info
+# EduNest - Educational Content Platform
 
-**URL**: https://lovable.dev/projects/edc51660-7ad5-48f2-8ebf-b020cdaca7f9
+EduNest is a comprehensive educational content platform built with React frontend and Spring Boot backend. The platform supports nested topics with rich content and role-based access control for content management.
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **Topic Management**: Browse, create, update, and delete educational topics
+- **Rich Content**: Support for markdown, code samples, and multimedia content
+- **Role-Based Access Control**: Different permissions for Admin, Teacher, and Student roles
+- **Responsive Design**: Works on desktop, tablet, and mobile devices
+- **API Documentation**: Comprehensive API docs with curl examples
 
-**Use Lovable**
+## Frontend Technologies
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/edc51660-7ad5-48f2-8ebf-b020cdaca7f9) and start prompting.
+- React
+- TypeScript
+- Tailwind CSS
+- React Router
+- React Query
+- Lucide Icons
+- Shadcn UI Components
 
-Changes made via Lovable will be committed automatically to this repo.
+## Backend Technologies
 
-**Use your preferred IDE**
+The backend is implemented using Spring Boot with the following key technologies:
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+- Java 17
+- Spring Boot 3.x
+- Spring Security with JWT
+- Spring Data JPA
+- PostgreSQL
+- Lombok
+- MapStruct
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Backend Architecture
 
-Follow these steps:
+The backend follows a layered architecture with the following components:
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+1. **Controller Layer**: REST API endpoints
+2. **Service Layer**: Business logic implementation
+3. **Repository Layer**: Data access layer
+4. **Entity Layer**: Domain models
+5. **Security Layer**: Authentication and authorization
+6. **Exception Handling**: Global exception handler
+7. **DTO Layer**: Data transfer objects for API requests/responses
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Spring Boot REST API
 
-# Step 3: Install the necessary dependencies.
-npm i
+### API Base URL
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+https://api.edunest.com/v1
 ```
 
-**Edit a file directly in GitHub**
+### Authentication Endpoints
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+#### Login
 
-**Use GitHub Codespaces**
+```bash
+curl -X POST "https://api.edunest.com/v1/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "admin@example.com",
+    "password": "admin123"
+  }'
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Response:
 
-## What technologies are used for this project?
+```json
+{
+  "status": "success",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 3600,
+    "user": {
+      "id": 1,
+      "username": "admin@example.com",
+      "role": "ADMIN"
+    }
+  }
+}
+```
 
-This project is built with .
+### Topic Endpoints
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+#### Get All Topics
 
-## How can I deploy this project?
+```bash
+curl -X GET "https://api.edunest.com/v1/topics?page=0&size=10&category=Java" \
+  -H "Content-Type: application/json"
+```
 
-Simply open [Lovable](https://lovable.dev/projects/edc51660-7ad5-48f2-8ebf-b020cdaca7f9) and click on Share -> Publish.
+#### Get Topic by ID
 
-## I want to use a custom domain - is that possible?
+```bash
+curl -X GET "https://api.edunest.com/v1/topics/1" \
+  -H "Content-Type: application/json"
+```
 
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+#### Create Topic (Admin/Teacher only)
+
+```bash
+curl -X POST "https://api.edunest.com/v1/topics" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {your_token}" \
+  -d '{
+    "title": "Advanced Spring Security",
+    "description": "Learn how to implement security in Spring applications",
+    "category": "Java",
+    "longDescription": "# Advanced Spring Security\n\nIn this topic...",
+    "duration": "6 weeks",
+    "modules": [
+      {
+        "title": "Introduction to Spring Security",
+        "lessons": ["Basic Concepts", "Authentication vs Authorization"]
+      }
+    ]
+  }'
+```
+
+#### Update Topic (Admin/Teacher only)
+
+```bash
+curl -X PUT "https://api.edunest.com/v1/topics/1" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {your_token}" \
+  -d '{
+    "title": "Updated Title",
+    "description": "Updated description"
+  }'
+```
+
+#### Delete Topic (Admin only)
+
+```bash
+curl -X DELETE "https://api.edunest.com/v1/topics/1" \
+  -H "Authorization: Bearer {your_token}"
+```
+
+### Content Endpoints
+
+#### Get Content for Topic
+
+```bash
+curl -X GET "https://api.edunest.com/v1/topics/1/content" \
+  -H "Content-Type: application/json"
+```
+
+#### Create Content (Admin/Teacher only)
+
+```bash
+curl -X POST "https://api.edunest.com/v1/topics/1/content" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {your_token}" \
+  -d '{
+    "title": "Introduction to Spring Boot",
+    "type": "LESSON",
+    "moduleId": 1,
+    "order": 1,
+    "content": "# Introduction\n\nSpring Boot makes it easy to create...",
+    "contentType": "MARKDOWN"
+  }'
+```
+
+### User Management Endpoints (Admin only)
+
+#### Get All Users
+
+```bash
+curl -X GET "https://api.edunest.com/v1/users?role=TEACHER" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {your_token}"
+```
+
+#### Create User
+
+```bash
+curl -X POST "https://api.edunest.com/v1/users" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {your_token}" \
+  -d '{
+    "username": "john.doe@example.com",
+    "password": "securePassword123",
+    "firstName": "John",
+    "lastName": "Doe",
+    "role": "TEACHER"
+  }'
+```
+
+## Backend Implementation Guide
+
+The backend should implement:
+
+1. **JPA Entities**:
+   - User
+   - Topic
+   - Module
+   - Content
+   - Role
+
+2. **Controllers**:
+   - AuthController
+   - TopicController
+   - ContentController
+   - UserController
+
+3. **Services**:
+   - AuthService
+   - TopicService
+   - ContentService
+   - UserService
+
+4. **Security**:
+   - JWT Authentication
+   - Role-based authorization
+   - Method-level security
+
+5. **Exception Handling**:
+   - Global exception handler
+   - Custom exceptions
+   - Meaningful error responses
+
+## Getting Started
+
+1. Clone the repository
+2. Navigate to the project directory
+3. Install dependencies: `npm install`
+4. Start the development server: `npm run dev`
+5. Open your browser and visit: `http://localhost:8080`
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.

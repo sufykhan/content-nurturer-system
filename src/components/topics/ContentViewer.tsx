@@ -1,0 +1,53 @@
+
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Pencil } from 'lucide-react';
+
+type ContentViewerProps = {
+  content: string;
+  isLocked?: boolean;
+  isAdmin?: boolean;
+  onEditContent?: () => void;
+};
+
+const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentViewerProps) => {
+  if (isLocked && !isAdmin) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 text-center">
+        <div className="rounded-full bg-muted p-3 mb-4">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h3 className="text-lg font-medium mb-2">Premium Content</h3>
+        <p className="text-muted-foreground mb-4">
+          This lesson is only available for enrolled students.
+        </p>
+        <Button>Enroll Now to Unlock</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative p-6">
+      {isAdmin && onEditContent && (
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="absolute top-2 right-2 gap-1"
+          onClick={onEditContent}
+        >
+          <Pencil className="h-3.5 w-3.5" />
+          <span>Edit Content</span>
+        </Button>
+      )}
+      <div 
+        className="prose max-w-none"
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
+    </div>
+  );
+};
+
+export default ContentViewer;
+
+// Need to import Lock at the top
+import { Lock, Pencil } from 'lucide-react';

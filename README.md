@@ -1,459 +1,244 @@
 
-# EduNest - Educational Content Platform
+# Learning Platform
 
-EduNest is a comprehensive educational content platform built with React frontend and Spring Boot backend. The platform supports nested topics with rich content and role-based access control for content management.
+A modern learning platform built with React and TypeScript.
 
-## Features
+## API Contracts
 
-- **Topic Management**: Browse, create, update, and delete educational topics
-- **Rich Content**: Support for markdown, code samples, and multimedia content
-- **Role-Based Access Control**: Different permissions for Admin, Teacher, and Student roles
-- **Responsive Design**: Works on desktop, tablet, and mobile devices
-- **API Documentation**: Comprehensive API docs with curl examples
-
-## Frontend Technologies
-
-- React
-- TypeScript
-- Tailwind CSS
-- React Router
-- React Query
-- Lucide Icons
-- Shadcn UI Components
-
-## Backend Technologies
-
-The backend is implemented using Spring Boot with the following key technologies:
-
-- Java 17
-- Spring Boot 3.x
-- Spring Security with JWT
-- Spring Data JPA
-- PostgreSQL
-- Lombok
-- MapStruct
-
-## Backend Architecture
-
-The backend follows a layered architecture with the following components:
-
-1. **Controller Layer**: REST API endpoints
-2. **Service Layer**: Business logic implementation
-3. **Repository Layer**: Data access layer
-4. **Entity Layer**: Domain models
-5. **Security Layer**: Authentication and authorization
-6. **Exception Handling**: Global exception handler
-7. **DTO Layer**: Data transfer objects for API requests/responses
-
-## API Contract Specification
-
-### Base URL
-
-```
-https://api.edunest.com/v1
-```
+The application uses a RESTful API for communication between the frontend and backend. Below are the API endpoints and their expected request/response formats.
 
 ### Authentication
 
 #### Login
-
-**Endpoint:** `POST /auth/login`
-
-**Request:**
-```json
-{
-  "username": "string",
-  "password": "string"
-}
-```
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "token": "string",
-    "expiresIn": "number",
+- **URL**: `/api/auth/login`
+- **Method**: `POST`
+- **Request Body**:
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "securepassword"
+  }
+  ```
+- **Response**:
+  ```json
+  {
     "user": {
-      "id": "number",
-      "username": "string",
-      "role": "string"
-    }
+      "id": 1,
+      "email": "user@example.com",
+      "firstName": "John",
+      "lastName": "Doe",
+      "role": "student"
+    },
+    "token": "jwt_token_here"
   }
-}
-```
+  ```
 
-#### Refresh Token
-
-**Endpoint:** `POST /auth/refresh`
-
-**Request:**
-```json
-{
-  "refreshToken": "string"
-}
-```
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "token": "string",
-    "refreshToken": "string",
-    "expiresIn": "number"
+#### Register
+- **URL**: `/api/auth/register`
+- **Method**: `POST`
+- **Request Body**:
+  ```json
+  {
+    "email": "newuser@example.com",
+    "password": "securepassword",
+    "firstName": "Jane",
+    "lastName": "Smith"
   }
-}
-```
+  ```
+- **Response**: Same as login response
 
-### Topics
+### Courses
 
-#### Get All Topics
+#### Get All Courses
+- **URL**: `/api/courses`
+- **Method**: `GET`
+- **Response**:
+  ```json
+  [
+    {
+      "id": 1,
+      "title": "Introduction to React",
+      "description": "Learn the basics of React",
+      "category": "Web Development",
+      "students": 1245,
+      "duration": "4 weeks",
+      "instructor": "John Smith",
+      "lastUpdated": "2023-11-15",
+      "image": "https://example.com/image.jpg"
+    },
+    // More courses...
+  ]
+  ```
 
-**Endpoint:** `GET /topics`
-
-**Query Parameters:**
-- page (number, default: 0)
-- size (number, default: 10)
-- category (string, optional)
-- sort (string, default: "id,asc")
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "content": [
-      {
-        "id": "number",
-        "title": "string",
-        "description": "string",
-        "category": "string",
-        "students": "number",
-        "duration": "string",
-        "image": "string",
-        "instructor": "string",
-        "lastUpdated": "string"
-      }
-    ],
-    "pageable": {
-      "pageNumber": "number",
-      "pageSize": "number",
-      "totalPages": "number",
-      "totalElements": "number"
-    }
-  }
-}
-```
-
-#### Get Topic By ID
-
-**Endpoint:** `GET /topics/{id}`
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "title": "string",
-    "description": "string",
-    "longDescription": "string",
-    "category": "string",
-    "students": "number",
-    "duration": "string",
-    "image": "string",
-    "instructor": "string",
-    "lastUpdated": "string",
+#### Get Course by ID
+- **URL**: `/api/courses/:id`
+- **Method**: `GET`
+- **Response**:
+  ```json
+  {
+    "id": 1,
+    "title": "Introduction to React",
+    "description": "Learn the basics of React",
+    "category": "Web Development",
+    "students": 1245,
+    "duration": "4 weeks",
+    "instructor": "John Smith",
+    "lastUpdated": "2023-11-15",
+    "image": "https://example.com/image.jpg",
     "modules": [
       {
-        "id": "number",
-        "title": "string",
+        "id": 1,
+        "title": "Getting Started with React",
+        "isLocked": false,
         "lessons": [
           {
-            "id": "number",
-            "title": "string",
-            "isLocked": "boolean"
-          }
-        ],
-        "isLocked": "boolean"
-      }
+            "id": 1,
+            "title": "Introduction to React"
+          },
+          // More lessons...
+        ]
+      },
+      // More modules...
     ]
   }
-}
-```
+  ```
 
-#### Create Topic
-
-**Endpoint:** `POST /topics`
-
-**Authorization Required:** Admin, Teacher
-
-**Request:**
-```json
-{
-  "title": "string",
-  "description": "string",
-  "longDescription": "string",
-  "category": "string",
-  "duration": "string",
-  "image": "string",
-  "modules": [
+#### Get Module Lessons
+- **URL**: `/api/courses/:courseId/modules/:moduleId/lessons`
+- **Method**: `GET`
+- **Response**:
+  ```json
+  [
     {
-      "title": "string",
-      "lessons": ["string"],
-      "isLocked": "boolean"
-    }
+      "id": 1,
+      "title": "Introduction to React"
+    },
+    {
+      "id": 2,
+      "title": "Setting Up Development Environment"
+    },
+    // More lessons...
   ]
-}
-```
+  ```
 
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "title": "string",
-    "description": "string"
-  },
-  "message": "Topic created successfully"
-}
-```
-
-#### Update Topic
-
-**Endpoint:** `PUT /topics/{id}`
-
-**Authorization Required:** Admin, Teacher
-
-**Request:**
-```json
-{
-  "title": "string",
-  "description": "string",
-  "longDescription": "string",
-  "category": "string",
-  "duration": "string",
-  "image": "string"
-}
-```
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "title": "string",
-    "description": "string"
-  },
-  "message": "Topic updated successfully"
-}
-```
-
-#### Delete Topic
-
-**Endpoint:** `DELETE /topics/{id}`
-
-**Authorization Required:** Admin
-
-**Response:**
-```json
-{
-  "status": "success",
-  "message": "Topic deleted successfully"
-}
-```
-
-### Content
-
-#### Get Content for Lesson
-
-**Endpoint:** `GET /topics/{topicId}/modules/{moduleId}/lessons/{lessonId}/content`
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "title": "string",
-    "content": "string",
-    "contentType": "string",
-    "isLocked": "boolean",
-    "lessonId": "number",
-    "moduleId": "number",
-    "topicId": "number"
+#### Get Lesson Content
+- **URL**: `/api/courses/:courseId/modules/:moduleId/lessons/:lessonId/content`
+- **Method**: `GET`
+- **Response**:
+  ```json
+  {
+    "content": "<h1>Lesson Content</h1><p>This is the lesson content in HTML format.</p><pre><code>// Example code</code></pre>"
   }
-}
-```
+  ```
 
-#### Create/Update Content
+#### Enroll in Course
+- **URL**: `/api/courses/:courseId/enroll`
+- **Method**: `POST`
+- **Headers**: Authorization token required
+- **Response**:
+  ```json
+  {
+    "success": true
+  }
+  ```
 
-**Endpoint:** `POST /topics/{topicId}/modules/{moduleId}/lessons/{lessonId}/content`
+#### Update Lesson Content (Admin only)
+- **URL**: `/api/courses/:courseId/modules/:moduleId/lessons/:lessonId/content`
+- **Method**: `PUT`
+- **Headers**: Authorization token required
+- **Request Body**:
+  ```json
+  {
+    "content": "<h1>Updated Content</h1><p>This is the updated lesson content.</p>"
+  }
+  ```
+- **Response**:
+  ```json
+  {
+    "success": true
+  }
+  ```
 
-**Authorization Required:** Admin, Teacher
+### User
 
-**Request:**
-```json
-{
-  "title": "string",
-  "content": "string",
-  "contentType": "string",
-  "isLocked": "boolean"
-}
-```
+#### Get Current User
+- **URL**: `/api/users/me`
+- **Method**: `GET`
+- **Headers**: Authorization token required
+- **Response**:
+  ```json
+  {
+    "id": 1,
+    "email": "user@example.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "role": "student"
+  }
+  ```
 
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "title": "string"
-  },
-  "message": "Content saved successfully"
-}
-```
+#### Get Enrolled Courses
+- **URL**: `/api/users/enrolled-courses`
+- **Method**: `GET`
+- **Headers**: Authorization token required
+- **Response**:
+  ```json
+  {
+    "courses": [1, 2, 3]
+  }
+  ```
 
-### User Management
+#### Check Enrollment Status
+- **URL**: `/api/users/enrolled/:courseId`
+- **Method**: `GET`
+- **Headers**: Authorization token required
+- **Response**:
+  ```json
+  {
+    "enrolled": true
+  }
+  ```
 
-#### Get All Users
+### App Configuration
 
-**Endpoint:** `GET /users`
-
-**Authorization Required:** Admin
-
-**Query Parameters:**
-- page (number, default: 0)
-- size (number, default: 10)
-- role (string, optional)
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "content": [
-      {
-        "id": "number",
-        "username": "string",
-        "firstName": "string",
-        "lastName": "string",
-        "role": "string"
-      }
-    ],
-    "pageable": {
-      "pageNumber": "number",
-      "pageSize": "number",
-      "totalPages": "number",
-      "totalElements": "number"
+#### Get App Config
+- **URL**: `/api/config`
+- **Method**: `GET`
+- **Response**:
+  ```json
+  {
+    "features": {
+      "enabledFeatures": ["comments", "certificates"],
+      "courseCommentsEnabled": true,
+      "certificatesEnabled": true
+    },
+    "ui": {
+      "primaryColor": "#3b82f6",
+      "logoUrl": "https://example.com/logo.png",
+      "platformName": "Learning Platform"
     }
   }
-}
-```
+  ```
 
-#### Create User
+## Component Architecture
 
-**Endpoint:** `POST /users`
+The application follows a modular component architecture for better maintainability and reusability:
 
-**Authorization Required:** Admin
+- **Layout**: Contains the overall layout components
+- **UI**: Contains shared UI components
+- **Topics**: Contains course and topic-related components
+- **Auth**: Contains authentication-related components
+- **API**: Contains API service layer and HTTP client
 
-**Request:**
-```json
-{
-  "username": "string",
-  "password": "string",
-  "firstName": "string",
-  "lastName": "string",
-  "role": "string"
-}
-```
+## API Integration
 
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "username": "string",
-    "role": "string"
-  },
-  "message": "User created successfully"
-}
-```
+API integration is handled through a service layer that abstracts the API calls:
 
-#### Update User
+1. **httpClient**: Base HTTP client that handles requests, timeouts, and error handling
+2. **Service modules**: Specific services for different domains (courses, users, config)
+3. **API types**: TypeScript types for request/response objects
 
-**Endpoint:** `PUT /users/{id}`
-
-**Authorization Required:** Admin
-
-**Request:**
-```json
-{
-  "firstName": "string",
-  "lastName": "string",
-  "role": "string"
-}
-```
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "id": "number",
-    "username": "string",
-    "role": "string"
-  },
-  "message": "User updated successfully"
-}
-```
-
-#### Delete User
-
-**Endpoint:** `DELETE /users/{id}`
-
-**Authorization Required:** Admin
-
-**Response:**
-```json
-{
-  "status": "success",
-  "message": "User deleted successfully"
-}
-```
-
-## Error Responses
-
-All API endpoints return standardized error responses:
-
-```json
-{
-  "status": "error",
-  "code": "number",
-  "message": "string",
-  "details": "object | null"
-}
-```
-
-Common error codes:
-- 400: Bad Request
-- 401: Unauthorized
-- 403: Forbidden
-- 404: Not Found
-- 500: Internal Server Error
-
-## Getting Started
-
-1. Clone the repository
-2. Navigate to the project directory
-3. Install dependencies: `npm install`
-4. Start the development server: `npm run dev`
-5. Open your browser and visit: `http://localhost:8080`
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+This architecture makes it easy to:
+- Add new API endpoints
+- Handle authentication
+- Mock API responses for testing
+- Reuse API calls across components

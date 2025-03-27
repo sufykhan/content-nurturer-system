@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarTrigger 
 } from '@/components/ui/sidebar';
-import { BookOpen, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Lock, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -55,7 +55,7 @@ const ModuleSidebar = ({
                     className="flex w-full justify-between items-center py-2 px-1 hover:bg-accent"
                   >
                     <span className="text-sm font-medium truncate">Module {moduleIndex + 1}: {module.title}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 transition-transform ui-open:rotate-90" />
+                    <ChevronRight className="h-4 w-4 shrink-0 transition-transform duration-200" />
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>

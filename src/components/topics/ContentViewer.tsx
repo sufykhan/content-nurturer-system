@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Pencil } from 'lucide-react';
@@ -39,7 +40,7 @@ const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentVie
         </Button>
       )}
       <div 
-        className="prose max-w-none"
+        className="prose prose-slate max-w-none dark:prose-invert prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-md prose-code:text-blue-600 dark:prose-code:text-blue-400"
         dangerouslySetInnerHTML={{ __html: content }}
       />
     </div>

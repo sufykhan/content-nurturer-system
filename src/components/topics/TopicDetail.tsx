@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -7,8 +6,8 @@ import { Clock, Users, BookOpen, Award, Calendar } from 'lucide-react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import ModuleSidebar from './ModuleSidebar';
 import ContentViewer from './ContentViewer';
+import { apiService } from '@/lib/api';
 
-// Sample data - would be fetched from API in a real application
 const topicsData = [
   {
     id: 1,
@@ -173,7 +172,10 @@ const TopicDetail = () => {
   };
 
   const handleEnroll = () => {
-    setIsEnrolled(true);
+    // In a real app, this would call an API to enroll the user
+    apiService.enrollUserInCourse(topicId)
+      .then(() => setIsEnrolled(true))
+      .catch(error => console.error("Enrollment failed:", error));
   };
 
   const handleToggleAdmin = () => {
@@ -234,9 +236,9 @@ const TopicDetail = () => {
         </TabsList>
         
         <TabsContent value="content" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-1 border rounded-lg overflow-hidden">
-              <SidebarProvider>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-3 border rounded-lg overflow-hidden h-[calc(100vh-400px)]">
+              <SidebarProvider defaultOpen={true}>
                 <ModuleSidebar 
                   modules={topic.modules}
                   activeModuleIndex={activeModule}
@@ -247,7 +249,7 @@ const TopicDetail = () => {
               </SidebarProvider>
             </div>
             
-            <div className="lg:col-span-3 border rounded-lg min-h-[500px]">
+            <div className="lg:col-span-9 border rounded-lg h-[calc(100vh-400px)] overflow-auto">
               <ContentViewer 
                 content={currentContent}
                 isLocked={topic.modules[activeModule]?.isLocked && !isEnrolled}

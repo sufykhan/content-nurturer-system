@@ -45,182 +45,406 @@ The backend follows a layered architecture with the following components:
 6. **Exception Handling**: Global exception handler
 7. **DTO Layer**: Data transfer objects for API requests/responses
 
-## Spring Boot REST API
+## API Contract Specification
 
-### API Base URL
+### Base URL
 
 ```
 https://api.edunest.com/v1
 ```
 
-### Authentication Endpoints
+### Authentication
 
 #### Login
 
-```bash
-curl -X POST "https://api.edunest.com/v1/auth/login" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "admin@example.com",
-    "password": "admin123"
-  }'
+**Endpoint:** `POST /auth/login`
+
+**Request:**
+```json
+{
+  "username": "string",
+  "password": "string"
+}
 ```
 
-Response:
-
+**Response:**
 ```json
 {
   "status": "success",
   "data": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expiresIn": 3600,
+    "token": "string",
+    "expiresIn": "number",
     "user": {
-      "id": 1,
-      "username": "admin@example.com",
-      "role": "ADMIN"
+      "id": "number",
+      "username": "string",
+      "role": "string"
     }
   }
 }
 ```
 
-### Topic Endpoints
+#### Refresh Token
+
+**Endpoint:** `POST /auth/refresh`
+
+**Request:**
+```json
+{
+  "refreshToken": "string"
+}
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "token": "string",
+    "refreshToken": "string",
+    "expiresIn": "number"
+  }
+}
+```
+
+### Topics
 
 #### Get All Topics
 
-```bash
-curl -X GET "https://api.edunest.com/v1/topics?page=0&size=10&category=Java" \
-  -H "Content-Type: application/json"
+**Endpoint:** `GET /topics`
+
+**Query Parameters:**
+- page (number, default: 0)
+- size (number, default: 10)
+- category (string, optional)
+- sort (string, default: "id,asc")
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "content": [
+      {
+        "id": "number",
+        "title": "string",
+        "description": "string",
+        "category": "string",
+        "students": "number",
+        "duration": "string",
+        "image": "string",
+        "instructor": "string",
+        "lastUpdated": "string"
+      }
+    ],
+    "pageable": {
+      "pageNumber": "number",
+      "pageSize": "number",
+      "totalPages": "number",
+      "totalElements": "number"
+    }
+  }
+}
 ```
 
-#### Get Topic by ID
+#### Get Topic By ID
 
-```bash
-curl -X GET "https://api.edunest.com/v1/topics/1" \
-  -H "Content-Type: application/json"
-```
+**Endpoint:** `GET /topics/{id}`
 
-#### Create Topic (Admin/Teacher only)
-
-```bash
-curl -X POST "https://api.edunest.com/v1/topics" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer {your_token}" \
-  -d '{
-    "title": "Advanced Spring Security",
-    "description": "Learn how to implement security in Spring applications",
-    "category": "Java",
-    "longDescription": "# Advanced Spring Security\n\nIn this topic...",
-    "duration": "6 weeks",
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "title": "string",
+    "description": "string",
+    "longDescription": "string",
+    "category": "string",
+    "students": "number",
+    "duration": "string",
+    "image": "string",
+    "instructor": "string",
+    "lastUpdated": "string",
     "modules": [
       {
-        "title": "Introduction to Spring Security",
-        "lessons": ["Basic Concepts", "Authentication vs Authorization"]
+        "id": "number",
+        "title": "string",
+        "lessons": [
+          {
+            "id": "number",
+            "title": "string",
+            "isLocked": "boolean"
+          }
+        ],
+        "isLocked": "boolean"
       }
     ]
-  }'
+  }
+}
 ```
 
-#### Update Topic (Admin/Teacher only)
+#### Create Topic
 
-```bash
-curl -X PUT "https://api.edunest.com/v1/topics/1" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer {your_token}" \
-  -d '{
-    "title": "Updated Title",
-    "description": "Updated description"
-  }'
+**Endpoint:** `POST /topics`
+
+**Authorization Required:** Admin, Teacher
+
+**Request:**
+```json
+{
+  "title": "string",
+  "description": "string",
+  "longDescription": "string",
+  "category": "string",
+  "duration": "string",
+  "image": "string",
+  "modules": [
+    {
+      "title": "string",
+      "lessons": ["string"],
+      "isLocked": "boolean"
+    }
+  ]
+}
 ```
 
-#### Delete Topic (Admin only)
-
-```bash
-curl -X DELETE "https://api.edunest.com/v1/topics/1" \
-  -H "Authorization: Bearer {your_token}"
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "title": "string",
+    "description": "string"
+  },
+  "message": "Topic created successfully"
+}
 ```
 
-### Content Endpoints
+#### Update Topic
 
-#### Get Content for Topic
+**Endpoint:** `PUT /topics/{id}`
 
-```bash
-curl -X GET "https://api.edunest.com/v1/topics/1/content" \
-  -H "Content-Type: application/json"
+**Authorization Required:** Admin, Teacher
+
+**Request:**
+```json
+{
+  "title": "string",
+  "description": "string",
+  "longDescription": "string",
+  "category": "string",
+  "duration": "string",
+  "image": "string"
+}
 ```
 
-#### Create Content (Admin/Teacher only)
-
-```bash
-curl -X POST "https://api.edunest.com/v1/topics/1/content" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer {your_token}" \
-  -d '{
-    "title": "Introduction to Spring Boot",
-    "type": "LESSON",
-    "moduleId": 1,
-    "order": 1,
-    "content": "# Introduction\n\nSpring Boot makes it easy to create...",
-    "contentType": "MARKDOWN"
-  }'
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "title": "string",
+    "description": "string"
+  },
+  "message": "Topic updated successfully"
+}
 ```
 
-### User Management Endpoints (Admin only)
+#### Delete Topic
+
+**Endpoint:** `DELETE /topics/{id}`
+
+**Authorization Required:** Admin
+
+**Response:**
+```json
+{
+  "status": "success",
+  "message": "Topic deleted successfully"
+}
+```
+
+### Content
+
+#### Get Content for Lesson
+
+**Endpoint:** `GET /topics/{topicId}/modules/{moduleId}/lessons/{lessonId}/content`
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "title": "string",
+    "content": "string",
+    "contentType": "string",
+    "isLocked": "boolean",
+    "lessonId": "number",
+    "moduleId": "number",
+    "topicId": "number"
+  }
+}
+```
+
+#### Create/Update Content
+
+**Endpoint:** `POST /topics/{topicId}/modules/{moduleId}/lessons/{lessonId}/content`
+
+**Authorization Required:** Admin, Teacher
+
+**Request:**
+```json
+{
+  "title": "string",
+  "content": "string",
+  "contentType": "string",
+  "isLocked": "boolean"
+}
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "title": "string"
+  },
+  "message": "Content saved successfully"
+}
+```
+
+### User Management
 
 #### Get All Users
 
-```bash
-curl -X GET "https://api.edunest.com/v1/users?role=TEACHER" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer {your_token}"
+**Endpoint:** `GET /users`
+
+**Authorization Required:** Admin
+
+**Query Parameters:**
+- page (number, default: 0)
+- size (number, default: 10)
+- role (string, optional)
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "content": [
+      {
+        "id": "number",
+        "username": "string",
+        "firstName": "string",
+        "lastName": "string",
+        "role": "string"
+      }
+    ],
+    "pageable": {
+      "pageNumber": "number",
+      "pageSize": "number",
+      "totalPages": "number",
+      "totalElements": "number"
+    }
+  }
+}
 ```
 
 #### Create User
 
-```bash
-curl -X POST "https://api.edunest.com/v1/users" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer {your_token}" \
-  -d '{
-    "username": "john.doe@example.com",
-    "password": "securePassword123",
-    "firstName": "John",
-    "lastName": "Doe",
-    "role": "TEACHER"
-  }'
+**Endpoint:** `POST /users`
+
+**Authorization Required:** Admin
+
+**Request:**
+```json
+{
+  "username": "string",
+  "password": "string",
+  "firstName": "string",
+  "lastName": "string",
+  "role": "string"
+}
 ```
 
-## Backend Implementation Guide
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "username": "string",
+    "role": "string"
+  },
+  "message": "User created successfully"
+}
+```
 
-The backend should implement:
+#### Update User
 
-1. **JPA Entities**:
-   - User
-   - Topic
-   - Module
-   - Content
-   - Role
+**Endpoint:** `PUT /users/{id}`
 
-2. **Controllers**:
-   - AuthController
-   - TopicController
-   - ContentController
-   - UserController
+**Authorization Required:** Admin
 
-3. **Services**:
-   - AuthService
-   - TopicService
-   - ContentService
-   - UserService
+**Request:**
+```json
+{
+  "firstName": "string",
+  "lastName": "string",
+  "role": "string"
+}
+```
 
-4. **Security**:
-   - JWT Authentication
-   - Role-based authorization
-   - Method-level security
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "id": "number",
+    "username": "string",
+    "role": "string"
+  },
+  "message": "User updated successfully"
+}
+```
 
-5. **Exception Handling**:
-   - Global exception handler
-   - Custom exceptions
-   - Meaningful error responses
+#### Delete User
+
+**Endpoint:** `DELETE /users/{id}`
+
+**Authorization Required:** Admin
+
+**Response:**
+```json
+{
+  "status": "success",
+  "message": "User deleted successfully"
+}
+```
+
+## Error Responses
+
+All API endpoints return standardized error responses:
+
+```json
+{
+  "status": "error",
+  "code": "number",
+  "message": "string",
+  "details": "object | null"
+}
+```
+
+Common error codes:
+- 400: Bad Request
+- 401: Unauthorized
+- 403: Forbidden
+- 404: Not Found
+- 500: Internal Server Error
 
 ## Getting Started
 

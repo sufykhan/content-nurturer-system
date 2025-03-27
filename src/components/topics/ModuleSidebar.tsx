@@ -7,10 +7,13 @@ import {
   SidebarGroupContent, 
   SidebarMenu, 
   SidebarMenuItem, 
-  SidebarMenuButton 
+  SidebarMenuButton,
+  SidebarTrigger 
 } from '@/components/ui/sidebar';
-import { BookOpen, Lock } from 'lucide-react';
+import { BookOpen, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Button } from '@/components/ui/button';
 
 type Module = {
   title: string;
@@ -34,40 +37,57 @@ const ModuleSidebar = ({
   isAdmin = false 
 }: ModuleSidebarProps) => {
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
       <SidebarContent>
+        <div className="flex justify-end p-2">
+          <SidebarTrigger />
+        </div>
         {modules.map((module, moduleIndex) => (
           <SidebarGroup key={moduleIndex}>
             <SidebarGroupContent>
-              <div className="text-sm font-medium py-2">
-                Module {moduleIndex + 1}: {module.title}
-              </div>
-              <SidebarMenu>
-                {module.lessons.map((lesson, lessonIndex) => {
-                  const isActive = moduleIndex === activeModuleIndex && lessonIndex === activeLessonIndex;
-                  const isLocked = module.isLocked && !isAdmin;
-                  
-                  return (
-                    <SidebarMenuItem key={lessonIndex}>
-                      <SidebarMenuButton
-                        isActive={isActive}
-                        onClick={() => onSelectLesson(moduleIndex, lessonIndex)}
-                        className={cn(
-                          isLocked && "opacity-60 cursor-not-allowed",
-                          "justify-between"
-                        )}
-                        aria-disabled={isLocked}
-                      >
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="h-4 w-4" />
-                          <span>{lesson}</span>
-                        </div>
-                        {isLocked && <Lock className="h-3.5 w-3.5" />}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
+              <Collapsible 
+                defaultOpen={moduleIndex === activeModuleIndex}
+                className="w-full"
+              >
+                <CollapsibleTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    className="flex w-full justify-between items-center py-2 px-1 hover:bg-accent"
+                  >
+                    <span className="text-sm font-medium truncate">Module {moduleIndex + 1}: {module.title}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 transition-transform ui-open:rotate-90" />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <SidebarMenu>
+                    {module.lessons.map((lesson, lessonIndex) => {
+                      const isActive = moduleIndex === activeModuleIndex && lessonIndex === activeLessonIndex;
+                      const isLocked = module.isLocked && !isAdmin;
+                      
+                      return (
+                        <SidebarMenuItem key={lessonIndex}>
+                          <SidebarMenuButton
+                            isActive={isActive}
+                            onClick={() => onSelectLesson(moduleIndex, lessonIndex)}
+                            className={cn(
+                              isLocked && "opacity-60 cursor-not-allowed",
+                              "justify-between"
+                            )}
+                            aria-disabled={isLocked}
+                            tooltip={lesson}
+                          >
+                            <div className="flex items-center gap-2">
+                              <BookOpen className="h-4 w-4" />
+                              <span>{lesson}</span>
+                            </div>
+                            {isLocked && <Lock className="h-3.5 w-3.5" />}
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </CollapsibleContent>
+              </Collapsible>
             </SidebarGroupContent>
           </SidebarGroup>
         ))}

@@ -1,7 +1,6 @@
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Pencil } from 'lucide-react';
+import { Lock, Pencil } from 'lucide-react';
 
 type ContentViewerProps = {
   content: string;
@@ -48,6 +47,3 @@ const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentVie
 };
 
 export default ContentViewer;
-
-// Need to import Lock at the top
-import { Lock, Pencil } from 'lucide-react';

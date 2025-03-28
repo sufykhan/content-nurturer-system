@@ -6,7 +6,7 @@ import TopicDetail from '@/components/topics/TopicDetail';
 const TopicDetailPage = () => {
   return (
     <Layout>
-      <div className="flex flex-col w-full">
+      <div className="w-full">
         <TopicDetail />
       </div>
     </Layout>

@@ -11,7 +11,6 @@ import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import HelpButton from '@/components/onboarding/HelpButton';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import EnrollmentCTA from '@/components/topics/EnrollmentCTA';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -52,42 +51,36 @@ const CourseContentPage = () => {
 
   return (
     <Layout>
-      <div className="h-[calc(100vh-64px)]">
-        <ResizablePanelGroup direction="horizontal">
-          <ResizablePanel defaultSize={20} minSize={15} maxSize={30} className="border-r h-full">
-            <SidebarProvider defaultOpen={true}>
-              <ScrollArea className="h-full">
-                <div data-tour="sidebar">
-                  <ModuleSidebar 
-                    modules={topic.modules}
-                    activeModuleIndex={activeModuleIndex}
-                    activeLessonIndex={activeLessonIndex}
-                    onSelectLesson={handleSelectLesson}
-                    isAdmin={isAdmin}
-                  />
-                </div>
-              </ScrollArea>
-            </SidebarProvider>
-          </ResizablePanel>
-          
-          <ResizableHandle withHandle />
-          
-          <ResizablePanel defaultSize={80}>
-            <div className="p-6 h-full overflow-auto" data-tour="content-viewer">
-              <ContentViewer 
-                content={currentContent}
-                isLocked={topic.modules[activeModuleIndex]?.isLocked && !isEnrolled}
+      <div className="flex h-[calc(100vh-64px)]">
+        <div className="w-[300px] border-r h-full" data-tour="sidebar">
+          <SidebarProvider defaultOpen={true}>
+            <ScrollArea className="h-full">
+              <ModuleSidebar 
+                modules={topic.modules}
+                activeModuleIndex={activeModuleIndex}
+                activeLessonIndex={activeLessonIndex}
+                onSelectLesson={handleSelectLesson}
                 isAdmin={isAdmin}
               />
-              
-              {topic.modules[activeModuleIndex]?.isLocked && !isEnrolled && (
-                <div className="mt-8" data-tour="enroll-button">
-                  <EnrollmentCTA onEnroll={handleEnroll} />
-                </div>
-              )}
-            </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+            </ScrollArea>
+          </SidebarProvider>
+        </div>
+        
+        <div className="flex-1 overflow-auto">
+          <div className="p-6" data-tour="content-viewer">
+            <ContentViewer 
+              content={currentContent}
+              isLocked={topic.modules[activeModuleIndex]?.isLocked && !isEnrolled}
+              isAdmin={isAdmin}
+            />
+            
+            {topic.modules[activeModuleIndex]?.isLocked && !isEnrolled && (
+              <div className="mt-8" data-tour="enroll-button">
+                <EnrollmentCTA onEnroll={handleEnroll} />
+              </div>
+            )}
+          </div>
+        </div>
       </div>
       
       {/* Help button & Onboarding Tour */}

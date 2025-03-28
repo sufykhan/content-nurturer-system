@@ -1,9 +1,8 @@
 
 import React from 'react';
+import { SidebarProvider } from '@/components/ui/sidebar';
 import ModuleSidebar from './ModuleSidebar';
 import ContentViewer from './ContentViewer';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 
 type Module = {
   title: string;
@@ -36,33 +35,27 @@ const TopicContent = ({
     "<p>No content available for this lesson.</p>";
 
   return (
-    <div className="h-[calc(100vh-400px)]">
-      <ResizablePanelGroup direction="horizontal">
-        <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg">
-          <ScrollArea className="h-full">
-            <ModuleSidebar 
-              modules={modules}
-              activeModuleIndex={activeModule}
-              activeLessonIndex={activeLesson}
-              onSelectLesson={onSelectLesson}
-              isAdmin={isAdmin}
-            />
-          </ScrollArea>
-        </ResizablePanel>
-        
-        <ResizableHandle withHandle />
-        
-        <ResizablePanel defaultSize={75}>
-          <div className="border rounded-lg h-full overflow-auto">
-            <ContentViewer 
-              content={currentContent}
-              isLocked={modules[activeModule]?.isLocked && !isEnrolled}
-              isAdmin={isAdmin}
-              onEditContent={onEditContent}
-            />
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="lg:col-span-3 border rounded-lg overflow-hidden h-[calc(100vh-400px)]">
+        <SidebarProvider defaultOpen={true}>
+          <ModuleSidebar 
+            modules={modules}
+            activeModuleIndex={activeModule}
+            activeLessonIndex={activeLesson}
+            onSelectLesson={onSelectLesson}
+            isAdmin={isAdmin}
+          />
+        </SidebarProvider>
+      </div>
+      
+      <div className="lg:col-span-9 border rounded-lg h-[calc(100vh-400px)] overflow-auto">
+        <ContentViewer 
+          content={currentContent}
+          isLocked={modules[activeModule]?.isLocked && !isEnrolled}
+          isAdmin={isAdmin}
+          onEditContent={onEditContent}
+        />
+      </div>
     </div>
   );
 };

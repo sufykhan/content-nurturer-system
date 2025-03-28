@@ -1,6 +1,5 @@
-
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Clock, Users, BookOpen, Award, Calendar } from 'lucide-react';
@@ -9,7 +8,6 @@ import ModuleSidebar from './ModuleSidebar';
 import ContentViewer from './ContentViewer';
 import { apiService } from '@/lib/api';
 
-// Rich text sample content with various formatting elements
 const richTextExamples = {
   heading: `
     <h1>Headings and Typography</h1>
@@ -95,7 +93,7 @@ public class Application {
   `
 };
 
-const topicsData = [
+export const topicsData = [
   {
     id: 1,
     title: "Introduction to Spring Boot",
@@ -161,14 +159,13 @@ public class MyApplication {
 }</code></pre>
           <p>This annotation combines @Configuration, @EnableAutoConfiguration, and @ComponentScan.</p>`,
           
-          // Combined rich text examples
           `${richTextExamples.heading}
            ${richTextExamples.lists}
            ${richTextExamples.code}
            ${richTextExamples.tables}
            ${richTextExamples.media}`
         ],
-        isLocked: false // First module is free
+        isLocked: false
       },
       {
         title: "Spring Boot Core Concepts",
@@ -192,7 +189,7 @@ public class UserService {
           `<h1>Spring Boot Starters</h1>
           <p>Starters are a set of convenient dependency descriptors that you can include in your application.</p>`
         ],
-        isLocked: true // Premium module
+        isLocked: true
       },
       {
         title: "Building RESTful APIs",
@@ -236,27 +233,23 @@ public class UserController {
         isLocked: true
       }
     ]
-  },
-  // Other topics would be defined here
+  }
 ];
 
 const TopicDetail = () => {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const topicId = parseInt(id || '1');
   
-  // Find the topic by ID (in a real application, this would be fetched from an API)
   const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
 
-  // State for tracking which lesson is currently active
   const [activeModule, setActiveModule] = useState(0);
   const [activeLesson, setActiveLesson] = useState(0);
   
-  // Mock user state - in a real app, this would come from authentication
   const [isAdmin, setIsAdmin] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
 
   const handleSelectLesson = (moduleIndex: number, lessonIndex: number) => {
-    // If lesson is locked and user is not admin or enrolled, do nothing
     if (topic.modules[moduleIndex].isLocked && !isAdmin && !isEnrolled) {
       return;
     }
@@ -266,7 +259,6 @@ const TopicDetail = () => {
   };
 
   const handleEnroll = () => {
-    // In a real app, this would call an API to enroll the user
     apiService.enrollUserInCourse(topicId)
       .then(() => setIsEnrolled(true))
       .catch(error => console.error("Enrollment failed:", error));
@@ -277,11 +269,13 @@ const TopicDetail = () => {
   };
 
   const handleEditContent = () => {
-    // This would open a rich text editor in a real application
     alert("Edit functionality would open a rich text editor");
   };
 
-  // Get the current lesson content
+  const handleFullscreenCourse = () => {
+    navigate(`/course/${topicId}/${activeModule}/${activeLesson}`);
+  };
+
   const currentContent = 
     topic.modules[activeModule]?.lessonContents?.[activeLesson] || 
     "<p>No content available for this lesson.</p>";
@@ -314,10 +308,12 @@ const TopicDetail = () => {
           </div>
         </div>
 
-        {/* Admin toggle (would be role-based in a real app) */}
-        <div className="mb-4">
+        <div className="mb-4 flex gap-2">
           <Button variant="outline" onClick={handleToggleAdmin}>
             {isAdmin ? "Switch to User View" : "Switch to Admin View"}
+          </Button>
+          <Button variant="default" onClick={handleFullscreenCourse}>
+            View Full Screen Course
           </Button>
         </div>
       </div>

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { useParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Clock, Users, BookOpen, Award, Calendar } from 'lucide-react';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import ModuleSidebar from './ModuleSidebar';
-import ContentViewer from './ContentViewer';
 import { apiService } from '@/lib/api';
+import TopicHeader from './TopicHeader';
+import TopicContent from './TopicContent';
+import TopicOverview from './TopicOverview';
+import TopicResources from './TopicResources';
+import EnrollmentCTA from './EnrollmentCTA';
 
-const richTextExamples = {
+export const richTextExamples = {
   heading: `
     <h1>Headings and Typography</h1>
     <h2>Secondary Heading (H2)</h2>
@@ -237,7 +237,6 @@ public class UserController {
 ];
 
 const TopicDetail = () => {
-  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const topicId = parseInt(id || '1');
   
@@ -272,51 +271,15 @@ const TopicDetail = () => {
     alert("Edit functionality would open a rich text editor");
   };
 
-  const handleFullscreenCourse = () => {
-    navigate(`/course/${topicId}/${activeModule}/${activeLesson}`);
-  };
-
-  const currentContent = 
-    topic.modules[activeModule]?.lessonContents?.[activeLesson] || 
-    "<p>No content available for this lesson.</p>";
-
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-6">
-        <div className="rounded-lg overflow-hidden mb-6">
-          <img 
-            src={topic.image} 
-            alt={topic.title}
-            className="w-full h-64 sm:h-80 object-cover"
-          />
-        </div>
-        
-        <h1 className="text-3xl font-bold mb-4">{topic.title}</h1>
-        
-        <div className="flex flex-wrap gap-4 mb-6">
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Users className="h-4 w-4" />
-            <span>{topic.students} students</span>
-          </div>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Clock className="h-4 w-4" />
-            <span>{topic.duration}</span>
-          </div>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Calendar className="h-4 w-4" />
-            <span>Last updated: {topic.lastUpdated}</span>
-          </div>
-        </div>
-
-        <div className="mb-4 flex gap-2">
-          <Button variant="outline" onClick={handleToggleAdmin}>
-            {isAdmin ? "Switch to User View" : "Switch to Admin View"}
-          </Button>
-          <Button variant="default" onClick={handleFullscreenCourse}>
-            View Full Screen Course
-          </Button>
-        </div>
-      </div>
+      <TopicHeader 
+        topic={topic}
+        isAdmin={isAdmin}
+        activeModule={activeModule}
+        activeLesson={activeLesson}
+        onToggleAdmin={handleToggleAdmin}
+      />
 
       <Tabs defaultValue="content" className="space-y-4">
         <TabsList>
@@ -326,75 +289,28 @@ const TopicDetail = () => {
         </TabsList>
         
         <TabsContent value="content" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-3 border rounded-lg overflow-hidden h-[calc(100vh-400px)]">
-              <SidebarProvider defaultOpen={true}>
-                <ModuleSidebar 
-                  modules={topic.modules}
-                  activeModuleIndex={activeModule}
-                  activeLessonIndex={activeLesson}
-                  onSelectLesson={handleSelectLesson}
-                  isAdmin={isAdmin}
-                />
-              </SidebarProvider>
-            </div>
-            
-            <div className="lg:col-span-9 border rounded-lg h-[calc(100vh-400px)] overflow-auto">
-              <ContentViewer 
-                content={currentContent}
-                isLocked={topic.modules[activeModule]?.isLocked && !isEnrolled}
-                isAdmin={isAdmin}
-                onEditContent={handleEditContent}
-              />
-            </div>
-          </div>
+          <TopicContent 
+            modules={topic.modules}
+            activeModule={activeModule}
+            activeLesson={activeLesson}
+            isAdmin={isAdmin}
+            isEnrolled={isEnrolled}
+            onSelectLesson={handleSelectLesson}
+            onEditContent={handleEditContent}
+          />
         </TabsContent>
         
-        <TabsContent value="overview" className="prose max-w-none">
-          <div dangerouslySetInnerHTML={{ __html: 
-            topic.longDescription
-              .replace(/^# (.*$)/gm, '<h1 class="text-2xl font-bold mt-6 mb-4">$1</h1>')
-              .replace(/^## (.*$)/gm, '<h2 class="text-xl font-bold mt-5 mb-3">$1</h2>')
-              .replace(/^- (.*$)/gm, '<li class="ml-6">$1</li>')
-              .replace(/^\n+/gm, '</ul><ul>')
-          }} />
+        <TabsContent value="overview">
+          <TopicOverview longDescription={topic.longDescription} />
         </TabsContent>
         
         <TabsContent value="resources">
-          <div className="space-y-4">
-            <p>Additional learning materials and resources for this topic:</p>
-            <ul className="space-y-2">
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-blue-500 rounded-full"></span>
-                <span>Spring Boot Documentation</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-blue-500 rounded-full"></span>
-                <span>Sample Code Repository (GitHub)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-blue-500 rounded-full"></span>
-                <span>Exercise Worksheets (PDF)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-blue-500 rounded-full"></span>
-                <span>Related Articles and Research Papers</span>
-              </li>
-            </ul>
-          </div>
+          <TopicResources />
         </TabsContent>
       </Tabs>
       
       {!isEnrolled && (
-        <div className="mt-8 p-6 border rounded-lg bg-muted/50">
-          <h2 className="text-xl font-bold mb-4">Enroll in this Course</h2>
-          <p className="text-muted-foreground mb-6">
-            Gain access to all modules, lessons, and resources.
-          </p>
-          <Button size="lg" onClick={handleEnroll}>
-            Enroll Now (Free)
-          </Button>
-        </div>
+        <EnrollmentCTA onEnroll={handleEnroll} />
       )}
     </div>
   );

@@ -76,6 +76,7 @@ const ModuleSidebar = ({
                       <Button 
                         variant="ghost" 
                         className="flex w-full justify-between items-center py-2 px-1 hover:bg-accent"
+                        data-tour={moduleIndex === 0 ? "module-toggle" : undefined}
                       >
                         <span className="text-sm font-medium truncate">Module {moduleIndex + 1}: {module.title}</span>
                         {openModules.includes(moduleIndex) ? (

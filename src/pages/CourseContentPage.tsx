@@ -1,12 +1,16 @@
 
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import ModuleSidebar from '@/components/topics/ModuleSidebar';
 import ContentViewer from '@/components/topics/ContentViewer';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { topicsData } from '@/components/topics/TopicDetail';
+import OnboardingTour from '@/components/onboarding/OnboardingTour';
+import HelpButton from '@/components/onboarding/HelpButton';
+import { useOnboarding } from '@/hooks/useOnboarding';
+import EnrollmentCTA from '@/components/topics/EnrollmentCTA';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -15,9 +19,13 @@ const CourseContentPage = () => {
     lessonIndex?: string;
   }>();
   
+  const navigate = useNavigate();
   const topicId = parseInt(id || '1');
   const activeModuleIndex = parseInt(moduleIndex);
   const activeLessonIndex = parseInt(lessonIndex);
+  
+  // Onboarding functionality
+  const { showOnboarding, startOnboarding, closeOnboarding } = useOnboarding();
   
   // Find the topic by ID
   const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
@@ -27,9 +35,13 @@ const CourseContentPage = () => {
   const isEnrolled = false;
 
   const handleSelectLesson = (newModuleIndex: number, newLessonIndex: number) => {
-    // In a real app, you would use navigation here to update the URL
-    // For now, we're just logging
-    console.log(`Selected module ${newModuleIndex}, lesson ${newLessonIndex}`);
+    // Update the URL with new module and lesson indices
+    navigate(`/course/${topicId}/${newModuleIndex}/${newLessonIndex}`);
+  };
+
+  const handleEnroll = () => {
+    console.log(`Enrolling in course ${topicId}`);
+    // In a real app, this would make an API call to enroll the user
   };
 
   // Get the current lesson content
@@ -40,7 +52,7 @@ const CourseContentPage = () => {
   return (
     <Layout>
       <div className="flex h-[calc(100vh-64px)]">
-        <div className="w-[300px] border-r h-full">
+        <div className="w-[300px] border-r h-full" data-tour="sidebar">
           <SidebarProvider defaultOpen={true}>
             <ScrollArea className="h-full">
               <ModuleSidebar 
@@ -55,13 +67,25 @@ const CourseContentPage = () => {
         </div>
         
         <div className="flex-1 overflow-auto">
-          <ContentViewer 
-            content={currentContent}
-            isLocked={topic.modules[activeModuleIndex]?.isLocked && !isEnrolled}
-            isAdmin={isAdmin}
-          />
+          <div className="p-6" data-tour="content-viewer">
+            <ContentViewer 
+              content={currentContent}
+              isLocked={topic.modules[activeModuleIndex]?.isLocked && !isEnrolled}
+              isAdmin={isAdmin}
+            />
+            
+            {topic.modules[activeModuleIndex]?.isLocked && !isEnrolled && (
+              <div className="mt-8" data-tour="enroll-button">
+                <EnrollmentCTA onEnroll={handleEnroll} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
+      
+      {/* Help button & Onboarding Tour */}
+      <HelpButton onClick={startOnboarding} />
+      <OnboardingTour isOpen={showOnboarding} onClose={closeOnboarding} />
     </Layout>
   );
 };

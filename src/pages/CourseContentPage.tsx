@@ -6,7 +6,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import ModuleSidebar from '@/components/topics/ModuleSidebar';
 import ContentViewer from '@/components/topics/ContentViewer';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { topicsData } from '@/components/topics/TopicDetail';
+import { topicsData } from '@/data/topicsData';
 import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import HelpButton from '@/components/onboarding/HelpButton';
 import { useOnboarding } from '@/hooks/useOnboarding';

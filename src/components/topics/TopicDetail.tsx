@@ -8,7 +8,7 @@ import TopicContent from './TopicContent';
 import TopicOverview from './TopicOverview';
 import TopicResources from './TopicResources';
 import EnrollmentCTA from './EnrollmentCTA';
-import { topicsData } from './TopicDetail';
+import { topicsData } from '@/data/topicsData';
 
 const TopicDetail = () => {
   const { id } = useParams<{ id: string }>();

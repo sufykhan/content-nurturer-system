@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Edit } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
@@ -11,6 +11,10 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   isAdmin,
   onEditContent
 }) => {
+  useEffect(() => {
+    console.log("Content received in LessonContent:", content ? `${content.substring(0, 100)}...` : "No content");
+  }, [content]);
+
   if (isLocked) {
     return (
       <div className="flex flex-col items-center justify-center h-full p-6 text-center">
@@ -18,6 +22,26 @@ const LessonContent: React.FC<LessonViewerProps> = ({
         <h3 className="text-xl font-semibold mb-2">Content Locked</h3>
         <p className="text-muted-foreground max-w-md mb-6">
           This content is locked. Please enroll in the course to access it.
+        </p>
+      </div>
+    );
+  }
+
+  if (!content || content.trim() === '') {
+    return (
+      <div className="flex flex-col items-center justify-center h-full p-6 text-center">
+        <h3 className="text-xl font-semibold mb-2">No Content Available</h3>
+        <p className="text-muted-foreground max-w-md mb-6">
+          This lesson doesn't have any content yet.
+          {isAdmin && onEditContent && (
+            <Button 
+              variant="link" 
+              onClick={onEditContent}
+              className="ml-2"
+            >
+              Add Content
+            </Button>
+          )}
         </p>
       </div>
     );

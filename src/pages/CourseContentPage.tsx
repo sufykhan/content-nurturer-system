@@ -1,5 +1,5 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import CourseLayout from '@/components/layouts/CourseLayout';
@@ -10,6 +10,7 @@ import { useOnboarding } from '@/hooks/useOnboarding';
 import { useCourseNavigation } from '@/hooks/useCourseNavigation';
 import { topicsData } from '@/data/topicsData';
 import { getRichTextExample } from '@/lib/richTextContent';
+import { toast } from "@/components/ui/use-toast";
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -25,20 +26,39 @@ const CourseContentPage = () => {
   
   // Find the topic by ID
   const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
+  const [contentLoaded, setContentLoaded] = useState(false);
 
   // Mock user state - in a real app, this would come from authentication
-  const isAdmin = false;
-  const isEnrolled = false;
+  const isAdmin = true; // Set to true for testing purposes
+  const isEnrolled = true; // Set to true for testing purposes
 
   // Add rich text example to the first lesson if it doesn't exist
   useEffect(() => {
     // This is just for demo purposes - in a real app, content would come from the API
-    if (topic.modules[0] && (!topic.modules[0].lessonContents || !topic.modules[0].lessonContents[0])) {
-      if (!topic.modules[0].lessonContents) {
-        topic.modules[0].lessonContents = [];
-      }
-      topic.modules[0].lessonContents[0] = getRichTextExample();
+    console.log("Topic modules:", topic.modules);
+    
+    if (topic.modules.length > 0) {
+      topic.modules.forEach((module, moduleIndex) => {
+        if (!module.lessonContents) {
+          module.lessonContents = [];
+        }
+        
+        module.lessons.forEach((lesson, lessonIndex) => {
+          if (!module.lessonContents[lessonIndex]) {
+            if (moduleIndex === 0 && lessonIndex === 0) {
+              module.lessonContents[lessonIndex] = getRichTextExample();
+              console.log("Added rich text example to first lesson");
+            } else {
+              module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
+              console.log(`Added placeholder content for ${module.title} - ${lesson}`);
+            }
+          }
+        });
+      });
     }
+    
+    setContentLoaded(true);
+    console.log("Content loading completed");
   }, [topic]);
 
   // Onboarding functionality
@@ -49,13 +69,25 @@ const CourseContentPage = () => {
     activeModuleIndex, 
     activeLessonIndex, 
     handleSelectLesson,
-    isLessonLocked
+    isLessonLocked,
+    currentContent
   } = useCourseNavigation(topic.modules, {
     initialModuleIndex,
     initialLessonIndex,
     isAdmin,
     isEnrolled
   });
+
+  useEffect(() => {
+    console.log("Current content:", currentContent ? `${currentContent.substring(0, 100)}...` : "No content");
+    
+    if (contentLoaded && (!currentContent || currentContent.trim() === "<p>No content available for this lesson.</p>")) {
+      toast({
+        title: "Content Notice",
+        description: "This lesson doesn't have content yet. Select another lesson or add content if you're an admin.",
+      });
+    }
+  }, [currentContent, contentLoaded]);
 
   const handleEnroll = () => {
     console.log(`Enrolling in course ${topicId}`);
@@ -69,6 +101,10 @@ const CourseContentPage = () => {
 
   const handleEditContent = () => {
     console.log("Edit content functionality would go here");
+    toast({
+      title: "Edit Content",
+      description: "Content editing feature will be implemented soon.",
+    });
   };
 
   return (

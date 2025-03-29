@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Edit, Eye } from 'lucide-react';
@@ -20,11 +21,10 @@ const LessonContent: React.FC<LessonViewerProps> = ({
 
   // Configure marked to enable all required markdown features
   useEffect(() => {
-    // Enable GFM (GitHub Flavored Markdown) which includes tables, strikethrough, etc.
+    // Enable GFM (GitHub Flavored Markdown)
     marked.setOptions({
       gfm: true,
       breaks: true,
-      tables: true,
     });
   }, []);
 

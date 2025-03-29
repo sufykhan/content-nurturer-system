@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,7 +19,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
   const [previewContent, setPreviewContent] = useState('');
   
-  // Update preview content when content or mode changes
   useEffect(() => {
     updatePreviewContent();
   }, [content, editorMode]);
@@ -45,8 +43,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const handleSave = async () => {
     let finalContent = content;
     
-    // If in markdown mode, don't convert to HTML when saving
-    // We'll keep it as markdown and convert only for display
     if (editorMode === 'markdown') {
       finalContent = content;
       console.log("Saving markdown content:", finalContent.substring(0, 100) + "...");
@@ -168,7 +164,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <div>
                   <p><code>[Link text](https://example.com)</code></p>
                   <p><code>![Image alt](image-url.jpg)</code></p>
-                  <p><code>{"> Blockquote text"}</code></p>
+                  <p><code>{'> Blockquote text'}</code></p>
                   <p><code>```code block```</code></p>
                   <p><code>| Table | Header |</code><br/><code>|-------|--------|</code><br/><code>| Cell  | Cell   |</code></p>
                 </div>

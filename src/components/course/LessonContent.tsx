@@ -62,17 +62,19 @@ const LessonContent: React.FC<LessonViewerProps> = ({
           </Button>
         </div>
       )}
-      <div 
-        className="prose prose-sm sm:prose lg:prose-lg max-w-none p-6 prose-headings:font-semibold prose-headings:text-primary
-                  prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-md prose-img:shadow-md
-                  prose-pre:bg-slate-100 dark:prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-lg
-                  prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
-                  prose-strong:font-bold prose-strong:text-primary-800 prose-code:text-rose-500 dark:prose-code:text-rose-400
-                  prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
-                  prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
-                  dark:prose-invert"
-        dangerouslySetInnerHTML={{ __html: content }}
-      />
+      <Card className="overflow-hidden">
+        <div 
+          className="prose prose-sm sm:prose lg:prose-lg max-w-none p-6 prose-headings:font-semibold prose-headings:text-primary
+                    prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-md prose-img:shadow-md
+                    prose-pre:bg-slate-100 dark:prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-lg
+                    prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
+                    prose-strong:font-bold prose-strong:text-primary-800 prose-code:text-rose-500 dark:prose-code:text-rose-400
+                    prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
+                    prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
+                    dark:prose-invert"
+          dangerouslySetInnerHTML={{ __html: content }}
+        />
+      </Card>
     </div>
   );
 };

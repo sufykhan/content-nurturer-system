@@ -45,9 +45,11 @@ const CourseContentPage = () => {
         
         module.lessons.forEach((lesson, lessonIndex) => {
           if (!module.lessonContents[lessonIndex]) {
+            // For the first lesson of the first module, add the rich text example
             if (moduleIndex === 0 && lessonIndex === 0) {
-              module.lessonContents[lessonIndex] = getRichTextExample();
-              console.log("Added rich text example to first lesson");
+              const richTextContent = getRichTextExample();
+              module.lessonContents[lessonIndex] = richTextContent;
+              console.log("Added rich text example to first lesson:", richTextContent.substring(0, 100));
             } else {
               module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
               console.log(`Added placeholder content for ${module.title} - ${lesson}`);

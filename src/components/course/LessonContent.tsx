@@ -25,8 +25,18 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     // If it's markdown content, convert it to HTML for display
     if (isMarkdownContent && content) {
       try {
-        const htmlContent = marked(content);
-        setDisplayContent(htmlContent);
+        // Use async/await properly with marked
+        const convertMarkdown = async () => {
+          try {
+            const htmlContent = await marked.parse(content);
+            setDisplayContent(htmlContent);
+          } catch (error) {
+            console.error('Error parsing markdown:', error);
+            setDisplayContent(content); // Fallback to raw content on error
+          }
+        };
+        
+        convertMarkdown();
       } catch (error) {
         console.error('Error parsing markdown:', error);
         setDisplayContent(content); // Fallback to raw content on error
@@ -52,7 +62,8 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     // If it's markdown, convert to HTML for display
     if (isMarkdownContent) {
       try {
-        const htmlContent = marked(newContent);
+        // Use async/await properly with marked
+        const htmlContent = await marked.parse(newContent);
         setDisplayContent(htmlContent);
       } catch (error) {
         console.error('Error parsing markdown:', error);

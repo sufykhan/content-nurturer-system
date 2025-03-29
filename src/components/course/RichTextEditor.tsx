@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
@@ -18,12 +18,31 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [content, setContent] = useState(initialContent || '');
   const [activeTab, setActiveTab] = useState<string>('edit');
   const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
-
+  const [previewContent, setPreviewContent] = useState('');
+  
+  // Update preview content when content or mode changes
+  useEffect(() => {
+    updatePreviewContent();
+  }, [content, editorMode]);
+  
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
   };
 
-  const handleSave = () => {
+  const updatePreviewContent = async () => {
+    if (editorMode === 'html') {
+      setPreviewContent(content);
+    } else {
+      try {
+        const htmlContent = await marked.parse(content);
+        setPreviewContent(htmlContent);
+      } catch (error) {
+        setPreviewContent(`<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`);
+      }
+    }
+  };
+
+  const handleSave = async () => {
     let finalContent = content;
     
     // If in markdown mode, convert markdown to HTML before saving
@@ -43,6 +62,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }
     
     onSave(finalContent);
+    
     toast({
       title: "Content Saved",
       description: "The lesson content has been saved successfully.",
@@ -55,19 +75,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       title: `Switched to ${editorMode === 'html' ? 'Markdown' : 'HTML'} Mode`,
       description: `You are now editing in ${editorMode === 'html' ? 'Markdown' : 'HTML'} format.`,
     });
-  };
-
-  // For preview, render HTML directly if in HTML mode, or convert markdown to HTML if in markdown mode
-  const getPreviewContent = () => {
-    if (editorMode === 'html') {
-      return content;
-    } else {
-      try {
-        return marked.parse(content);
-      } catch (error) {
-        return `<p class="text-red-500">Error rendering markdown: ${error.message}</p>`;
-      }
-    }
   };
 
   return (
@@ -147,7 +154,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
                       prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
                       dark:prose-invert min-h-[400px]"
-            dangerouslySetInnerHTML={{ __html: getPreviewContent() }}
+            dangerouslySetInnerHTML={{ __html: previewContent }}
           />
         </TabsContent>
       </Tabs>

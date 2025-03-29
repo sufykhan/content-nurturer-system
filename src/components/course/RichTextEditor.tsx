@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -45,20 +44,11 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const handleSave = async () => {
     let finalContent = content;
     
-    // If in markdown mode, convert markdown to HTML before saving
+    // If in markdown mode, don't convert to HTML when saving
+    // We'll keep it as markdown and convert only for display
     if (editorMode === 'markdown') {
-      try {
-        finalContent = marked.parse(content);
-        console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
-      } catch (error) {
-        console.error("Error converting markdown to HTML:", error);
-        toast({
-          title: "Markdown Error",
-          description: "There was an error converting your markdown to HTML.",
-          variant: "destructive"
-        });
-        return;
-      }
+      finalContent = content;
+      console.log("Saving markdown content:", finalContent.substring(0, 100) + "...");
     }
     
     onSave(finalContent);
@@ -170,12 +160,16 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   <p><code>## Heading 2</code></p>
                   <p><code>**bold**</code></p>
                   <p><code>*italic*</code></p>
+                  <p><code>`code`</code></p>
+                  <p><code>- Unordered list item</code></p>
+                  <p><code>1. Ordered list item</code></p>
                 </div>
                 <div>
-                  <p><code>[link](https://example.com)</code></p>
-                  <p><code>![image](image-url.jpg)</code></p>
-                  <p><code>- list item</code></p>
-                  <p><code>1. numbered item</code></p>
+                  <p><code>[Link text](https://example.com)</code></p>
+                  <p><code>![Image alt](image-url.jpg)</code></p>
+                  <p><code>> Blockquote text</code></p>
+                  <p><code>```code block```</code></p>
+                  <p><code>| Table | Header |</code><br/><code>|-------|--------|</code><br/><code>| Cell  | Cell   |</code></p>
                 </div>
               </div>
             </div>

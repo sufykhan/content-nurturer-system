@@ -19,13 +19,24 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   const [currentContent, setCurrentContent] = useState(content || '');
   const [displayContent, setDisplayContent] = useState('');
 
+  // Configure marked to enable all required markdown features
+  useEffect(() => {
+    // Enable GFM (GitHub Flavored Markdown) which includes tables, strikethrough, etc.
+    marked.setOptions({
+      gfm: true,
+      breaks: true,
+      headerIds: true,
+      mangle: false,
+      tables: true,
+    });
+  }, []);
+
   useEffect(() => {
     setCurrentContent(content || '');
     
-    // If it's markdown content, convert it to HTML for display
-    if (isMarkdownContent && content) {
-      try {
-        // Use async/await properly with marked
+    if (content) {
+      // If it's markdown content, convert it to HTML for display
+      if (isMarkdownContent) {
         const convertMarkdown = async () => {
           try {
             const htmlContent = await marked.parse(content);
@@ -37,12 +48,11 @@ const LessonContent: React.FC<LessonViewerProps> = ({
         };
         
         convertMarkdown();
-      } catch (error) {
-        console.error('Error parsing markdown:', error);
-        setDisplayContent(content); // Fallback to raw content on error
+      } else {
+        setDisplayContent(content);
       }
     } else {
-      setDisplayContent(content || '');
+      setDisplayContent('');
     }
     
     console.log("Content received in LessonContent:", content ? `${content.substring(0, 100)}...` : "No content");
@@ -62,9 +72,12 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     // If it's markdown, convert to HTML for display
     if (isMarkdownContent) {
       try {
-        // Use async/await properly with marked
-        const htmlContent = await marked.parse(newContent);
-        setDisplayContent(htmlContent);
+        const convertMarkdown = async () => {
+          const htmlContent = await marked.parse(newContent);
+          setDisplayContent(htmlContent);
+        };
+        
+        await convertMarkdown();
       } catch (error) {
         console.error('Error parsing markdown:', error);
         setDisplayContent(newContent);

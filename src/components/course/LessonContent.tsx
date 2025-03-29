@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Lock, Edit, Eye } from 'lucide-react';
+import { Lock, Edit } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';

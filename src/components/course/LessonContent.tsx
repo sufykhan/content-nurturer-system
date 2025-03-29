@@ -25,7 +25,6 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     marked.setOptions({
       gfm: true,
       breaks: true,
-      headerIds: true,
       mangle: false,
       tables: true,
     });

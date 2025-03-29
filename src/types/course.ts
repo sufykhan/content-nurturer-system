@@ -30,6 +30,8 @@ export interface CourseContentProps {
   isEnrolled: boolean;
   onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
   onEditContent?: () => void;
+  showSidebar?: boolean;
+  onCloseSidebar?: () => void;
 }
 
 export interface LessonViewerProps {
@@ -45,4 +47,5 @@ export interface SidebarNavigationProps {
   activeLessonIndex: number;
   onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
   isAdmin?: boolean;
+  onClose?: () => void;
 }

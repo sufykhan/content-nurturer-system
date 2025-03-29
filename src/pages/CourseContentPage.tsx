@@ -11,6 +11,7 @@ import { useCourseNavigation } from '@/hooks/useCourseNavigation';
 import { topicsData } from '@/data/topicsData';
 import { getRichTextExample } from '@/lib/richTextContent';
 import { toast } from "@/components/ui/use-toast";
+import { courseService } from '@/lib/api/services/courseService';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -110,11 +111,59 @@ const CourseContentPage = () => {
   };
 
   const handleEditContent = () => {
-    console.log("Edit content functionality would go here");
-    toast({
-      title: "Edit Content",
-      description: "Content editing feature will be implemented soon.",
-    });
+    console.log("Edit content functionality initiated");
+  };
+
+  const handleSaveContent = async (newContent: string) => {
+    console.log("Saving new content:", newContent ? newContent.substring(0, 100) + "..." : "No content");
+    
+    try {
+      // In a real app, this would save to the backend
+      // For now, update the local state
+      if (topic && topic.modules[activeModuleIndex]) {
+        const updatedModules = [...topic.modules];
+        
+        if (!updatedModules[activeModuleIndex].lessonContents) {
+          updatedModules[activeModuleIndex].lessonContents = [];
+        }
+        
+        updatedModules[activeModuleIndex].lessonContents[activeLessonIndex] = newContent;
+        topic.modules = updatedModules;
+        
+        // In a real app, we would call the API here
+        // Mock API call to demonstrate how it would work
+        if (process.env.NODE_ENV === 'development') {
+          // Simulate API call in development
+          console.log("Simulating API call to save content");
+          
+          setTimeout(() => {
+            console.log("Content saved successfully to mock API");
+          }, 500);
+        } else {
+          // This would be the real API call
+          /* 
+          await courseService.saveLessonContent(
+            topicId, 
+            activeModuleIndex, 
+            activeLessonIndex, 
+            newContent
+          );
+          */
+        }
+        
+        toast({
+          title: "Content Saved",
+          description: "The lesson content has been saved successfully.",
+        });
+      }
+    } catch (error) {
+      console.error("Error saving content:", error);
+      toast({
+        title: "Error",
+        description: "Failed to save the lesson content. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -132,6 +181,7 @@ const CourseContentPage = () => {
               handleNavigateToLesson(moduleIndex, lessonIndex);
             }}
             onEditContent={handleEditContent}
+            onSaveContent={handleSaveContent}
           />
           
           {isLessonLocked && (

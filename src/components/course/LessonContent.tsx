@@ -1,19 +1,44 @@
 
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Lock, Edit } from 'lucide-react';
+import { Lock, Edit, Eye } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
+import RichTextEditor from './RichTextEditor';
 
 const LessonContent: React.FC<LessonViewerProps> = ({
   content,
   isLocked,
   isAdmin,
-  onEditContent
+  onEditContent,
+  onSaveContent
 }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [currentContent, setCurrentContent] = useState(content || '');
+
   useEffect(() => {
+    setCurrentContent(content || '');
     console.log("Content received in LessonContent:", content ? `${content.substring(0, 100)}...` : "No content");
   }, [content]);
+
+  const handleEditToggle = () => {
+    if (onEditContent) {
+      onEditContent();
+    }
+    setIsEditing(true);
+  };
+
+  const handleSaveContent = (newContent: string) => {
+    setCurrentContent(newContent);
+    setIsEditing(false);
+    if (onSaveContent) {
+      onSaveContent(newContent);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+  };
 
   if (isLocked) {
     return (
@@ -27,16 +52,26 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     );
   }
 
-  if (!content || content.trim() === '') {
+  if (isEditing) {
+    return (
+      <RichTextEditor 
+        initialContent={currentContent} 
+        onSave={handleSaveContent} 
+        onCancel={handleCancelEdit} 
+      />
+    );
+  }
+
+  if (!currentContent || currentContent.trim() === '') {
     return (
       <div className="flex flex-col items-center justify-center h-full p-6 text-center">
         <h3 className="text-xl font-semibold mb-2">No Content Available</h3>
         <p className="text-muted-foreground max-w-md mb-6">
           This lesson doesn't have any content yet.
-          {isAdmin && onEditContent && (
+          {isAdmin && (
             <Button 
               variant="link" 
-              onClick={onEditContent}
+              onClick={handleEditToggle}
               className="ml-2"
             >
               Add Content
@@ -49,12 +84,12 @@ const LessonContent: React.FC<LessonViewerProps> = ({
 
   return (
     <div className="relative">
-      {isAdmin && onEditContent && (
+      {isAdmin && (
         <div className="absolute top-2 right-2 z-10">
           <Button 
             variant="outline" 
             size="sm" 
-            onClick={onEditContent}
+            onClick={handleEditToggle}
             className="flex items-center gap-2"
           >
             <Edit className="h-4 w-4" />
@@ -72,7 +107,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
                     prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
                     prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
                     dark:prose-invert"
-          dangerouslySetInnerHTML={{ __html: content }}
+          dangerouslySetInnerHTML={{ __html: currentContent }}
         />
       </Card>
     </div>

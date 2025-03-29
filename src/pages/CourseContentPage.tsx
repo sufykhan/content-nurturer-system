@@ -32,31 +32,36 @@ const CourseContentPage = () => {
   const isAdmin = true; // Set to true for testing purposes
   const isEnrolled = true; // Set to true for testing purposes
 
-  // Add rich text example to the first lesson if it doesn't exist
+  // Initialize rich text content for the first lesson and placeholders for others
   useEffect(() => {
-    // This is just for demo purposes - in a real app, content would come from the API
-    console.log("Topic modules:", topic.modules);
+    console.log("Initial topic data:", topic);
     
-    if (topic.modules.length > 0) {
-      topic.modules.forEach((module, moduleIndex) => {
+    if (topic && topic.modules.length > 0) {
+      // Make a deep copy to avoid mutating the original data
+      const updatedModules = [...topic.modules];
+      
+      updatedModules.forEach((module, moduleIndex) => {
         if (!module.lessonContents) {
           module.lessonContents = [];
         }
         
         module.lessons.forEach((lesson, lessonIndex) => {
-          if (!module.lessonContents[lessonIndex]) {
-            // For the first lesson of the first module, add the rich text example
-            if (moduleIndex === 0 && lessonIndex === 0) {
-              const richTextContent = getRichTextExample();
-              module.lessonContents[lessonIndex] = richTextContent;
-              console.log("Added rich text example to first lesson:", richTextContent.substring(0, 100));
-            } else {
-              module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
-              console.log(`Added placeholder content for ${module.title} - ${lesson}`);
-            }
+          // For the first lesson of the first module, always add the rich text example
+          if (moduleIndex === 0 && lessonIndex === 0) {
+            const richTextContent = getRichTextExample();
+            module.lessonContents[lessonIndex] = richTextContent;
+            console.log("Rich text example length:", richTextContent.length);
+            console.log("Rich text example preview:", richTextContent.substring(0, 100) + "...");
+          } 
+          // For other lessons without content, add placeholder
+          else if (!module.lessonContents[lessonIndex]) {
+            module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
           }
         });
       });
+      
+      // Update the topic modules with our changes
+      topic.modules = updatedModules;
     }
     
     setContentLoaded(true);
@@ -81,15 +86,18 @@ const CourseContentPage = () => {
   });
 
   useEffect(() => {
-    console.log("Current content:", currentContent ? `${currentContent.substring(0, 100)}...` : "No content");
-    
-    if (contentLoaded && (!currentContent || currentContent.trim() === "<p>No content available for this lesson.</p>")) {
-      toast({
-        title: "Content Notice",
-        description: "This lesson doesn't have content yet. Select another lesson or add content if you're an admin.",
-      });
+    if (contentLoaded) {
+      console.log(`Active module: ${activeModuleIndex}, Active lesson: ${activeLessonIndex}`);
+      console.log("Current content length:", currentContent ? currentContent.length : 0);
+      
+      if (!currentContent || currentContent.trim() === "") {
+        toast({
+          title: "Content Notice",
+          description: "This lesson doesn't have content yet. Select another lesson or add content if you're an admin.",
+        });
+      }
     }
-  }, [currentContent, contentLoaded]);
+  }, [currentContent, contentLoaded, activeModuleIndex, activeLessonIndex]);
 
   const handleEnroll = () => {
     console.log(`Enrolling in course ${topicId}`);

@@ -62,7 +62,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
           </Button>
         </div>
       )}
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden shadow-sm">
         <div 
           className="prose prose-sm sm:prose lg:prose-lg max-w-none p-6 prose-headings:font-semibold prose-headings:text-primary
                     prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-md prose-img:shadow-md

@@ -3,6 +3,7 @@ import React from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import ModuleSidebar from './ModuleSidebar';
 import ContentViewer from './ContentViewer';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 
 type Module = {
   title: string;
@@ -35,8 +36,8 @@ const TopicContent = ({
     "<p>No content available for this lesson.</p>";
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div className="lg:col-span-3 border rounded-lg overflow-hidden h-[calc(100vh-400px)]">
+    <ResizablePanelGroup direction="horizontal" className="min-h-[calc(100vh-400px)]">
+      <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg overflow-hidden">
         <SidebarProvider defaultOpen={true}>
           <ModuleSidebar 
             modules={modules}
@@ -46,17 +47,19 @@ const TopicContent = ({
             isAdmin={isAdmin}
           />
         </SidebarProvider>
-      </div>
+      </ResizablePanel>
       
-      <div className="lg:col-span-9 border rounded-lg h-[calc(100vh-400px)] overflow-auto">
+      <ResizableHandle withHandle />
+      
+      <ResizablePanel defaultSize={75} className="border rounded-lg overflow-auto">
         <ContentViewer 
           content={currentContent}
           isLocked={modules[activeModule]?.isLocked && !isEnrolled}
           isAdmin={isAdmin}
           onEditContent={onEditContent}
         />
-      </div>
-    </div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 };
 

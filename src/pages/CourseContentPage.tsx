@@ -11,6 +11,7 @@ import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import HelpButton from '@/components/onboarding/HelpButton';
 import { useOnboarding } from '@/hooks/useOnboarding';
 import EnrollmentCTA from '@/components/topics/EnrollmentCTA';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -49,10 +50,14 @@ const CourseContentPage = () => {
     topic.modules[activeModuleIndex]?.lessonContents?.[activeLessonIndex] || 
     "<p>No content available for this lesson.</p>";
 
+  const handleEditContent = () => {
+    console.log("Edit content functionality would go here");
+  };
+
   return (
     <Layout>
-      <div className="flex h-[calc(100vh-64px)]">
-        <div className="w-[300px] border-r h-full" data-tour="sidebar">
+      <ResizablePanelGroup direction="horizontal" className="h-[calc(100vh-64px)]">
+        <ResizablePanel defaultSize={20} minSize={15} maxSize={30} className="border-r">
           <SidebarProvider defaultOpen={true}>
             <ScrollArea className="h-full">
               <ModuleSidebar 
@@ -64,14 +69,17 @@ const CourseContentPage = () => {
               />
             </ScrollArea>
           </SidebarProvider>
-        </div>
+        </ResizablePanel>
         
-        <div className="flex-1 overflow-auto">
-          <div className="p-6" data-tour="content-viewer">
+        <ResizableHandle withHandle />
+        
+        <ResizablePanel defaultSize={80}>
+          <div className="p-6 h-full overflow-auto" data-tour="content-viewer">
             <ContentViewer 
               content={currentContent}
               isLocked={topic.modules[activeModuleIndex]?.isLocked && !isEnrolled}
               isAdmin={isAdmin}
+              onEditContent={handleEditContent}
             />
             
             {topic.modules[activeModuleIndex]?.isLocked && !isEnrolled && (
@@ -80,8 +88,8 @@ const CourseContentPage = () => {
               </div>
             )}
           </div>
-        </div>
-      </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
       
       {/* Help button & Onboarding Tour */}
       <HelpButton onClick={startOnboarding} />

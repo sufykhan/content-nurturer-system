@@ -167,7 +167,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <div>
                   <p><code>[Link text](https://example.com)</code></p>
                   <p><code>![Image alt](image-url.jpg)</code></p>
-                  <p><code>> Blockquote text</code></p>
+                  <p><code>{'> Blockquote text'}</code></p>
                   <p><code>```code block```</code></p>
                   <p><code>| Table | Header |</code><br/><code>|-------|--------|</code><br/><code>| Cell  | Cell   |</code></p>
                 </div>

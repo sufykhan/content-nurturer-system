@@ -4,28 +4,70 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Eye, Edit, Save, X } from 'lucide-react';
+import { Edit, Eye, Save, X, ArrowDown } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
+import { marked } from 'marked';
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
   initialContent,
   onSave,
-  onCancel
+  onCancel,
+  isMarkdownMode = false
 }) => {
   const [content, setContent] = useState(initialContent || '');
   const [activeTab, setActiveTab] = useState<string>('edit');
+  const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
   };
 
   const handleSave = () => {
-    onSave(content);
+    let finalContent = content;
+    
+    // If in markdown mode, convert markdown to HTML before saving
+    if (editorMode === 'markdown') {
+      try {
+        finalContent = marked.parse(content);
+        console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
+      } catch (error) {
+        console.error("Error converting markdown to HTML:", error);
+        toast({
+          title: "Markdown Error",
+          description: "There was an error converting your markdown to HTML.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+    
+    onSave(finalContent);
     toast({
       title: "Content Saved",
       description: "The lesson content has been saved successfully.",
     });
+  };
+
+  const toggleEditorMode = () => {
+    setEditorMode(editorMode === 'html' ? 'markdown' : 'html');
+    toast({
+      title: `Switched to ${editorMode === 'html' ? 'Markdown' : 'HTML'} Mode`,
+      description: `You are now editing in ${editorMode === 'html' ? 'Markdown' : 'HTML'} format.`,
+    });
+  };
+
+  // For preview, render HTML directly if in HTML mode, or convert markdown to HTML if in markdown mode
+  const getPreviewContent = () => {
+    if (editorMode === 'html') {
+      return content;
+    } else {
+      try {
+        return marked.parse(content);
+      } catch (error) {
+        return `<p class="text-red-500">Error rendering markdown: ${error.message}</p>`;
+      }
+    }
   };
 
   return (
@@ -33,6 +75,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       <div className="flex justify-between items-center p-4 border-b">
         <h3 className="text-lg font-medium">Lesson Content Editor</h3>
         <div className="flex space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleEditorMode}
+            className="flex items-center gap-2"
+          >
+            {editorMode === 'html' ? 'Switch to Markdown' : 'Switch to HTML'}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -59,7 +109,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <TabsList className="grid w-60 grid-cols-2">
             <TabsTrigger value="edit" className="flex items-center gap-2">
               <Edit className="h-4 w-4" />
-              Edit HTML
+              Edit {editorMode === 'markdown' ? 'Markdown' : 'HTML'}
             </TabsTrigger>
             <TabsTrigger value="preview" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
@@ -70,14 +120,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
         <TabsContent value="edit" className="p-4">
           <div className="text-sm text-muted-foreground mb-2">
-            Add HTML content for your lesson. You can use HTML tags for formatting.
+            {editorMode === 'markdown' 
+              ? 'Add Markdown content for your lesson. Basic formatting like **bold**, *italic*, and # headings are supported.'
+              : 'Add HTML content for your lesson. You can use HTML tags for formatting.'}
           </div>
           <Textarea
             value={content}
             onChange={handleContentChange}
             className="min-h-[400px] font-mono text-sm"
-            placeholder="<h1>Lesson Title</h1>
-<p>Your content here...</p>"
+            placeholder={editorMode === 'markdown' 
+              ? '# Lesson Title\n\nYour **markdown** content here...'
+              : '<h1>Lesson Title</h1>\n<p>Your content here...</p>'}
           />
         </TabsContent>
 
@@ -94,10 +147,34 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
                       prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
                       dark:prose-invert min-h-[400px]"
-            dangerouslySetInnerHTML={{ __html: content }}
+            dangerouslySetInnerHTML={{ __html: getPreviewContent() }}
           />
         </TabsContent>
       </Tabs>
+
+      {editorMode === 'markdown' && (
+        <div className="p-4 bg-muted/20 border-t">
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">Markdown Cheat Sheet</summary>
+            <div className="mt-2 text-sm space-y-2 max-w-2xl">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p><code># Heading 1</code></p>
+                  <p><code>## Heading 2</code></p>
+                  <p><code>**bold**</code></p>
+                  <p><code>*italic*</code></p>
+                </div>
+                <div>
+                  <p><code>[link](https://example.com)</code></p>
+                  <p><code>![image](image-url.jpg)</code></p>
+                  <p><code>- list item</code></p>
+                  <p><code>1. numbered item</code></p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      )}
     </Card>
   );
 };

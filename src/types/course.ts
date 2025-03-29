@@ -5,6 +5,7 @@ export interface Module {
   lessons: string[];
   lessonContents?: string[];
   isLocked?: boolean;
+  isMarkdownContent?: boolean[];
 }
 
 export interface Topic {
@@ -41,6 +42,7 @@ export interface LessonViewerProps {
   isAdmin: boolean;
   onEditContent?: () => void;
   onSaveContent?: (content: string) => void;
+  isMarkdownContent?: boolean;
 }
 
 export interface SidebarNavigationProps {
@@ -57,4 +59,5 @@ export interface RichTextEditorProps {
   initialContent: string;
   onSave: (content: string) => void;
   onCancel: () => void;
+  isMarkdownMode?: boolean;
 }

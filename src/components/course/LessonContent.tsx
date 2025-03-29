@@ -11,7 +11,8 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   isLocked,
   isAdmin,
   onEditContent,
-  onSaveContent
+  onSaveContent,
+  isMarkdownContent
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentContent, setCurrentContent] = useState(content || '');
@@ -57,7 +58,8 @@ const LessonContent: React.FC<LessonViewerProps> = ({
       <RichTextEditor 
         initialContent={currentContent} 
         onSave={handleSaveContent} 
-        onCancel={handleCancelEdit} 
+        onCancel={handleCancelEdit}
+        isMarkdownMode={isMarkdownContent}
       />
     );
   }

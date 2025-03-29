@@ -1,0 +1,48 @@
+
+export interface Module {
+  id?: number;
+  title: string;
+  lessons: string[];
+  lessonContents?: string[];
+  isLocked?: boolean;
+}
+
+export interface Topic {
+  id: number;
+  title: string;
+  description: string;
+  longDescription?: string;
+  image?: string;
+  modules: Module[];
+  category?: string;
+  level?: 'beginner' | 'intermediate' | 'advanced';
+  duration?: string;
+  author?: string;
+  enrollmentCount?: number;
+  rating?: number;
+}
+
+export interface CourseContentProps {
+  modules: Module[];
+  activeModule: number;
+  activeLesson: number;
+  isAdmin: boolean;
+  isEnrolled: boolean;
+  onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
+  onEditContent?: () => void;
+}
+
+export interface LessonViewerProps {
+  content: string;
+  isLocked: boolean;
+  isAdmin: boolean;
+  onEditContent?: () => void;
+}
+
+export interface SidebarNavigationProps {
+  modules: Module[];
+  activeModuleIndex: number;
+  activeLessonIndex: number;
+  onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
+  isAdmin?: boolean;
+}

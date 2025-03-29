@@ -2,16 +2,13 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import ModuleSidebar from '@/components/topics/ModuleSidebar';
-import ContentViewer from '@/components/topics/ContentViewer';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { topicsData } from '@/data/topicsData';
+import CourseLayout from '@/components/layouts/CourseLayout';
+import EnrollmentCTA from '@/components/topics/EnrollmentCTA';
 import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import HelpButton from '@/components/onboarding/HelpButton';
 import { useOnboarding } from '@/hooks/useOnboarding';
-import EnrollmentCTA from '@/components/topics/EnrollmentCTA';
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { useCourseNavigation } from '@/hooks/useCourseNavigation';
+import { topicsData } from '@/data/topicsData';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -22,11 +19,8 @@ const CourseContentPage = () => {
   
   const navigate = useNavigate();
   const topicId = parseInt(id || '1');
-  const activeModuleIndex = parseInt(moduleIndex);
-  const activeLessonIndex = parseInt(lessonIndex);
-  
-  // Onboarding functionality
-  const { showOnboarding, startOnboarding, closeOnboarding } = useOnboarding();
+  const initialModuleIndex = parseInt(moduleIndex);
+  const initialLessonIndex = parseInt(lessonIndex);
   
   // Find the topic by ID
   const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
@@ -35,20 +29,31 @@ const CourseContentPage = () => {
   const isAdmin = false;
   const isEnrolled = false;
 
-  const handleSelectLesson = (newModuleIndex: number, newLessonIndex: number) => {
-    // Update the URL with new module and lesson indices
-    navigate(`/course/${topicId}/${newModuleIndex}/${newLessonIndex}`);
-  };
+  // Onboarding functionality
+  const { showOnboarding, startOnboarding, closeOnboarding } = useOnboarding();
+  
+  // Use our custom hook for navigation
+  const { 
+    activeModuleIndex, 
+    activeLessonIndex, 
+    handleSelectLesson,
+    isLessonLocked
+  } = useCourseNavigation(topic.modules, {
+    initialModuleIndex,
+    initialLessonIndex,
+    isAdmin,
+    isEnrolled
+  });
 
   const handleEnroll = () => {
     console.log(`Enrolling in course ${topicId}`);
     // In a real app, this would make an API call to enroll the user
   };
 
-  // Get the current lesson content
-  const currentContent = 
-    topic.modules[activeModuleIndex]?.lessonContents?.[activeLessonIndex] || 
-    "<p>No content available for this lesson.</p>";
+  const handleNavigateToLesson = (moduleIndex: number, lessonIndex: number) => {
+    // Update the URL with new module and lesson indices
+    navigate(`/course/${topicId}/${moduleIndex}/${lessonIndex}`);
+  };
 
   const handleEditContent = () => {
     console.log("Edit content functionality would go here");
@@ -56,40 +61,28 @@ const CourseContentPage = () => {
 
   return (
     <Layout>
-      <ResizablePanelGroup direction="horizontal" className="h-[calc(100vh-64px)]">
-        <ResizablePanel defaultSize={20} minSize={15} maxSize={30} className="border-r">
-          <SidebarProvider defaultOpen={true}>
-            <ScrollArea className="h-full">
-              <ModuleSidebar 
-                modules={topic.modules}
-                activeModuleIndex={activeModuleIndex}
-                activeLessonIndex={activeLessonIndex}
-                onSelectLesson={handleSelectLesson}
-                isAdmin={isAdmin}
-              />
-            </ScrollArea>
-          </SidebarProvider>
-        </ResizablePanel>
-        
-        <ResizableHandle withHandle />
-        
-        <ResizablePanel defaultSize={80}>
-          <div className="p-6 h-full overflow-auto" data-tour="content-viewer">
-            <ContentViewer 
-              content={currentContent}
-              isLocked={topic.modules[activeModuleIndex]?.isLocked && !isEnrolled}
-              isAdmin={isAdmin}
-              onEditContent={handleEditContent}
-            />
-            
-            {topic.modules[activeModuleIndex]?.isLocked && !isEnrolled && (
-              <div className="mt-8" data-tour="enroll-button">
-                <EnrollmentCTA onEnroll={handleEnroll} />
-              </div>
-            )}
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+      <div className="container mx-auto px-4 py-8">
+        <div data-tour="content-viewer">
+          <CourseLayout
+            modules={topic.modules}
+            activeModule={activeModuleIndex}
+            activeLesson={activeLessonIndex}
+            isAdmin={isAdmin}
+            isEnrolled={isEnrolled}
+            onSelectLesson={(moduleIndex, lessonIndex) => {
+              handleSelectLesson(moduleIndex, lessonIndex);
+              handleNavigateToLesson(moduleIndex, lessonIndex);
+            }}
+            onEditContent={handleEditContent}
+          />
+          
+          {isLessonLocked && (
+            <div className="mt-8" data-tour="enroll-button">
+              <EnrollmentCTA onEnroll={handleEnroll} />
+            </div>
+          )}
+        </div>
+      </div>
       
       {/* Help button & Onboarding Tour */}
       <HelpButton onClick={startOnboarding} />

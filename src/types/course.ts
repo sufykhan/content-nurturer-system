@@ -48,4 +48,5 @@ export interface SidebarNavigationProps {
   onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
   isAdmin?: boolean;
   onClose?: () => void;
+  progress?: number;
 }

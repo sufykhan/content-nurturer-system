@@ -4,6 +4,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/componen
 import ModuleSidebar from '@/components/topics/ModuleSidebar';
 import LessonContent from '@/components/course/LessonContent';
 import { CourseContentProps } from '@/types/course';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbSeparator, BreadcrumbLink } from '@/components/ui/breadcrumb';
 
 interface CourseLayoutProps extends CourseContentProps {
   showSidebar?: boolean;
@@ -26,6 +27,10 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
     "<p>No content available for this lesson.</p>";
 
   const isLocked = modules[activeModule]?.isLocked && !isEnrolled;
+  
+  // Calculate progress as percentage of completed lessons (for demo purposes)
+  const totalLessons = modules.reduce((sum, module) => sum + module.lessons.length, 0);
+  const progress = totalLessons > 0 ? (activeModule * modules[0].lessons.length + activeLesson + 1) / totalLessons * 100 : 0;
 
   return (
     <div className="min-h-[calc(100vh-400px)]">
@@ -40,28 +45,65 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
               isAdmin={isAdmin}
               onClose={onCloseSidebar}
               isVisible={showSidebar}
+              progress={progress}
             />
           </ResizablePanel>
           
           <ResizableHandle withHandle />
           
           <ResizablePanel defaultSize={75} className="border rounded-lg overflow-auto">
+            <div className="p-4">
+              <Breadcrumb className="mb-4">
+                <BreadcrumbList>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink href="#">Course</BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink href="#">{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson] || 'Lesson'}</BreadcrumbLink>
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
+              
+              <LessonContent 
+                content={currentContent}
+                isLocked={isLocked}
+                isAdmin={isAdmin}
+                onEditContent={onEditContent}
+              />
+            </div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ) : (
+        <div className="border rounded-lg overflow-auto">
+          <div className="p-4">
+            <Breadcrumb className="mb-4">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="#">Course</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink href="#">{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson] || 'Lesson'}</BreadcrumbLink>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+            
             <LessonContent 
               content={currentContent}
               isLocked={isLocked}
               isAdmin={isAdmin}
               onEditContent={onEditContent}
             />
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      ) : (
-        <div className="border rounded-lg overflow-auto">
-          <LessonContent 
-            content={currentContent}
-            isLocked={isLocked}
-            isAdmin={isAdmin}
-            onEditContent={onEditContent}
-          />
+          </div>
         </div>
       )}
     </div>

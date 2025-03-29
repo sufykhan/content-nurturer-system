@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,9 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                   className="flex w-full justify-between items-center py-2 px-1 hover:bg-accent"
                   data-tour={moduleIndex === 0 ? "module-toggle" : undefined}
                 >
-                  <span className="text-sm font-medium truncate">Module {moduleIndex + 1}: {module.title}</span>
+                  <span className="text-sm font-medium truncate max-w-[80%]">
+                    Module {moduleIndex + 1}: {module.title}
+                  </span>
                   {openModules.includes(moduleIndex) ? (
                     <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
                   ) : (
@@ -73,11 +76,11 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                           )}
                           disabled={isLocked}
                         >
-                          <div className="flex items-center gap-2">
-                            <BookOpen className="h-4 w-4" />
+                          <div className="flex items-center gap-2 max-w-[85%]">
+                            <BookOpen className="h-4 w-4 shrink-0" />
                             <span className="truncate">{lesson}</span>
                           </div>
-                          {isLocked && <Lock className="h-3.5 w-3.5" />}
+                          {isLocked && <Lock className="h-3.5 w-3.5 shrink-0" />}
                         </Button>
                       </li>
                     );

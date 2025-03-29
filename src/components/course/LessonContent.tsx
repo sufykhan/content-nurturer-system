@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Edit, Eye } from 'lucide-react';
@@ -25,7 +24,6 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     marked.setOptions({
       gfm: true,
       breaks: true,
-      mangle: false,
       tables: true,
     });
   }, []);
@@ -71,12 +69,8 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     // If it's markdown, convert to HTML for display
     if (isMarkdownContent) {
       try {
-        const convertMarkdown = async () => {
-          const htmlContent = await marked.parse(newContent);
-          setDisplayContent(htmlContent);
-        };
-        
-        await convertMarkdown();
+        const htmlContent = await marked.parse(newContent);
+        setDisplayContent(htmlContent);
       } catch (error) {
         console.error('Error parsing markdown:', error);
         setDisplayContent(newContent);

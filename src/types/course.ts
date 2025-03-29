@@ -50,3 +50,9 @@ export interface SidebarNavigationProps {
   onClose?: () => void;
   progress?: number;
 }
+
+export interface RichTextEditorProps {
+  initialContent: string;
+  onSave: (content: string) => void;
+  onCancel: () => void;
+}

@@ -46,17 +46,23 @@ const CourseContentPage = () => {
           module.lessonContents = [];
         }
         
+        if (!module.isMarkdownContent) {
+          module.isMarkdownContent = [];
+        }
+        
         module.lessons.forEach((lesson, lessonIndex) => {
           // For the first lesson of the first module, always add the rich text example
           if (moduleIndex === 0 && lessonIndex === 0) {
             const richTextContent = getRichTextExample();
             module.lessonContents[lessonIndex] = richTextContent;
+            module.isMarkdownContent[lessonIndex] = false;
             console.log("Rich text example length:", richTextContent.length);
             console.log("Rich text example preview:", richTextContent.substring(0, 100) + "...");
           } 
           // For other lessons without content, add placeholder
           else if (!module.lessonContents[lessonIndex]) {
             module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
+            module.isMarkdownContent[lessonIndex] = false;
           }
         });
       });
@@ -128,6 +134,10 @@ const CourseContentPage = () => {
         }
         
         updatedModules[activeModuleIndex].lessonContents[activeLessonIndex] = newContent;
+        
+        const isMarkdown = updatedModules[activeModuleIndex].isMarkdownContent || [];
+        updatedModules[activeModuleIndex].isMarkdownContent = isMarkdown;
+        
         topic.modules = updatedModules;
         
         // In a real app, we would call the API here

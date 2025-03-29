@@ -5,6 +5,7 @@ import { Lock, Edit, Eye } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
+import { marked } from 'marked';
 
 const LessonContent: React.FC<LessonViewerProps> = ({
   content,
@@ -16,11 +17,27 @@ const LessonContent: React.FC<LessonViewerProps> = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentContent, setCurrentContent] = useState(content || '');
+  const [displayContent, setDisplayContent] = useState('');
 
   useEffect(() => {
     setCurrentContent(content || '');
+    
+    // If it's markdown content, convert it to HTML for display
+    if (isMarkdownContent && content) {
+      try {
+        const htmlContent = marked(content);
+        setDisplayContent(htmlContent);
+      } catch (error) {
+        console.error('Error parsing markdown:', error);
+        setDisplayContent(content); // Fallback to raw content on error
+      }
+    } else {
+      setDisplayContent(content || '');
+    }
+    
     console.log("Content received in LessonContent:", content ? `${content.substring(0, 100)}...` : "No content");
-  }, [content]);
+    console.log("Is markdown content:", isMarkdownContent);
+  }, [content, isMarkdownContent]);
 
   const handleEditToggle = () => {
     if (onEditContent) {
@@ -29,9 +46,24 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     setIsEditing(true);
   };
 
-  const handleSaveContent = (newContent: string) => {
+  const handleSaveContent = async (newContent: string) => {
     setCurrentContent(newContent);
+    
+    // If it's markdown, convert to HTML for display
+    if (isMarkdownContent) {
+      try {
+        const htmlContent = marked(newContent);
+        setDisplayContent(htmlContent);
+      } catch (error) {
+        console.error('Error parsing markdown:', error);
+        setDisplayContent(newContent);
+      }
+    } else {
+      setDisplayContent(newContent);
+    }
+    
     setIsEditing(false);
+    
     if (onSaveContent) {
       onSaveContent(newContent);
     }
@@ -109,7 +141,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
                     prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
                     prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
                     dark:prose-invert"
-          dangerouslySetInnerHTML={{ __html: currentContent }}
+          dangerouslySetInnerHTML={{ __html: displayContent }}
         />
       </Card>
     </div>

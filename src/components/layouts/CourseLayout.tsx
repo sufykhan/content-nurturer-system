@@ -19,6 +19,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
   isEnrolled,
   onSelectLesson,
   onEditContent,
+  onSaveContent,
   showSidebar = true,
   onCloseSidebar
 }) => {
@@ -27,6 +28,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
     "<p>No content available for this lesson.</p>";
 
   const isLocked = modules[activeModule]?.isLocked && !isEnrolled;
+  const isMarkdownContent = modules[activeModule]?.isMarkdownContent?.[activeLesson] || false;
   
   // Calculate progress as percentage of completed lessons (for demo purposes)
   const totalLessons = modules.reduce((sum, module) => sum + module.lessons.length, 0);
@@ -74,6 +76,8 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
                 isLocked={isLocked}
                 isAdmin={isAdmin}
                 onEditContent={onEditContent}
+                onSaveContent={onSaveContent}
+                isMarkdownContent={isMarkdownContent}
               />
             </div>
           </ResizablePanel>
@@ -102,6 +106,8 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
               isLocked={isLocked}
               isAdmin={isAdmin}
               onEditContent={onEditContent}
+              onSaveContent={onSaveContent}
+              isMarkdownContent={isMarkdownContent}
             />
           </div>
         </div>

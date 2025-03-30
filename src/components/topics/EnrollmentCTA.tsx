@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card } from "@/components/ui/card";
 import LazyAuth from "@/components/auth/LazyAuth";
-import UPIPayment from "@/components/payments/UPIPayment";
+import JuspayPayment from "@/components/payments/JuspayPayment";
 
 interface EnrollmentCTAProps {
   onEnroll: () => void;
@@ -37,10 +37,10 @@ const EnrollmentCTA: React.FC<EnrollmentCTAProps> = ({
       <Card className="mt-8 p-6 bg-primary/5 border-primary/20">
         <div className="mb-4">
           <h3 className="text-xl font-bold">Complete Your Enrollment</h3>
-          <p className="text-muted-foreground">Secure payment via UPI</p>
+          <p className="text-muted-foreground">Choose your preferred payment method</p>
         </div>
         
-        <UPIPayment 
+        <JuspayPayment 
           courseId={courseId} 
           amount={courseFee} 
           onPaymentComplete={handlePaymentComplete} 

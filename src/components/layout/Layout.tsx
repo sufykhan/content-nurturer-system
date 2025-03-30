@@ -11,9 +11,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const isEditorPage = location.pathname.includes('/course/');
   
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className={`flex flex-col ${isEditorPage ? 'min-h-screen w-screen' : 'min-h-screen'} bg-white`}>
       <HeaderThemeToggle />
-      <main className="flex-grow">
+      <main className={`flex-grow ${isEditorPage ? 'w-full' : ''}`}>
         {children}
       </main>
       {!isEditorPage && <Footer />}

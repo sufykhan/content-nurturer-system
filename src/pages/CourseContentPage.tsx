@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
@@ -178,8 +179,8 @@ const CourseContentPage = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8">
-        <div data-tour="content-viewer">
+      <div className="container-fluid p-0 w-full max-w-none">
+        <div data-tour="content-viewer" className="w-full">
           <CourseLayout
             modules={topic.modules}
             activeModule={activeModuleIndex}

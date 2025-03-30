@@ -8,7 +8,6 @@ import GoogleOneTap from '@/components/auth/GoogleOneTap';
 import ProblemSolutionSection from '@/components/home/ProblemSolutionSection';
 import ContentShowcase from '@/components/home/ContentShowcase';
 import CompetitorComparison from '@/components/home/CompetitorComparison';
-import UndetectabilitySection from '@/components/home/UndetectabilitySection';
 
 const HomePage = () => {
   return (
@@ -17,7 +16,6 @@ const HomePage = () => {
       <CompetitorComparison />
       <ProblemSolutionSection />
       <ContentShowcase />
-      <UndetectabilitySection />
       <FeaturedTopics />
       <CtaSection />
       <GoogleOneTap />

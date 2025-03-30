@@ -6,23 +6,22 @@ import { ArrowRight } from 'lucide-react';
 
 const HeroSection = () => {
   return (
-    <div className="bg-black/50 text-white backdrop-blur-sm relative z-10">
-      <div className="container mx-auto px-4 py-20 md:py-28">
+    <div className="bg-gradient-to-r from-primary to-blue-700 text-white">
+      <div className="container mx-auto px-4 py-16 md:py-28">
         <div className="max-w-3xl mx-auto text-center space-y-6">
-          <h2 className="text-2xl font-semibold text-blue-400 mb-3 relative z-10">Structured Learning</h2>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight text-gray-100 relative z-10">
-            Master Tech Skills With Purpose
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+            Learn With Structure
           </h1>
-          <p className="text-xl md:text-2xl text-gray-300 leading-relaxed relative z-10">
-            Cut through the noise and master algorithms with our structured learning pathways
+          <p className="text-xl md:text-2xl text-blue-100 leading-relaxed">
+            Cut through the noise and master tech skills with our structured learning pathways
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6 relative z-10">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4">
             <Button 
               asChild
               size="lg"
-              className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold"
+              className="bg-white text-primary hover:bg-blue-50 text-lg"
             >
-              <Link to="/topics" className="flex items-center py-6">
+              <Link to="/topics">
                 Start Learning
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
@@ -31,7 +30,7 @@ const HeroSection = () => {
               asChild
               size="lg"
               variant="outline"
-              className="border-gray-500 text-white hover:bg-gray-800 py-6"
+              className="border-white text-white hover:bg-white/10 text-lg"
             >
               <Link to="/problems">
                 Practice Problems

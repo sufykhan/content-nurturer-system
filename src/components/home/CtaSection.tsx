@@ -6,9 +6,9 @@ import { ArrowRight } from 'lucide-react';
 
 const CtaSection = () => {
   return (
-    <section className="bg-black text-white py-24">
+    <section className="bg-black text-white py-20">
       <div className="container mx-auto px-4 text-center">
-        <h2 className="text-5xl font-bold mb-6 text-gray-100">Ready to learn differently?</h2>
+        <h2 className="text-4xl font-bold mb-6">Ready to learn differently?</h2>
         <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-10">
           No more jumping between countless tutorials and resources. Start your structured learning journey today.
         </p>
@@ -27,7 +27,7 @@ const CtaSection = () => {
             asChild
             size="lg"
             variant="outline"
-            className="border-gray-500 text-white hover:bg-gray-800 px-8 py-6"
+            className="border-gray-600 text-white hover:bg-gray-800 px-8 py-6"
           >
             <Link to="/problems">Try Practice Problems</Link>
           </Button>

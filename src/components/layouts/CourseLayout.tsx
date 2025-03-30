@@ -6,6 +6,7 @@ import ModuleSidebar from '@/components/topics/ModuleSidebar';
 import LessonContent from '@/components/course/LessonContent';
 import { CourseContentProps } from '@/types/course';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbSeparator, BreadcrumbLink } from '@/components/ui/breadcrumb';
+import { Link } from 'react-router-dom';
 
 interface CourseLayoutProps extends CourseContentProps {
   showSidebar?: boolean;
@@ -62,11 +63,15 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
                 <Breadcrumb className="mb-4">
                   <BreadcrumbList>
                     <BreadcrumbItem>
-                      <BreadcrumbLink href="#">Course</BreadcrumbLink>
+                      <BreadcrumbLink as={Link} to="/">Home</BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                      <BreadcrumbLink href="#">{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
+                      <BreadcrumbLink as={Link} to="/topics">Courses</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink as={Link} to={`/topics/${modules[0]?.id?.split('-')[0] || '1'}`}>{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
@@ -93,11 +98,15 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
             <Breadcrumb className="mb-4">
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="#">Course</BreadcrumbLink>
+                  <BreadcrumbLink as={Link} to="/">Home</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="#">{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
+                  <BreadcrumbLink as={Link} to="/topics">Courses</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink as={Link} to={`/topics/${modules[0]?.id?.split('-')[0] || '1'}`}>{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>

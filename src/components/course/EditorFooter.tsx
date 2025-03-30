@@ -10,8 +10,8 @@ const EditorFooter: React.FC<EditorFooterProps> = ({ editorMode }) => {
     <div className="p-4 bg-muted/20 border-t">
       <p className="text-sm text-muted-foreground">
         {editorMode === 'markdown'
-          ? 'Pro tip: Select text to format it with the floating toolbar, or use keyboard shortcuts like Ctrl+B for bold and Ctrl+I for italic.'
-          : 'Pro tip: Select text to format it with the floating toolbar, or use keyboard shortcuts like Ctrl+B for bold and Ctrl+I for italic.'}
+          ? 'Pro tip: Select text to format it with the floating toolbar. Keyboard shortcuts: Ctrl+B (bold), Ctrl+I (italic), Ctrl+H (heading).'
+          : 'Pro tip: Select text to format it with the floating toolbar. Keyboard shortcuts: Ctrl+B (bold tags), Ctrl+I (italic tags), Ctrl+H (heading tags).'}
       </p>
     </div>
   );

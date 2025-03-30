@@ -35,6 +35,14 @@ export function useEditorKeyboardShortcuts({
             insertAtCursor('<em>', '</em>');
           }
           break;
+        case 'h':
+          e.preventDefault();
+          if (editorMode === 'markdown') {
+            insertAtCursor('# ');
+          } else {
+            insertAtCursor('<h1>', '</h1>');
+          }
+          break;
         // Add more shortcuts as needed
       }
     } else if (e.key === 'Escape') {

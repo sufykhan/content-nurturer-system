@@ -12,24 +12,20 @@ export function useTextSelection(textareaRef: RefObject<HTMLTextAreaElement>) {
   const [showFormatMenu, setShowFormatMenu] = useState(false);
   const [selectionCoords, setSelectionCoords] = useState<SelectionCoords | null>(null);
 
-  const getSelectionCoordinates = (): SelectionCoords | null => {
-    const selection = window.getSelection();
+  const getSelectionCoordinates = (textarea: HTMLTextAreaElement): SelectionCoords | null => {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
     
-    if (!selection || selection.rangeCount === 0) {
-      return null;
-    }
+    if (start === end) return null;
     
-    const range = selection.getRangeAt(0);
-    const rect = range.getBoundingClientRect();
+    // Use the textarea's position to calculate coordinates
+    const textareaRect = textarea.getBoundingClientRect();
     
-    // Make sure there is an actual selection with width/height
-    if (rect.width === 0 && rect.height === 0) {
-      return null;
-    }
-    
+    // This is a simple approximation - in a real implementation we would
+    // need to calculate exact position based on text metrics
     return {
-      x: rect.left + (rect.width / 2),
-      y: rect.top
+      x: textareaRect.left + 50,
+      y: textareaRect.top + 30
     };
   };
 
@@ -45,19 +41,10 @@ export function useTextSelection(textareaRef: RefObject<HTMLTextAreaElement>) {
     
     // Only show format menu if text is actually selected
     if (start !== end) {
-      // Get text coordinates using the selection API
-      const selection = window.getSelection();
-      if (selection && selection.rangeCount > 0) {
-        const range = selection.getRangeAt(0);
-        const rect = range.getBoundingClientRect();
-        
-        if (rect.width > 0 || rect.height > 0) {
-          setSelectionCoords({
-            x: rect.left + (rect.width / 2),
-            y: rect.top
-          });
-          setShowFormatMenu(true);
-        }
+      const coords = getSelectionCoordinates(textarea);
+      if (coords) {
+        setSelectionCoords(coords);
+        setShowFormatMenu(true);
       }
     } else {
       // No text selected, hide the menu
@@ -76,16 +63,9 @@ export function useTextSelection(textareaRef: RefObject<HTMLTextAreaElement>) {
       textarea.addEventListener('mouseup', handleMouseUp);
       textarea.addEventListener('keyup', handleSelectionChange);
       
-      // Listen for selectstart event
-      document.addEventListener('selectstart', () => {
-        // This will be fired when a selection begins
-        setShowFormatMenu(false);
-      });
-      
       return () => {
         textarea.removeEventListener('mouseup', handleMouseUp);
         textarea.removeEventListener('keyup', handleSelectionChange);
-        document.removeEventListener('selectstart', () => {});
       };
     }
   }, []);

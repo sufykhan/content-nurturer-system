@@ -45,11 +45,6 @@ const EditorContent: React.FC<EditorContentProps> = ({
     setContent(e.target.value);
   };
 
-  const handleMouseDown = (e: MouseEvent) => {
-    // If we're clicking elsewhere, hide the menu
-    setShowFormatMenu(false);
-  };
-
   // Use useEffect to add document click handler to hide menu when clicking outside
   React.useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -86,7 +81,6 @@ const EditorContent: React.FC<EditorContentProps> = ({
           onKeyDown={handleKeyDown}
           onSelect={handleSelectionChange}
           onMouseUp={handleMouseUp}
-          onMouseDown={handleMouseDown}
           className="min-h-[400px] font-mono text-sm"
           placeholder={editorMode === 'markdown' 
             ? '# Lesson Title\n\nYour **markdown** content here...'

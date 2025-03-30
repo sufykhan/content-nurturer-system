@@ -1,5 +1,5 @@
 
-import { RefObject, useState } from 'react';
+import { RefObject } from 'react';
 
 export function useFormatOperations(
   textareaRef: RefObject<HTMLTextAreaElement>, 

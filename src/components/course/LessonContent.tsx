@@ -13,7 +13,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   isAdmin,
   onEditContent,
   onSaveContent,
-  isMarkdownContent
+  isMarkdownContent = false
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentContent, setCurrentContent] = useState(content || '');
@@ -75,7 +75,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
         initialContent={currentContent} 
         onSave={handleSaveContent} 
         onCancel={handleCancelEdit}
-        isMarkdownMode={isMarkdownContent}
+        isMarkdownMode={!!isMarkdownContent}
       />
     );
   }

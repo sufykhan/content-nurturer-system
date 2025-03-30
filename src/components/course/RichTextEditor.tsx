@@ -24,6 +24,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [showFormatMenu, setShowFormatMenu] = useState(false);
   const [selectionCoords, setSelectionCoords] = useState<{ x: number; y: number } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
@@ -130,11 +131,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           break;
         // Add more shortcuts as needed
       }
+    } else if (e.key === 'Escape') {
+      // Hide the format menu when Escape is pressed
+      setShowFormatMenu(false);
     }
   };
 
   // Get selection coordinates to position the format menu
-  const getSelectionCoordinates = (): { x: number; y: number } | null => {
+  const getSelectionCoordinates = () => {
     const selection = window.getSelection();
     
     if (!selection || selection.rangeCount === 0) {
@@ -144,8 +148,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
     
+    // Make sure there is an actual selection with width/height
     if (rect.width === 0 && rect.height === 0) {
-      // No real selection, possibly just a cursor
       return null;
     }
     
@@ -168,27 +172,67 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     
     // Only show format menu if text is actually selected
     if (start !== end) {
-      // Get the position in the document where the selection is
-      const coords = getSelectionCoordinates();
-      
-      if (coords) {
-        setSelectionCoords(coords);
-        setShowFormatMenu(true);
+      // Get text coordinates using the selection API
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        
+        if (rect.width > 0 || rect.height > 0) {
+          setSelectionCoords({
+            x: rect.left + (rect.width / 2),
+            y: rect.top
+          });
+          setShowFormatMenu(true);
+        }
       }
     } else {
+      // No text selected, hide the menu
       setShowFormatMenu(false);
     }
   };
 
   // Handle mouseup to detect selections
   const handleMouseUp = () => {
-    handleSelectionChange();
+    setTimeout(handleSelectionChange, 0);
   };
+  
+  // Handle mousedown to capture potential start of new selection
+  const handleMouseDown = () => {
+    // If we're clicking elsewhere, hide the menu
+    setShowFormatMenu(false);
+  };
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      // Add mouseup event listener to detect selection changes
+      textarea.addEventListener('mouseup', handleMouseUp);
+      textarea.addEventListener('keyup', handleSelectionChange);
+      
+      // Listen for selectstart event
+      document.addEventListener('selectstart', () => {
+        // This will be fired when a selection begins
+        setShowFormatMenu(false);
+      });
+      
+      return () => {
+        textarea.removeEventListener('mouseup', handleMouseUp);
+        textarea.removeEventListener('keyup', handleSelectionChange);
+        document.removeEventListener('selectstart', () => {});
+      };
+    }
+  }, []);
 
   // Use useEffect to add document click handler to hide menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (showFormatMenu && textareaRef.current && !textareaRef.current.contains(e.target as Node)) {
+      if (showFormatMenu && 
+          textareaRef.current && 
+          !textareaRef.current.contains(e.target as Node) &&
+          e.target instanceof Node &&
+          document.querySelector('.format-menu') && 
+          !document.querySelector('.format-menu')!.contains(e.target)) {
         setShowFormatMenu(false);
       }
     };
@@ -255,7 +299,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
               : 'Select text to see formatting options. HTML tags are supported.'}
           </div>
           
-          <div className="relative">
+          <div className="relative" ref={editorRef}>
             <Textarea
               ref={textareaRef}
               value={content}
@@ -263,6 +307,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onKeyDown={handleKeyDown}
               onSelect={handleSelectionChange}
               onMouseUp={handleMouseUp}
+              onMouseDown={handleMouseDown}
               className="min-h-[400px] font-mono text-sm"
               placeholder={editorMode === 'markdown' 
                 ? '# Lesson Title\n\nYour **markdown** content here...'

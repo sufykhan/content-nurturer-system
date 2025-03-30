@@ -26,11 +26,16 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
       
       // Calculate the fixed position relative to viewport
       const menuHeight = menuRef.current?.offsetHeight || 40;
+      const menuWidth = menuRef.current?.offsetWidth || 200;
       
-      // Position the menu above the selection with a safe offset
+      // Position the menu above the selection with adjustments
+      // Ensure it doesn't go off screen
+      const windowWidth = window.innerWidth;
+      const adjustedLeft = Math.min(Math.max(x - (menuWidth / 2), 10), windowWidth - menuWidth - 10);
+      
       setMenuPosition({
         top: Math.max(y - menuHeight - 10, 10), // 10px min from top
-        left: Math.max(x, 20) // 20px min from left edge
+        left: adjustedLeft
       });
     }
   }, [selectionCoords, isVisible]);
@@ -70,10 +75,14 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
   return (
     <div 
       ref={menuRef}
-      className="fixed bg-white dark:bg-gray-800 border rounded-md shadow-lg p-1 z-50 flex"
+      className="fixed bg-white dark:bg-gray-800 border rounded-md shadow-lg p-1 z-50 flex flex-wrap"
       style={{ 
         top: `${menuPosition.top}px`, 
         left: `${menuPosition.left}px`,
+        maxWidth: '300px',
+        transition: 'opacity 0.2s ease',
+        opacity: isVisible ? 1 : 0,
+        pointerEvents: isVisible ? 'auto' : 'none',
       }}
     >
       {formatOptions.map((option, index) => (
@@ -83,7 +92,10 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
           size="sm"
           className="h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-700"
           title={option.title}
-          onClick={() => onFormatClick(option.title.toLowerCase(), option.before, option.after)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onFormatClick(option.title.toLowerCase(), option.before, option.after);
+          }}
         >
           {option.icon}
         </Button>

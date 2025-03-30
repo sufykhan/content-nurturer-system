@@ -1,6 +1,6 @@
 
 import React, { useRef, useEffect, useState } from 'react';
-import { Bold, Italic, Code, Link, Heading1, Heading2, Quote } from 'lucide-react';
+import { Bold, Italic, Code, Link, Heading1, Heading2, Quote, List, Image, Table } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ContentFormatMenuProps {
@@ -23,10 +23,14 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
   useEffect(() => {
     if (selectionCoords && isVisible) {
       const { x, y } = selectionCoords;
-      // Position the menu above the selection
+      
+      // Calculate the fixed position relative to viewport
+      const menuHeight = menuRef.current?.offsetHeight || 40;
+      
+      // Position the menu above the selection with a safe offset
       setMenuPosition({
-        top: y - (menuRef.current?.offsetHeight || 0) - 10, // Position above selection with 10px gap
-        left: x
+        top: Math.max(y - menuHeight - 10, 10), // 10px min from top
+        left: Math.max(x, 20) // 20px min from left edge
       });
     }
   }, [selectionCoords, isVisible]);
@@ -38,8 +42,11 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
     { icon: <Code size={16} />, title: "Code", before: '`', after: '`' },
     { icon: <Heading1 size={16} />, title: "Heading 1", before: '# ' },
     { icon: <Heading2 size={16} />, title: "Heading 2", before: '## ' },
+    { icon: <List size={16} />, title: "List", before: '- ' },
     { icon: <Link size={16} />, title: "Link", before: '[', after: '](url)' },
+    { icon: <Image size={16} />, title: "Image", before: '![alt](', after: ')' },
     { icon: <Quote size={16} />, title: "Quote", before: '> ' },
+    { icon: <Table size={16} />, title: "Table", before: '| Header 1 | Header 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |\n' },
   ];
 
   // Format options for HTML mode
@@ -49,8 +56,11 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
     { icon: <Code size={16} />, title: "Code", before: '<code>', after: '</code>' },
     { icon: <Heading1 size={16} />, title: "Heading 1", before: '<h1>', after: '</h1>' },
     { icon: <Heading2 size={16} />, title: "Heading 2", before: '<h2>', after: '</h2>' },
+    { icon: <List size={16} />, title: "List", before: '<ul><li>', after: '</li></ul>' },
     { icon: <Link size={16} />, title: "Link", before: '<a href="url">', after: '</a>' },
+    { icon: <Image size={16} />, title: "Image", before: '<img src="url" alt="description" />' },
     { icon: <Quote size={16} />, title: "Quote", before: '<blockquote>', after: '</blockquote>' },
+    { icon: <Table size={16} />, title: "Table", before: '<table><tr><th>Header 1</th><th>Header 2</th></tr><tr><td>Cell 1</td><td>Cell 2</td></tr></table>' },
   ];
 
   const formatOptions = isMarkdownMode ? markdownFormatOptions : htmlFormatOptions;
@@ -60,11 +70,10 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
   return (
     <div 
       ref={menuRef}
-      className="absolute bg-white dark:bg-gray-800 border rounded-md shadow-lg p-1 z-50 flex"
+      className="fixed bg-white dark:bg-gray-800 border rounded-md shadow-lg p-1 z-50 flex"
       style={{ 
         top: `${menuPosition.top}px`, 
         left: `${menuPosition.left}px`,
-        transform: 'translateX(-50%)', // Center horizontally
       }}
     >
       {formatOptions.map((option, index) => (
@@ -72,7 +81,7 @@ const ContentFormatMenu: React.FC<ContentFormatMenuProps> = ({
           key={index}
           variant="ghost"
           size="sm"
-          className="h-8 w-8 p-0"
+          className="h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-700"
           title={option.title}
           onClick={() => onFormatClick(option.title.toLowerCase(), option.before, option.after)}
         >

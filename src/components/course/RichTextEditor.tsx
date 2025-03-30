@@ -27,7 +27,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
-    updateSelectionInfo();
   };
 
   const handleSave = () => {
@@ -36,7 +35,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // If in markdown mode, convert markdown to HTML before saving
     if (editorMode === 'markdown') {
       try {
-        finalContent = marked.parse(content, { async: false }) as string;
+        finalContent = marked.parse(content) as string;
         console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
       } catch (error) {
         console.error("Error converting markdown to HTML:", error);
@@ -70,7 +69,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       return content;
     } else {
       try {
-        return marked.parse(content, { async: false }) as string;
+        return marked.parse(content) as string;
       } catch (error) {
         return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;
       }
@@ -83,8 +82,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
     const textarea = textareaRef.current;
     const currentContent = content;
-    const start = selectionStart;
-    const end = selectionEnd;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
     const selectedText = currentContent.substring(start, end);
     
     const newContent = 
@@ -134,30 +133,46 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }
   };
 
-  // Track selection changes
-  const updateSelectionInfo = () => {
+  // Get selection coordinates to position the format menu
+  const getSelectionCoordinates = (): { x: number; y: number } | null => {
+    const selection = window.getSelection();
+    
+    if (!selection || selection.rangeCount === 0) {
+      return null;
+    }
+    
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    
+    if (rect.width === 0 && rect.height === 0) {
+      // No real selection, possibly just a cursor
+      return null;
+    }
+    
+    return {
+      x: rect.left + (rect.width / 2),
+      y: rect.top
+    };
+  };
+
+  // Handle text selection
+  const handleSelectionChange = () => {
     if (!textareaRef.current) return;
     
     const textarea = textareaRef.current;
-    const selStart = textarea.selectionStart;
-    const selEnd = textarea.selectionEnd;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
     
-    setSelectionStart(selStart);
-    setSelectionEnd(selEnd);
-
-    // If text is selected, show the format menu
-    if (selStart !== selEnd) {
-      // Get the coordinates of the selection
-      const selection = window.getSelection();
-      if (selection && selection.rangeCount > 0) {
-        const range = selection.getRangeAt(0);
-        const rect = range.getBoundingClientRect();
-        
-        // Get position relative to the viewport
-        const x = rect.left + rect.width / 2;
-        const y = rect.top;
-        
-        setSelectionCoords({ x, y });
+    setSelectionStart(start);
+    setSelectionEnd(end);
+    
+    // Only show format menu if text is actually selected
+    if (start !== end) {
+      // Get the position in the document where the selection is
+      const coords = getSelectionCoordinates();
+      
+      if (coords) {
+        setSelectionCoords(coords);
         setShowFormatMenu(true);
       }
     } else {
@@ -165,19 +180,21 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }
   };
 
-  // Update selection info when selection changes or mouse up
-  const handleSelectionChange = updateSelectionInfo;
-  const handleMouseUp = updateSelectionInfo;
+  // Handle mouseup to detect selections
+  const handleMouseUp = () => {
+    handleSelectionChange();
+  };
 
-  // Handle clicking outside the format menu to close it
+  // Use useEffect to add document click handler to hide menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (showFormatMenu && !textareaRef.current?.contains(e.target as Node)) {
+      if (showFormatMenu && textareaRef.current && !textareaRef.current.contains(e.target as Node)) {
         setShowFormatMenu(false);
       }
     };
     
     document.addEventListener('mousedown', handleClickOutside);
+    
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
@@ -234,8 +251,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <TabsContent value="edit" className="p-4 relative">
           <div className="text-sm text-muted-foreground mb-2">
             {editorMode === 'markdown' 
-              ? 'Select text for formatting options. Basic Markdown is supported.'
-              : 'Select text for formatting options. HTML tags are supported.'}
+              ? 'Select text to see formatting options. Basic Markdown is supported.'
+              : 'Select text to see formatting options. HTML tags are supported.'}
           </div>
           
           <div className="relative">
@@ -245,21 +262,20 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onChange={handleContentChange}
               onKeyDown={handleKeyDown}
               onSelect={handleSelectionChange}
-              onClick={handleSelectionChange}
               onMouseUp={handleMouseUp}
               className="min-h-[400px] font-mono text-sm"
               placeholder={editorMode === 'markdown' 
                 ? '# Lesson Title\n\nYour **markdown** content here...'
                 : '<h1>Lesson Title</h1>\n<p>Your content here...</p>'}
             />
-            
-            <ContentFormatMenu 
-              isMarkdownMode={editorMode === 'markdown'}
-              onFormatClick={handleFormatClick}
-              selectionCoords={selectionCoords}
-              isVisible={showFormatMenu}
-            />
           </div>
+          
+          <ContentFormatMenu 
+            isMarkdownMode={editorMode === 'markdown'}
+            onFormatClick={handleFormatClick}
+            selectionCoords={selectionCoords}
+            isVisible={showFormatMenu}
+          />
         </TabsContent>
 
         <TabsContent value="preview" className="border-0 p-0">

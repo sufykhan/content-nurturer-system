@@ -29,7 +29,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // If in markdown mode, convert markdown to HTML before saving
     if (editorMode === 'markdown') {
       try {
-        finalContent = marked.parse(content);
+        finalContent = marked.parse(content, { async: false }) as string;
         console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
       } catch (error) {
         console.error("Error converting markdown to HTML:", error);
@@ -63,9 +63,9 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       return content;
     } else {
       try {
-        return marked.parse(content);
+        return marked.parse(content, { async: false }) as string;
       } catch (error) {
-        return `<p class="text-red-500">Error rendering markdown: ${error.message}</p>`;
+        return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;
       }
     }
   };

@@ -21,7 +21,8 @@ export class HtmlContentRenderer extends BaseContentRenderer {
 export class MarkdownContentRenderer extends BaseContentRenderer {
   render(content: string): string {
     try {
-      return marked.parse(content);
+      // Use synchronous parsing to ensure we return a string
+      return marked.parse(content, { async: false }) as string;
     } catch (error) {
       console.error('Error parsing markdown:', error);
       return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;

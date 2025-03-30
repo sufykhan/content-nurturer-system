@@ -2,7 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Pencil } from 'lucide-react';
-import { marked } from 'marked';
+import MarkdownIt from 'markdown-it';
 
 type ContentViewerProps = {
   content: string;
@@ -34,29 +34,23 @@ const ContentViewer = ({
     );
   }
 
-  // If the content is markdown, render it using marked
+  // If the content is markdown, render it using markdown-it
   const renderContent = () => {
     if (isMarkdownContent) {
       try {
-        // Configure marked to properly handle code blocks
-        marked.setOptions({
+        // Configure markdown-it
+        const md = new MarkdownIt({
+          html: true,
           breaks: true,
-          gfm: true,
-          headerIds: true,
-          mangle: true,
-          pedantic: false,
-          sanitize: false,
-          silent: false,
-          smartLists: true,
-          smartypants: false,
-          xhtml: false,
+          linkify: true,
+          typographer: true,
           highlight: function(code, lang) {
             // This is where syntax highlighting could be added
             return code;
           }
         });
         
-        return marked.parse(content);
+        return md.render(content);
       } catch (error) {
         console.error('Error parsing markdown:', error);
         return content;

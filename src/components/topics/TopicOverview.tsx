@@ -1,31 +1,26 @@
 
 import React from 'react';
-import { marked } from 'marked';
+import MarkdownIt from 'markdown-it';
 
 type TopicOverviewProps = {
   longDescription: string;
 };
 
 const TopicOverview = ({ longDescription }: TopicOverviewProps) => {
-  // Configure marked options to handle code blocks properly
-  marked.setOptions({
-    breaks: true,
-    gfm: true,
-    headerIds: true,
-    headerPrefix: '',
-    mangle: true,
-    pedantic: false,
-    sanitize: false,
-    silent: false,
-    smartLists: true,
-    smartypants: false,
-    xhtml: false
-  });
+  // Configure markdown-it options for proper rendering
+  const md = React.useMemo(() => {
+    return new MarkdownIt({
+      breaks: true,
+      html: true,
+      linkify: true,
+      typographer: true,
+    });
+  }, []);
 
-  // Parse markdown using marked
+  // Parse markdown using markdown-it
   const parsedContent = React.useMemo(() => {
     try {
-      return marked.parse(longDescription);
+      return md.render(longDescription);
     } catch (error) {
       console.error('Error parsing markdown:', error);
       return longDescription
@@ -34,7 +29,7 @@ const TopicOverview = ({ longDescription }: TopicOverviewProps) => {
         .replace(/^- (.*$)/gm, '<li class="ml-6">$1</li>')
         .replace(/^\n+/gm, '</ul><ul>');
     }
-  }, [longDescription]);
+  }, [longDescription, md]);
 
   return (
     <div className="prose max-w-none">

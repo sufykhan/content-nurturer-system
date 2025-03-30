@@ -1,5 +1,5 @@
 
-import { marked } from 'marked';
+import MarkdownIt from 'markdown-it';
 import { ContentRenderer, ContentEditor, ContentStorage } from '@/types/course';
 import { httpClient } from '@/lib/api/httpClient';
 
@@ -21,28 +21,20 @@ export class HtmlContentRenderer extends BaseContentRenderer {
 export class MarkdownContentRenderer extends BaseContentRenderer {
   render(content: string): string {
     try {
-      // Configure marked options to handle code blocks properly
-      marked.setOptions({
+      // Configure markdown-it
+      const md = new MarkdownIt({
+        html: true,
         breaks: true,
-        gfm: true,
-        headerIds: true,
-        headerPrefix: '',
-        mangle: true,
-        pedantic: false,
-        sanitize: false,
-        silent: false,
-        smartLists: true,
-        smartypants: false,
-        xhtml: false,
+        linkify: true,
+        typographer: true,
         highlight: function(code, lang) {
-          // This is where you could integrate with a syntax highlighter like highlight.js
+          // This is where you could integrate with a syntax highlighter
           // For now, just return the code as-is
           return code;
         }
       });
       
-      // Use synchronous parsing to ensure we return a string
-      return marked.parse(content, { async: false }) as string;
+      return md.render(content);
     } catch (error) {
       console.error('Error parsing markdown:', error);
       return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;

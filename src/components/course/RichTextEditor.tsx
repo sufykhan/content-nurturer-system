@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Edit, Eye, Save, X, Code } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
-import { marked } from 'marked';
+import MarkdownIt from 'markdown-it';
 import ContentFormatMenu from './ContentFormatMenu';
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
@@ -26,6 +26,20 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   
+  // Initialize markdown-it
+  const md = React.useMemo(() => {
+    return new MarkdownIt({
+      html: true,
+      breaks: true,
+      linkify: true,
+      typographer: true,
+      highlight: function(str, lang) {
+        // This is where you could add syntax highlighting
+        return str;
+      }
+    });
+  }, []);
+
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
   };
@@ -36,16 +50,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // If in markdown mode, convert markdown to HTML before saving
     if (editorMode === 'markdown') {
       try {
-        // Configure marked to properly handle code blocks
-        marked.setOptions({
-          breaks: true,
-          gfm: true,
-          pedantic: false,
-          headerIds: true,
-          mangle: true
-        });
-        
-        finalContent = marked.parse(content) as string;
+        finalContent = md.render(content);
         console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
       } catch (error) {
         console.error("Error converting markdown to HTML:", error);
@@ -79,21 +84,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       return content;
     } else {
       try {
-        // Configure marked for preview
-        marked.setOptions({
-          breaks: true,
-          gfm: true,
-          pedantic: false,
-          headerIds: true,
-          mangle: true,
-          highlight: function(code, lang) {
-            // This is where you could integrate with a syntax highlighter
-            // For now, we're returning the code with special CSS classes
-            return code;
-          }
-        });
-        
-        return marked.parse(content) as string;
+        return md.render(content);
       } catch (error) {
         return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;
       }
@@ -432,6 +423,112 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       </div>
     </Card>
   );
+};
+
+const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  // Support keyboard shortcuts for common formatting
+  if (e.ctrlKey || e.metaKey) {
+    switch (e.key) {
+      case 'b':
+        e.preventDefault();
+        if (editorMode === 'markdown') {
+          insertAtCursor('**', '**');
+        } else {
+          insertAtCursor('<strong>', '</strong>');
+        }
+        break;
+      case 'i':
+        e.preventDefault();
+        if (editorMode === 'markdown') {
+          insertAtCursor('*', '*');
+        } else {
+          insertAtCursor('<em>', '</em>');
+        }
+        break;
+      case 'k':
+        e.preventDefault();
+        if (editorMode === 'markdown') {
+          insertAtCursor('[', '](url)');
+        } else {
+          insertAtCursor('<a href="url">', '</a>');
+        }
+        break;
+      case '`':
+        e.preventDefault();
+        insertCodeBlock();
+        break;
+      // Add more shortcuts as needed
+    }
+  } else if (e.key === 'Escape') {
+    // Hide the format menu when Escape is pressed
+    setShowFormatMenu(false);
+  }
+};
+
+// Get selection coordinates to position the format menu
+const getSelectionCoordinates = () => {
+  const selection = window.getSelection();
+  
+  if (!selection || selection.rangeCount === 0) {
+    return null;
+  }
+  
+  const range = selection.getRangeAt(0);
+  const rect = range.getBoundingClientRect();
+  
+  // Make sure there is an actual selection with width/height
+  if (rect.width === 0 && rect.height === 0) {
+    return null;
+  }
+  
+  return {
+    x: rect.left + (rect.width / 2),
+    y: rect.top
+  };
+};
+
+// Handle text selection
+const handleSelectionChange = () => {
+  if (!textareaRef.current) return;
+  
+  const textarea = textareaRef.current;
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  
+  setSelectionStart(start);
+  setSelectionEnd(end);
+  
+  // Only show format menu if text is actually selected
+  if (start !== end) {
+    // Get text coordinates using the selection API
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      
+      if (rect.width > 0 || rect.height > 0) {
+        setSelectionCoords({
+          x: rect.left + (rect.width / 2),
+          y: rect.top
+        });
+        setShowFormatMenu(true);
+      }
+    }
+  } else {
+    // No text selected, hide the menu
+    setShowFormatMenu(false);
+  }
+};
+
+// Handle mouseup to detect selections
+const handleMouseUp = () => {
+  setTimeout(handleSelectionChange, 0);
+};
+
+// Handle mousedown to capture potential start of new selection
+const handleMouseDown = () => {
+  // If we're clicking elsewhere, hide the menu
+  setShowFormatMenu(false);
 };
 
 export default RichTextEditor;

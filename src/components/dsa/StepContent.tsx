@@ -20,6 +20,7 @@ interface StepContentProps {
   stepCompleted: boolean;
   showHint: boolean;
   step: number;
+  toggleHint: () => void; // Added the missing toggleHint prop
 }
 
 const StepContent: React.FC<StepContentProps> = ({

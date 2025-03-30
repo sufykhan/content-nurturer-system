@@ -6,17 +6,17 @@ import { ArrowRight } from 'lucide-react';
 
 const HeroSection = () => {
   return (
-    <div className="bg-black text-white">
+    <div className="bg-black/50 text-white backdrop-blur-sm relative z-10">
       <div className="container mx-auto px-4 py-20 md:py-28">
         <div className="max-w-3xl mx-auto text-center space-y-6">
-          <h2 className="text-2xl font-semibold text-blue-400 mb-3">Structured Learning</h2>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight text-gray-100">
+          <h2 className="text-2xl font-semibold text-blue-400 mb-3 relative z-10">Structured Learning</h2>
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight text-gray-100 relative z-10">
             Master Tech Skills With Purpose
           </h1>
-          <p className="text-xl md:text-2xl text-gray-300 leading-relaxed">
+          <p className="text-xl md:text-2xl text-gray-300 leading-relaxed relative z-10">
             Cut through the noise and master algorithms with our structured learning pathways
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6 relative z-10">
             <Button 
               asChild
               size="lg"

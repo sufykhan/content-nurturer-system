@@ -32,7 +32,7 @@ const CompetitorComparison = () => {
   ];
 
   return (
-    <section className="py-24 bg-black text-white">
+    <section className="py-24 bg-black/80 backdrop-blur-md text-white relative z-10">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 max-w-3xl mx-auto">
           <h2 className="text-2xl font-semibold text-blue-400 mb-3">The Only Platform You Need</h2>
@@ -44,7 +44,7 @@ const CompetitorComparison = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {competitors.map((competitor, index) => (
-            <Card key={index} className="bg-gray-900 border-gray-700">
+            <Card key={index} className="bg-gray-900/80 backdrop-blur-sm border-gray-700">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold mb-4 text-gray-200">{competitor.name}</h3>
                 <ul className="space-y-3">
@@ -60,7 +60,7 @@ const CompetitorComparison = () => {
           ))}
         </div>
 
-        <Card className="bg-gray-900 border-gray-700 max-w-3xl mx-auto">
+        <Card className="bg-gray-900/80 backdrop-blur-sm border-gray-700 max-w-3xl mx-auto">
           <CardContent className="p-6">
             <h3 className="text-2xl font-bold mb-4 text-center">Our Platform</h3>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">

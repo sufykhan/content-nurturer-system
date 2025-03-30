@@ -12,6 +12,7 @@ import { topicsData } from '@/data/topicsData';
 import { getRichTextExample } from '@/lib/richTextContent';
 import { toast } from "@/components/ui/use-toast";
 import { courseService } from '@/lib/api/services/courseService';
+import { Module, LessonItem } from '@/types/course';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -42,29 +43,31 @@ const CourseContentPage = () => {
       const updatedModules = [...topic.modules];
       
       updatedModules.forEach((module, moduleIndex) => {
-        if (!module.lessonContents) {
-          module.lessonContents = [];
+        // Convert string lessons to LessonItem objects if needed
+        if (module.lessons.length > 0 && typeof module.lessons[0] === 'string') {
+          const convertedLessons = (module.lessons as unknown as string[]).map((lessonTitle, idx) => {
+            let content = '';
+            let isMarkdown = false;
+            
+            // For the first lesson of the first module, always add the rich text example
+            if (moduleIndex === 0 && idx === 0) {
+              content = getRichTextExample();
+              isMarkdown = false;
+            } else {
+              // For other lessons, add placeholder content
+              content = `<h2>${lessonTitle}</h2><p>Content for ${lessonTitle} will be available soon.</p>`;
+              isMarkdown = false;
+            }
+            
+            return {
+              title: lessonTitle,
+              content,
+              isMarkdownContent: isMarkdown
+            };
+          });
+          
+          module.lessons = convertedLessons;
         }
-        
-        if (!module.isMarkdownContent) {
-          module.isMarkdownContent = [];
-        }
-        
-        module.lessons.forEach((lesson, lessonIndex) => {
-          // For the first lesson of the first module, always add the rich text example
-          if (moduleIndex === 0 && lessonIndex === 0) {
-            const richTextContent = getRichTextExample();
-            module.lessonContents[lessonIndex] = richTextContent;
-            module.isMarkdownContent[lessonIndex] = false;
-            console.log("Rich text example length:", richTextContent.length);
-            console.log("Rich text example preview:", richTextContent.substring(0, 100) + "...");
-          } 
-          // For other lessons without content, add placeholder
-          else if (!module.lessonContents[lessonIndex]) {
-            module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
-            module.isMarkdownContent[lessonIndex] = false;
-          }
-        });
       });
       
       // Update the topic modules with our changes
@@ -84,7 +87,8 @@ const CourseContentPage = () => {
     activeLessonIndex, 
     handleSelectLesson,
     isLessonLocked,
-    currentContent
+    currentContent,
+    isMarkdownContent
   } = useCourseNavigation(topic.modules, {
     initialModuleIndex,
     initialLessonIndex,
@@ -129,14 +133,9 @@ const CourseContentPage = () => {
       if (topic && topic.modules[activeModuleIndex]) {
         const updatedModules = [...topic.modules];
         
-        if (!updatedModules[activeModuleIndex].lessonContents) {
-          updatedModules[activeModuleIndex].lessonContents = [];
+        if (updatedModules[activeModuleIndex].lessons[activeLessonIndex]) {
+          updatedModules[activeModuleIndex].lessons[activeLessonIndex].content = newContent;
         }
-        
-        updatedModules[activeModuleIndex].lessonContents[activeLessonIndex] = newContent;
-        
-        const isMarkdown = updatedModules[activeModuleIndex].isMarkdownContent || [];
-        updatedModules[activeModuleIndex].isMarkdownContent = isMarkdown;
         
         topic.modules = updatedModules;
         

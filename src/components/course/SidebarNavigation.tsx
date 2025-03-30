@@ -1,97 +1,78 @@
 
-import React, { useState } from 'react';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronRight, BookOpen, Lock } from 'lucide-react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { cn } from '@/lib/utils';
+import React from 'react';
 import { SidebarNavigationProps } from '@/types/course';
+import { Button } from '@/components/ui/button';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Lock, CheckCircle } from 'lucide-react';
 
 const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   modules,
   activeModuleIndex,
   activeLessonIndex,
   onSelectLesson,
-  isAdmin = false
+  isAdmin = false,
+  onClose
 }) => {
-  const [openModules, setOpenModules] = useState<number[]>([0]); // Default Module 1 is open
-
-  const toggleModule = (moduleIndex: number) => {
-    setOpenModules(prev => {
-      // If the module is already open, close it
-      if (prev.includes(moduleIndex)) {
-        return prev.filter(idx => idx !== moduleIndex);
-      }
-      // Otherwise, close all other modules and open this one
-      return [moduleIndex];
-    });
-  };
-
   return (
-    <ScrollArea className="h-full">
-      <div className="pr-4">
+    <div className="h-full overflow-auto bg-white dark:bg-black">
+      <Accordion
+        type="multiple"
+        defaultValue={[`module-${activeModuleIndex}`]}
+        className="w-full"
+      >
         {modules.map((module, moduleIndex) => (
-          <div key={moduleIndex}>
-            <Collapsible 
-              open={openModules.includes(moduleIndex)}
-              onOpenChange={(open) => {
-                if (open) {
-                  toggleModule(moduleIndex);
-                } else {
-                  setOpenModules(prev => prev.filter(idx => idx !== moduleIndex));
-                }
-              }}
-              className="w-full"
-            >
-              <CollapsibleTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  className="flex w-full justify-between items-center py-2 px-1 hover:bg-accent"
-                  data-tour={moduleIndex === 0 ? "module-toggle" : undefined}
-                >
-                  <span className="text-sm font-medium truncate max-w-[80%]">
-                    Module {moduleIndex + 1}: {module.title}
-                  </span>
-                  {openModules.includes(moduleIndex) ? (
-                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                  )}
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <ul className="space-y-1 pl-2">
-                  {module.lessons.map((lesson, lessonIndex) => {
-                    const isActive = moduleIndex === activeModuleIndex && lessonIndex === activeLessonIndex;
-                    const isLocked = module.isLocked && !isAdmin;
-                    
-                    return (
-                      <li key={lessonIndex}>
-                        <Button
-                          variant={isActive ? "secondary" : "ghost"}
-                          onClick={() => onSelectLesson(moduleIndex, lessonIndex)}
-                          className={cn(
-                            "flex w-full justify-between items-center text-sm",
-                            isLocked && "opacity-60 cursor-not-allowed"
-                          )}
-                          disabled={isLocked}
-                        >
-                          <div className="flex items-center gap-2 max-w-[85%]">
-                            <BookOpen className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{lesson}</span>
-                          </div>
-                          {isLocked && <Lock className="h-3.5 w-3.5 shrink-0" />}
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </CollapsibleContent>
-            </Collapsible>
-          </div>
+          <AccordionItem 
+            key={`module-${moduleIndex}`} 
+            value={`module-${moduleIndex}`}
+          >
+            <AccordionTrigger className="px-4 py-2 hover:no-underline hover:bg-slate-100 dark:hover:bg-slate-900">
+              <div className="flex items-center justify-between w-full text-left">
+                <span className="font-medium truncate">{module.title}</span>
+                {module.isLocked && !isAdmin && (
+                  <Lock className="h-4 w-4 text-muted-foreground ml-2 flex-shrink-0" />
+                )}
+              </div>
+            </AccordionTrigger>
+            
+            <AccordionContent>
+              <div className="py-1 pl-2">
+                {module.lessons.map((lesson, lessonIndex) => (
+                  <Button
+                    key={`lesson-${moduleIndex}-${lessonIndex}`}
+                    variant={
+                      moduleIndex === activeModuleIndex && 
+                      lessonIndex === activeLessonIndex
+                        ? "default"
+                        : "ghost"
+                    }
+                    size="sm"
+                    className={`w-full justify-start text-left mb-1 ${
+                      moduleIndex === activeModuleIndex && 
+                      lessonIndex === activeLessonIndex
+                        ? ""
+                        : "text-muted-foreground"
+                    }`}
+                    onClick={() => onSelectLesson(moduleIndex, lessonIndex)}
+                    disabled={module.isLocked && !isAdmin}
+                  >
+                    <div className="flex items-center w-full truncate">
+                      <span className="w-6 h-6 flex items-center justify-center mr-2 flex-shrink-0">
+                        {module.isLocked && !isAdmin ? (
+                          <Lock className="h-3 w-3" />
+                        ) : (
+                          <CheckCircle className="h-3 w-3" />
+                        )}
+                      </span>
+                      <span className="truncate">{lesson.title}</span>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
         ))}
-      </div>
-    </ScrollArea>
+      </Accordion>
+    </div>
   );
 };
 

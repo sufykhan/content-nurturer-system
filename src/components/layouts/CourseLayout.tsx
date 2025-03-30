@@ -24,11 +24,11 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
   onCloseSidebar
 }) => {
   const currentContent = 
-    modules[activeModule]?.lessonContents?.[activeLesson] || 
+    modules[activeModule]?.lessons[activeLesson]?.content || 
     "<p>No content available for this lesson.</p>";
 
   const isLocked = modules[activeModule]?.isLocked && !isEnrolled;
-  const isMarkdownContent = modules[activeModule]?.isMarkdownContent?.[activeLesson] || false;
+  const isMarkdownContent = modules[activeModule]?.lessons[activeLesson]?.isMarkdownContent || false;
   
   // Calculate progress as percentage of completed lessons (for demo purposes)
   const totalLessons = modules.reduce((sum, module) => sum + module.lessons.length, 0);
@@ -66,7 +66,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
                   <BreadcrumbItem>
-                    <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson] || 'Lesson'}</BreadcrumbLink>
+                    <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson]?.title || 'Lesson'}</BreadcrumbLink>
                   </BreadcrumbItem>
                 </BreadcrumbList>
               </Breadcrumb>
@@ -96,7 +96,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson] || 'Lesson'}</BreadcrumbLink>
+                  <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson]?.title || 'Lesson'}</BreadcrumbLink>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>

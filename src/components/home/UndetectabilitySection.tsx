@@ -2,13 +2,14 @@
 import React from 'react';
 import { MonitorCheck, BrainCircuit } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 const UndetectabilitySection = () => {
   return (
     <section className="py-24 bg-black text-white relative">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold mb-4">Undetectability</h2>
+          <h2 className="text-5xl font-bold mb-4 text-gray-100">Undetectability</h2>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
             Here's how we ensure that Interview Coder is undetectable.
           </p>
@@ -29,9 +30,9 @@ const UndetectabilitySection = () => {
             <CardContent className="p-0">
               <div className="p-6">
                 <div className="w-12 h-12 bg-yellow-400/20 rounded-full flex items-center justify-center mb-4">
-                  <MonitorCheck className="h-6 w-6 text-yellow-400" />
+                  <MonitorCheck className="h-6 w-6 text-yellow-500" />
                 </div>
-                <h3 className="text-2xl font-bold mb-2">Screen Sharing</h3>
+                <h3 className="text-2xl font-bold mb-2 text-gray-100">Screen Sharing</h3>
                 <p className="text-gray-300 mb-6">
                   Completely invisible during screen sharing.
                 </p>
@@ -51,9 +52,9 @@ const UndetectabilitySection = () => {
             <CardContent className="p-0">
               <div className="p-6">
                 <div className="w-12 h-12 bg-yellow-400/20 rounded-full flex items-center justify-center mb-4">
-                  <BrainCircuit className="h-6 w-6 text-yellow-400" />
+                  <BrainCircuit className="h-6 w-6 text-yellow-500" />
                 </div>
-                <h3 className="text-2xl font-bold mb-2">Solution Reasoning</h3>
+                <h3 className="text-2xl font-bold mb-2 text-gray-100">Solution Reasoning</h3>
                 <p className="text-gray-300 mb-6">
                   Every solution is explained step by step, and every line of code comes with comments explaining how it works.
                 </p>

@@ -25,7 +25,6 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   useEffect(() => {
     setCurrentContent(content || '');
     
-    // Use the content service to render the content
     const contentService = ContentServiceFactory.createForContentType(!!isMarkdownContent);
     try {
       const rendered = contentService.render(content || '');
@@ -49,7 +48,6 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   const handleSaveContent = async (newContent: string) => {
     setCurrentContent(newContent);
     
-    // Use the content service to render the content for display
     const contentService = ContentServiceFactory.createForContentType(!!isMarkdownContent);
     try {
       const rendered = contentService.render(newContent);

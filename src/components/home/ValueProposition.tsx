@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { CleanCode, FileCode, Brain } from 'lucide-react';
+import { Code, FileCode, Brain } from 'lucide-react';
 
 const ValueProposition = () => {
   return (
@@ -12,7 +12,7 @@ const ValueProposition = () => {
           {/* Value Prop 1 */}
           <div className="flex flex-col items-center text-center">
             <div className="bg-blue-50 p-5 rounded-full mb-6">
-              <CleanCode className="h-10 w-10 text-primary" />
+              <Code className="h-10 w-10 text-primary" />
             </div>
             <h3 className="text-xl font-bold mb-3">Remove the Noise</h3>
             <p className="text-gray-700">

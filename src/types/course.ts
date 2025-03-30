@@ -2,14 +2,10 @@
 export interface Module {
   id?: number;
   title: string;
-  lessons: LessonItem[];
+  lessons: string[];
+  lessonContents?: string[];
   isLocked?: boolean;
-}
-
-export interface LessonItem {
-  title: string;
-  content?: string;
-  isMarkdownContent?: boolean;
+  isMarkdownContent?: boolean[];
 }
 
 export interface Topic {

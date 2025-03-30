@@ -30,12 +30,12 @@ export function useCourseNavigation(modules: Module[], options: CourseNavigation
   };
 
   const currentContent = 
-    modules[activeModuleIndex]?.lessons[activeLessonIndex]?.content || 
+    modules[activeModuleIndex]?.lessonContents?.[activeLessonIndex] || 
     "<p>No content available for this lesson.</p>";
 
   const isLessonLocked = modules[activeModuleIndex]?.isLocked && !isEnrolled;
   
-  const isMarkdownContent = modules[activeModuleIndex]?.lessons[activeLessonIndex]?.isMarkdownContent || false;
+  const isMarkdownContent = modules[activeModuleIndex]?.isMarkdownContent?.[activeLessonIndex] || false;
 
   return {
     activeModuleIndex,

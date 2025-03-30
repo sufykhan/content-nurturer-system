@@ -62,7 +62,7 @@ const StepContent: React.FC<StepContentProps> = ({
       {explanation && selectedOptionNumber !== null && (
         <SolutionFeedback 
           isCorrect={(step === 1 || step === 2) ? selectedOptionNumber === 1 : true} 
-          message={explanation} 
+          explanation={explanation} 
         />
       )}
       

@@ -35,7 +35,9 @@ export function useCourseNavigation(modules: Module[], options: CourseNavigation
 
   const isLessonLocked = modules[activeModuleIndex]?.isLocked && !isEnrolled;
   
-  const isMarkdownContent = modules[activeModuleIndex]?.isMarkdownContent?.[activeLessonIndex] || false;
+  const isMarkdownContent = 
+    Array.isArray(modules[activeModuleIndex]?.isMarkdownContent) && 
+    modules[activeModuleIndex]?.isMarkdownContent?.[activeLessonIndex] || false;
 
   return {
     activeModuleIndex,

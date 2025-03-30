@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Edit } from 'lucide-react';
@@ -26,7 +25,6 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     marked.setOptions({
       gfm: true,
       breaks: true,
-      headerIds: true,
       mangle: false
     });
   }, []);

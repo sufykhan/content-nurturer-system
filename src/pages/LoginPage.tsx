@@ -1,10 +1,29 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
-import LoginForm from "@/components/auth/LoginForm";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { Mail } from "lucide-react";
 
 const LoginPage = () => {
+  const { loginWithGoogle } = useAuth();
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  const handleGoogleLogin = async () => {
+    setIsLoading(true);
+    try {
+      const success = await loginWithGoogle("dummy-google-token");
+      if (success) {
+        navigate("/topics");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="container max-w-screen-xl mx-auto py-16 px-4 flex flex-col items-center">
       <Link to="/">
@@ -13,7 +32,21 @@ const LoginPage = () => {
         </Button>
       </Link>
       <div className="w-full max-w-md mt-8">
-        <LoginForm />
+        <Card className="w-full max-w-md mx-auto">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl font-bold text-center">Sign in</CardTitle>
+            <CardDescription className="text-center">Continue with your Google account</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <Button 
+              className="w-full" 
+              onClick={handleGoogleLogin}
+              disabled={isLoading}
+            >
+              <Mail className="mr-2 h-4 w-4" /> Continue with Google
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

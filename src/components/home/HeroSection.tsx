@@ -10,7 +10,7 @@ const HeroSection = () => {
       <div className="container mx-auto px-4 py-20 md:py-28">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl font-semibold text-blue-400 mb-3">Structured Learning</h2>
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight text-gray-100">
             Master Tech Skills With Purpose
           </h1>
           <p className="text-xl md:text-2xl text-gray-300 leading-relaxed">
@@ -31,7 +31,7 @@ const HeroSection = () => {
               asChild
               size="lg"
               variant="outline"
-              className="border-gray-600 text-white hover:bg-gray-800 py-6"
+              className="border-gray-500 text-white hover:bg-gray-800 py-6"
             >
               <Link to="/problems">
                 Practice Problems

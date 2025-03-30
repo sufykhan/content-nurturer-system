@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -91,6 +90,11 @@
 
   body {
     @apply bg-background text-foreground;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  ::selection {
+    @apply bg-primary/20 text-primary;
   }
 }
 
@@ -112,7 +116,8 @@
 }
 
 pre.hljs {
-  @apply p-4 my-4 bg-slate-800 dark:bg-slate-900 text-white dark:text-slate-100 rounded-md overflow-auto;
+  @apply p-4 my-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-md overflow-auto;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 code.hljs {
@@ -125,4 +130,12 @@ code.hljs {
 
 .prose code:not(pre code) {
   @apply px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-rose-500 dark:text-rose-400 font-mono text-sm;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Added smooth transition for theme changes */
+.theme-transition * {
+  transition-property: color, background-color, border-color;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
 }

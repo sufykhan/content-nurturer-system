@@ -12,6 +12,7 @@ import { topicsData } from '@/data/topicsData';
 import { getRichTextExample } from '@/lib/richTextContent';
 import { toast } from "@/components/ui/use-toast";
 import { courseService } from '@/lib/api/services/courseService';
+import { Module } from '@/types/course';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -41,12 +42,11 @@ const CourseContentPage = () => {
       // Make a deep copy to avoid mutating the original data
       const updatedModules = [...topic.modules];
       
-      updatedModules.forEach((module, moduleIndex) => {
+      updatedModules.forEach((module: Module, moduleIndex) => {
         if (!module.lessonContents) {
           module.lessonContents = [];
         }
         
-       
         if (!module.isMarkdownContent) {
           module.isMarkdownContent = [];
         }
@@ -129,15 +129,17 @@ const CourseContentPage = () => {
       // For now, update the local state
       if (topic && topic.modules[activeModuleIndex]) {
         const updatedModules = [...topic.modules];
+        const currentModule = updatedModules[activeModuleIndex] as Module;
         
-        if (!updatedModules[activeModuleIndex].lessonContents) {
-          updatedModules[activeModuleIndex].lessonContents = [];
+        if (!currentModule.lessonContents) {
+          currentModule.lessonContents = [];
         }
         
-        updatedModules[activeModuleIndex].lessonContents[activeLessonIndex] = newContent;
+        currentModule.lessonContents[activeLessonIndex] = newContent;
         
-        const isMarkdown = updatedModules[activeModuleIndex].isMarkdownContent || [];
-        updatedModules[activeModuleIndex].isMarkdownContent = isMarkdown;
+        if (!currentModule.isMarkdownContent) {
+          currentModule.isMarkdownContent = [];
+        }
         
         topic.modules = updatedModules;
         

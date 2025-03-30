@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Edit, Eye, Save, X, ArrowDown } from 'lucide-react';
+import { Edit, Eye, Save, X, Bold, Italic, Code, Table, Image, List, ListOrdered, Link, Heading1, Heading2, Quote } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
 import { marked } from 'marked';
@@ -18,9 +18,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [content, setContent] = useState(initialContent || '');
   const [activeTab, setActiveTab] = useState<string>('edit');
   const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
+  const [selectionStart, setSelectionStart] = useState<number>(0);
+  const [selectionEnd, setSelectionEnd] = useState<number>(0);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
+    // Store current selection for formatting buttons
+    if (textareaRef.current) {
+      setSelectionStart(textareaRef.current.selectionStart);
+      setSelectionEnd(textareaRef.current.selectionEnd);
+    }
   };
 
   const handleSave = () => {
@@ -67,6 +75,289 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       } catch (error) {
         return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;
       }
+    }
+  };
+
+  // Format selection helper functions
+  const insertAtCursor = (before: string, after: string = '') => {
+    if (!textareaRef.current) return;
+
+    const textarea = textareaRef.current;
+    const currentContent = content;
+    const start = selectionStart;
+    const end = selectionEnd;
+    const selectedText = currentContent.substring(start, end);
+    
+    const newContent = 
+      currentContent.substring(0, start) + 
+      before + selectedText + after + 
+      currentContent.substring(end);
+    
+    setContent(newContent);
+    
+    // Set focus back to textarea and restore selection + new formatting length
+    setTimeout(() => {
+      textarea.focus();
+      const newCursorPos = start + before.length + selectedText.length + after.length;
+      textarea.setSelectionRange(newCursorPos, newCursorPos);
+    }, 0);
+  };
+
+  // Format buttons for Markdown mode
+  const renderMarkdownFormatButtons = () => {
+    return (
+      <div className="flex flex-wrap gap-1 mb-2 p-1 border-b">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('**', '**')}
+          title="Bold (Ctrl+B)"
+        >
+          <Bold className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('*', '*')}
+          title="Italic (Ctrl+I)"
+        >
+          <Italic className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('`', '`')}
+          title="Inline Code"
+        >
+          <Code className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('\n\n```\n', '\n```\n')}
+          title="Code Block"
+        >
+          <Code className="h-4 w-4" /> Block
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('# ', '')}
+          title="Heading 1"
+        >
+          <Heading1 className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('## ', '')}
+          title="Heading 2"
+        >
+          <Heading2 className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('[', '](url)')}
+          title="Link"
+        >
+          <Link className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('\n- ', '')}
+          title="Bullet List"
+        >
+          <List className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('\n1. ', '')}
+          title="Numbered List"
+        >
+          <ListOrdered className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('> ', '')}
+          title="Quote"
+        >
+          <Quote className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('![Alt text](', ')')}
+          title="Image"
+        >
+          <Image className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('\n\n| Header 1 | Header 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |\n| Cell 3 | Cell 4 |\n\n')}
+          title="Table"
+        >
+          <Table className="h-4 w-4" />
+        </Button>
+      </div>
+    );
+  };
+
+  // Format buttons for HTML mode
+  const renderHtmlFormatButtons = () => {
+    return (
+      <div className="flex flex-wrap gap-1 mb-2 p-1 border-b">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<strong>', '</strong>')}
+          title="Bold"
+        >
+          <Bold className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<em>', '</em>')}
+          title="Italic"
+        >
+          <Italic className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<code>', '</code>')}
+          title="Inline Code"
+        >
+          <Code className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<pre><code>\n', '\n</code></pre>')}
+          title="Code Block"
+        >
+          <Code className="h-4 w-4" /> Block
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<h1>', '</h1>')}
+          title="Heading 1"
+        >
+          <Heading1 className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<h2>', '</h2>')}
+          title="Heading 2"
+        >
+          <Heading2 className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<a href="url">', '</a>')}
+          title="Link"
+        >
+          <Link className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<ul>\n  <li>', '</li>\n</ul>')}
+          title="Bullet List"
+        >
+          <List className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<ol>\n  <li>', '</li>\n</ol>')}
+          title="Numbered List"
+        >
+          <ListOrdered className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor('<blockquote>', '</blockquote>')}
+          title="Quote"
+        >
+          <Quote className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm"
+          onClick={() => insertAtCursor('<img src="url" alt="description" />')}
+          title="Image"
+        >
+          <Image className="h-4 w-4" />
+        </Button>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => insertAtCursor(`<table>
+  <thead>
+    <tr>
+      <th>Header 1</th>
+      <th>Header 2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Cell 1</td>
+      <td>Cell 2</td>
+    </tr>
+    <tr>
+      <td>Cell 3</td>
+      <td>Cell 4</td>
+    </tr>
+  </tbody>
+</table>`)}
+          title="Table"
+        >
+          <Table className="h-4 w-4" />
+        </Button>
+      </div>
+    );
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Support keyboard shortcuts for common formatting
+    if (e.ctrlKey || e.metaKey) {
+      switch (e.key) {
+        case 'b':
+          e.preventDefault();
+          if (editorMode === 'markdown') {
+            insertAtCursor('**', '**');
+          } else {
+            insertAtCursor('<strong>', '</strong>');
+          }
+          break;
+        case 'i':
+          e.preventDefault();
+          if (editorMode === 'markdown') {
+            insertAtCursor('*', '*');
+          } else {
+            insertAtCursor('<em>', '</em>');
+          }
+          break;
+        // Add more shortcuts as needed
+      }
+    }
+  };
+
+  // Track selection changes
+  const handleSelectionChange = () => {
+    if (textareaRef.current) {
+      setSelectionStart(textareaRef.current.selectionStart);
+      setSelectionEnd(textareaRef.current.selectionEnd);
     }
   };
 
@@ -119,14 +410,20 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
 
         <TabsContent value="edit" className="p-4">
+          {editorMode === 'markdown' ? renderMarkdownFormatButtons() : renderHtmlFormatButtons()}
+          
           <div className="text-sm text-muted-foreground mb-2">
             {editorMode === 'markdown' 
               ? 'Add Markdown content for your lesson. Basic formatting like **bold**, *italic*, and # headings are supported.'
               : 'Add HTML content for your lesson. You can use HTML tags for formatting.'}
           </div>
           <Textarea
+            ref={textareaRef}
             value={content}
             onChange={handleContentChange}
+            onKeyDown={handleKeyDown}
+            onSelect={handleSelectionChange}
+            onClick={handleSelectionChange}
             className="min-h-[400px] font-mono text-sm"
             placeholder={editorMode === 'markdown' 
               ? '# Lesson Title\n\nYour **markdown** content here...'

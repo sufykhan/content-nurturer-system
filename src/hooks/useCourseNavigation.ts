@@ -34,15 +34,12 @@ export function useCourseNavigation(modules: Module[], options: CourseNavigation
     "<p>No content available for this lesson.</p>";
 
   const isLessonLocked = modules[activeModuleIndex]?.isLocked && !isEnrolled;
-  
-  const isMarkdownContent = modules[activeModuleIndex]?.isMarkdownContent?.[activeLessonIndex] || false;
 
   return {
     activeModuleIndex,
     activeLessonIndex,
     currentContent,
     isLessonLocked,
-    isMarkdownContent,
     handleSelectLesson
   };
 }

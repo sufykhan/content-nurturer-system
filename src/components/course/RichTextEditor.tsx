@@ -1,14 +1,13 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Edit, Eye, Save, X, Copy, Check } from 'lucide-react';
+import { Edit, Eye, Save, X, ArrowDown } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
 import { marked } from 'marked';
-import DOMPurify from 'dompurify';
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
   initialContent,
@@ -19,48 +18,31 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [content, setContent] = useState(initialContent || '');
   const [activeTab, setActiveTab] = useState<string>('edit');
   const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
-  const [previewContent, setPreviewContent] = useState('');
-  const [copied, setCopied] = useState(false);
-  
-  useEffect(() => {
-    updatePreviewContent();
-  }, [content, editorMode]);
-  
+
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
   };
 
-  const updatePreviewContent = async () => {
-    if (editorMode === 'html') {
-      setPreviewContent(DOMPurify.sanitize(content));
-    } else {
-      try {
-        const rawHtml = await marked.parse(content);
-        setPreviewContent(DOMPurify.sanitize(rawHtml, {
-          USE_PROFILES: { html: true },
-          ALLOWED_TAGS: [
-            'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'p', 'a', 'ul', 'ol',
-            'nl', 'li', 'b', 'i', 'strong', 'em', 'strike', 'code', 'hr', 'br', 'div',
-            'table', 'thead', 'caption', 'tbody', 'tr', 'th', 'td', 'pre', 'img', 'span'
-          ],
-          ALLOWED_ATTR: ['href', 'name', 'target', 'class', 'id', 'src', 'alt', 'title']
-        }));
-      } catch (error) {
-        setPreviewContent(`<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`);
-      }
-    }
-  };
-
-  const handleSave = async () => {
+  const handleSave = () => {
     let finalContent = content;
     
+    // If in markdown mode, convert markdown to HTML before saving
     if (editorMode === 'markdown') {
-      finalContent = content;
-      console.log("Saving markdown content:", finalContent.substring(0, 100) + "...");
+      try {
+        finalContent = marked.parse(content);
+        console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
+      } catch (error) {
+        console.error("Error converting markdown to HTML:", error);
+        toast({
+          title: "Markdown Error",
+          description: "There was an error converting your markdown to HTML.",
+          variant: "destructive"
+        });
+        return;
+      }
     }
     
     onSave(finalContent);
-    
     toast({
       title: "Content Saved",
       description: "The lesson content has been saved successfully.",
@@ -75,21 +57,16 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     });
   };
 
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-      toast({
-        title: "Copied to clipboard",
-        description: "Content has been copied to your clipboard.",
-      });
-    } catch (err) {
-      toast({
-        title: "Failed to copy",
-        description: "Could not copy content to clipboard.",
-        variant: "destructive",
-      });
+  // For preview, render HTML directly if in HTML mode, or convert markdown to HTML if in markdown mode
+  const getPreviewContent = () => {
+    if (editorMode === 'html') {
+      return content;
+    } else {
+      try {
+        return marked.parse(content);
+      } catch (error) {
+        return `<p class="text-red-500">Error rendering markdown: ${error.message}</p>`;
+      }
     }
   };
 
@@ -142,21 +119,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
 
         <TabsContent value="edit" className="p-4">
-          <div className="flex justify-between items-center mb-2">
-            <div className="text-sm text-muted-foreground">
-              {editorMode === 'markdown' 
-                ? 'Add Markdown content for your lesson. Basic formatting like **bold**, *italic*, and # headings are supported.'
-                : 'Add HTML content for your lesson. You can use HTML tags for formatting.'}
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={copyToClipboard}
-              className="flex items-center gap-1"
-            >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copied ? 'Copied!' : 'Copy'}
-            </Button>
+          <div className="text-sm text-muted-foreground mb-2">
+            {editorMode === 'markdown' 
+              ? 'Add Markdown content for your lesson. Basic formatting like **bold**, *italic*, and # headings are supported.'
+              : 'Add HTML content for your lesson. You can use HTML tags for formatting.'}
           </div>
           <Textarea
             value={content}
@@ -181,7 +147,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                       prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
                       prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
                       dark:prose-invert min-h-[400px]"
-            dangerouslySetInnerHTML={{ __html: previewContent }}
+            dangerouslySetInnerHTML={{ __html: getPreviewContent() }}
           />
         </TabsContent>
       </Tabs>
@@ -197,16 +163,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                   <p><code>## Heading 2</code></p>
                   <p><code>**bold**</code></p>
                   <p><code>*italic*</code></p>
-                  <p><code>`code`</code></p>
-                  <p><code>- Unordered list item</code></p>
-                  <p><code>1. Ordered list item</code></p>
                 </div>
                 <div>
-                  <p><code>[Link text](https://example.com)</code></p>
-                  <p><code>![Image alt](image-url.jpg)</code></p>
-                  <p><code>{'> Blockquote text'}</code></p>
-                  <p><code>```code block```</code></p>
-                  <p><code>| Table | Header |</code><br/><code>|-------|--------|</code><br/><code>| Cell  | Cell   |</code></p>
+                  <p><code>[link](https://example.com)</code></p>
+                  <p><code>![image](image-url.jpg)</code></p>
+                  <p><code>- list item</code></p>
+                  <p><code>1. numbered item</code></p>
                 </div>
               </div>
             </div>

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
@@ -99,6 +98,10 @@ const CourseContentPage = () => {
 
   const handleEnroll = () => {
     console.log(`Enrolling in course ${topicId}`);
+    toast({
+      title: "Enrollment Successful",
+      description: "You have successfully enrolled in this course.",
+    });
   };
 
   const handleNavigateToLesson = (moduleIndex: number, lessonIndex: number) => {
@@ -161,6 +164,17 @@ const CourseContentPage = () => {
     }
   };
 
+  const getCourseFee = () => {
+    const courseFees = {
+      '1': 499,
+      '2': 999,
+      '3': 1499,
+      'default': 799
+    };
+    
+    return courseFees[topicId as keyof typeof courseFees] || courseFees.default;
+  };
+
   return (
     <Layout>
       <div className="container-fluid p-0 w-full h-full">
@@ -181,7 +195,11 @@ const CourseContentPage = () => {
           
           {isLessonLocked && (
             <div className="mt-8" data-tour="enroll-button">
-              <EnrollmentCTA onEnroll={handleEnroll} />
+              <EnrollmentCTA 
+                onEnroll={handleEnroll} 
+                courseFee={getCourseFee()}
+                courseId={topicId}
+              />
             </div>
           )}
         </div>

@@ -9,6 +9,7 @@ import TopicOverview from './TopicOverview';
 import TopicResources from './TopicResources';
 import EnrollmentCTA from './EnrollmentCTA';
 import { topicsData } from '@/data/topicsData';
+import { toast } from "@/components/ui/use-toast";
 
 const TopicDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -33,8 +34,21 @@ const TopicDetail = () => {
 
   const handleEnroll = () => {
     apiService.enrollUserInCourse(topicId)
-      .then(() => setIsEnrolled(true))
-      .catch(error => console.error("Enrollment failed:", error));
+      .then(() => {
+        setIsEnrolled(true);
+        toast({
+          title: "Enrollment Successful",
+          description: "You have successfully enrolled in this course.",
+        });
+      })
+      .catch(error => {
+        console.error("Enrollment failed:", error);
+        toast({
+          title: "Enrollment Failed",
+          description: "There was an error during enrollment. Please try again.",
+          variant: "destructive",
+        });
+      });
   };
 
   const handleToggleAdmin = () => {
@@ -43,6 +57,18 @@ const TopicDetail = () => {
 
   const handleEditContent = () => {
     alert("Edit functionality would open a rich text editor");
+  };
+  
+  // Get course fee based on topic id
+  const getCourseFee = () => {
+    const courseFees = {
+      '1': 499,
+      '2': 999,
+      '3': 1499,
+      'default': 799
+    };
+    
+    return courseFees[topicId as keyof typeof courseFees] || courseFees.default;
   };
 
   return (
@@ -84,7 +110,11 @@ const TopicDetail = () => {
       </Tabs>
       
       {!isEnrolled && (
-        <EnrollmentCTA onEnroll={handleEnroll} />
+        <EnrollmentCTA 
+          onEnroll={handleEnroll} 
+          courseFee={getCourseFee()}
+          courseId={topicId}
+        />
       )}
     </div>
   );

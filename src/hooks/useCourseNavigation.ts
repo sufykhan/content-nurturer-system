@@ -1,3 +1,4 @@
+
 import { useState, useCallback, useEffect } from 'react';
 import { Module, Lesson } from '@/types/course';
 
@@ -30,8 +31,11 @@ export const useCourseNavigation = ({
   }, [modules, isAdmin, isEnrolled]);
 
   useEffect(() => {
-    handleSelectLesson(initialModuleIndex, initialLessonIndex);
-  }, [initialModuleIndex, initialLessonIndex, handleSelectLesson]);
+    // Only update if the initialModuleIndex or initialLessonIndex changes
+    if (initialModuleIndex !== activeModuleIndex || initialLessonIndex !== activeLessonIndex) {
+      handleSelectLesson(initialModuleIndex, initialLessonIndex);
+    }
+  }, [initialModuleIndex, initialLessonIndex, activeModuleIndex, activeLessonIndex, handleSelectLesson]);
 
   const currentModule = modules[activeModuleIndex];
   const currentLesson = currentModule?.lessons[activeLessonIndex];

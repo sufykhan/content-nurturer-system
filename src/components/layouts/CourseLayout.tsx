@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import ModuleSidebar from '@/components/topics/ModuleSidebar';
 import LessonContent from '@/components/course/LessonContent';
 import { CourseContentProps } from '@/types/course';
@@ -39,7 +40,8 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
     <div className="min-h-[calc(100vh-400px)]">
       {showSidebar ? (
         <ResizablePanelGroup direction="horizontal" className="min-h-[calc(100vh-400px)]">
-          <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg overflow-hidden">
+          <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg">
+            {/* The sidebar already has its own ScrollArea component in ModuleSidebar */}
             <ModuleSidebar 
               modules={modules}
               activeModuleIndex={activeModule}
@@ -53,37 +55,39 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
           
           <ResizableHandle withHandle />
           
-          <ResizablePanel defaultSize={75} className="border rounded-lg overflow-auto">
-            <div className="p-4">
-              <Breadcrumb className="mb-4">
-                <BreadcrumbList>
-                  <BreadcrumbItem>
-                    <BreadcrumbLink href="#">Course</BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbLink href="#">{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson].title || 'Lesson'}</BreadcrumbLink>
-                  </BreadcrumbItem>
-                </BreadcrumbList>
-              </Breadcrumb>
-              
-              <LessonContent 
-                content={currentContent}
-                isLocked={isLocked}
-                isAdmin={isAdmin}
-                onEditContent={onEditContent}
-                onSaveContent={onSaveContent}
-                isMarkdownContent={isMarkdownContent}
-              />
-            </div>
+          <ResizablePanel defaultSize={75} className="border rounded-lg">
+            <ScrollArea className="h-[calc(100vh-400px)]">
+              <div className="p-4">
+                <Breadcrumb className="mb-4">
+                  <BreadcrumbList>
+                    <BreadcrumbItem>
+                      <BreadcrumbLink href="#">Course</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink href="#">{modules[activeModule]?.title || 'Module'}</BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink>{modules[activeModule]?.lessons[activeLesson].title || 'Lesson'}</BreadcrumbLink>
+                    </BreadcrumbItem>
+                  </BreadcrumbList>
+                </Breadcrumb>
+                
+                <LessonContent 
+                  content={currentContent}
+                  isLocked={isLocked}
+                  isAdmin={isAdmin}
+                  onEditContent={onEditContent}
+                  onSaveContent={onSaveContent}
+                  isMarkdownContent={isMarkdownContent}
+                />
+              </div>
+            </ScrollArea>
           </ResizablePanel>
         </ResizablePanelGroup>
       ) : (
-        <div className="border rounded-lg overflow-auto">
+        <ScrollArea className="h-[calc(100vh-400px)] border rounded-lg">
           <div className="p-4">
             <Breadcrumb className="mb-4">
               <BreadcrumbList>
@@ -110,7 +114,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
               isMarkdownContent={isMarkdownContent}
             />
           </div>
-        </div>
+        </ScrollArea>
       )}
     </div>
   );

@@ -13,7 +13,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className={`flex flex-col ${isEditorPage ? 'min-h-screen w-screen' : 'min-h-screen'} bg-white`}>
       <HeaderThemeToggle />
-      <main className={`flex-grow ${isEditorPage ? 'w-full' : ''}`}>
+      <main className={`flex-grow ${isEditorPage ? 'w-full h-[calc(100vh-44px)]' : ''}`}>
         {children}
       </main>
       {!isEditorPage && <Footer />}

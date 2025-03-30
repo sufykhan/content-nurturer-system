@@ -37,11 +37,11 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
   const progress = totalLessons > 0 ? (activeModule * modules[0].lessons.length + activeLesson + 1) / totalLessons * 100 : 0;
 
   return (
-    <div className="min-h-[calc(100vh-400px)]">
+    <div className="h-full">
       {showSidebar ? (
-        <ResizablePanelGroup direction="horizontal" className="min-h-[calc(100vh-400px)]">
+        <ResizablePanelGroup direction="horizontal" className="h-full">
           <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg overflow-hidden">
-            <ScrollArea className="h-[calc(100vh-400px)]">
+            <ScrollArea className="h-full">
               <ModuleSidebar 
                 modules={modules}
                 activeModuleIndex={activeModule}
@@ -57,7 +57,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
           <ResizableHandle withHandle />
           
           <ResizablePanel defaultSize={75} className="border rounded-lg">
-            <ScrollArea className="h-[calc(100vh-400px)]">
+            <ScrollArea className="h-full">
               <div className="p-4">
                 <Breadcrumb className="mb-4">
                   <BreadcrumbList>
@@ -88,7 +88,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
           </ResizablePanel>
         </ResizablePanelGroup>
       ) : (
-        <ScrollArea className="h-[calc(100vh-400px)] border rounded-lg">
+        <ScrollArea className="h-full border rounded-lg">
           <div className="p-4">
             <Breadcrumb className="mb-4">
               <BreadcrumbList>

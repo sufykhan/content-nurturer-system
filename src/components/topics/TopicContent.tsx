@@ -30,7 +30,7 @@ const TopicContent: React.FC<CourseContentProps> = (props) => {
   };
 
   return (
-    <div className="relative min-h-[400px]">
+    <div className="relative h-full">
       {!showSidebar && (
         <Button 
           variant="outline" 

@@ -46,6 +46,7 @@ const CourseContentPage = () => {
           module.lessonContents = [];
         }
         
+       
         if (!module.isMarkdownContent) {
           module.isMarkdownContent = [];
         }

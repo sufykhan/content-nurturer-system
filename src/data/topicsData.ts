@@ -17,6 +17,11 @@ export const topicsData = [
           "<h2>Introduction to React</h2><p>React is a JavaScript library for building user interfaces. It was developed by Facebook and is widely used for creating single-page applications.</p><p>In this lesson, we'll explore the core concepts of React and why it has become so popular among developers.</p>",
           "<h2>Setting up your environment</h2><p>To get started with React, you'll need to set up your development environment. This involves installing Node.js, npm, and creating a new React project.</p><p>We'll guide you through the process step by step.</p>",
           "<h2>Your first React component</h2><p>Components are the building blocks of React applications. In this lesson, you'll learn how to create your first React component and understand the component lifecycle.</p><p>You'll also learn about JSX, props, and state.</p>"
+        ],
+        isMarkdownContent: [
+          false,
+          false,
+          false
         ]
       },
       {
@@ -28,6 +33,12 @@ export const topicsData = [
           "<h2>useState Hook</h2><p>The useState hook allows you to add state to functional components. We'll explore how to use it effectively and best practices.</p>",
           "<h2>useEffect Hook</h2><p>The useEffect hook allows you to perform side effects in your components. We'll learn how to use it for data fetching, subscriptions, and more.</p>",
           "<h2>Custom Hooks</h2><p>Custom hooks allow you to extract component logic into reusable functions. We'll learn how to create and use custom hooks in your applications.</p>"
+        ], 
+        isMarkdownContent: [
+          false,
+          false,
+          false,
+          false
         ]
       },
       {
@@ -39,6 +50,12 @@ export const topicsData = [
           "<h2>Render Props</h2><p>Render Props is a technique for sharing code between React components using a prop whose value is a function. We'll learn how to use render props for component composition.</p>",
           "<h2>Context API</h2><p>The Context API provides a way to pass data through the component tree without having to pass props down manually at every level. We'll learn how to use it for state management.</p>",
           "<h2>Performance Optimization</h2><p>In this lesson, we'll explore various techniques for optimizing the performance of your React applications, including memoization, lazy loading, and more.</p>"
+        ],
+        isMarkdownContent: [
+          false,
+          false,
+          false,
+          false
         ]
       }
     ]
@@ -60,6 +77,10 @@ export const topicsData = [
           "<h2>Variables and Data Types</h2><p>JavaScript has several data types including strings, numbers, booleans, objects, and more. In this lesson, we'll review these data types and how to work with variables.</p>",
           "<h2>Functions and Scope</h2><p>Functions are the building blocks of JavaScript programs. We'll explore different ways to define functions and understand variable scope.</p>",
           "<h2>Objects and Arrays</h2><p>Objects and arrays are fundamental data structures in JavaScript. We'll learn how to create, manipulate, and iterate over objects and arrays.</p>"
+        ],isMarkdownContent: [
+          false,
+          false,
+          false
         ]
       },
       {
@@ -71,6 +92,12 @@ export const topicsData = [
           "<h2>Prototypal Inheritance</h2><p>JavaScript uses prototypal inheritance, which differs from classical inheritance used in many other languages. We'll learn how the prototype chain works and how to leverage it.</p>",
           "<h2>This Keyword</h2><p>The 'this' keyword in JavaScript can be tricky. We'll explore how its value is determined and how to control it using methods like bind, call, and apply.</p>",
           "<h2>ES6+ Features</h2><p>Modern JavaScript (ES6 and beyond) introduced many powerful features like arrow functions, destructuring, spread operator, and more. We'll learn how to use these features to write cleaner, more concise code.</p>"
+        ],
+        isMarkdownContent: [
+          false,
+          false,
+          false,
+          false
         ]
       },
       {
@@ -82,6 +109,12 @@ export const topicsData = [
           "<h2>Promises</h2><p>Promises provide a more elegant solution for handling asynchronous operations. We'll explore how to create, chain, and handle errors with promises.</p>",
           "<h2>Async/Await</h2><p>Async/await is a modern syntax that makes asynchronous code look and behave more like synchronous code. We'll learn how to use these keywords to write cleaner async code.</p>",
           "<h2>Event Loop</h2><p>The event loop is a fundamental concept in JavaScript that enables its non-blocking, asynchronous behavior. We'll explore how the event loop works and how it processes your asynchronous code.</p>"
+        ],
+        isMarkdownContent: [
+          false,
+          false,
+          false,
+          false
         ]
       }
     ]

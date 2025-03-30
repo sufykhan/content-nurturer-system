@@ -6,22 +6,23 @@ import { ArrowRight } from 'lucide-react';
 
 const HeroSection = () => {
   return (
-    <div className="bg-gradient-to-r from-primary to-blue-700 text-white">
-      <div className="container mx-auto px-4 py-16 md:py-28">
+    <div className="bg-black text-white">
+      <div className="container mx-auto px-4 py-20 md:py-28">
         <div className="max-w-3xl mx-auto text-center space-y-6">
+          <h2 className="text-2xl font-semibold text-blue-400 mb-3">Structured Learning</h2>
           <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-            Learn With Structure
+            Master Tech Skills With Purpose
           </h1>
-          <p className="text-xl md:text-2xl text-blue-100 leading-relaxed">
-            Cut through the noise and master tech skills with our structured learning pathways
+          <p className="text-xl md:text-2xl text-gray-300 leading-relaxed">
+            Cut through the noise and master algorithms with our structured learning pathways
           </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-6">
             <Button 
               asChild
               size="lg"
-              className="bg-white text-primary hover:bg-blue-50 text-lg"
+              className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold"
             >
-              <Link to="/topics">
+              <Link to="/topics" className="flex items-center py-6">
                 Start Learning
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
@@ -30,7 +31,7 @@ const HeroSection = () => {
               asChild
               size="lg"
               variant="outline"
-              className="border-white text-white hover:bg-white/10 text-lg"
+              className="border-gray-600 text-white hover:bg-gray-800 py-6"
             >
               <Link to="/problems">
                 Practice Problems

@@ -3,6 +3,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { X, Save, Edit, Eye, Code } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface EditorToolbarProps {
   title?: string;
@@ -29,6 +30,9 @@ const EditorToolbar = ({
   onInsertCodeBlock,
   onTabChange
 }: EditorToolbarProps) => {
+  const { user, hasRole } = useAuth();
+  const canEdit = hasRole(['admin', 'instructor']);
+
   return (
     <>
       <div className="flex justify-between items-center p-4 border-b">
@@ -42,14 +46,16 @@ const EditorToolbar = ({
           >
             {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onToggleEditorMode}
-            className="flex items-center gap-2"
-          >
-            {isMarkdownMode ? 'Switch to HTML' : 'Switch to Markdown'}
-          </Button>
+          {canEdit && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onToggleEditorMode}
+              className="flex items-center gap-2"
+            >
+              {isMarkdownMode ? 'Switch to HTML' : 'Switch to Markdown'}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -59,15 +65,17 @@ const EditorToolbar = ({
             <X className="h-4 w-4" />
             Cancel
           </Button>
-          <Button
-            variant="default"
-            size="sm"
-            onClick={onSave}
-            className="flex items-center gap-2"
-          >
-            <Save className="h-4 w-4" />
-            Save Changes
-          </Button>
+          {canEdit && (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={onSave}
+              className="flex items-center gap-2"
+            >
+              <Save className="h-4 w-4" />
+              Save Changes
+            </Button>
+          )}
         </div>
       </div>
 
@@ -86,7 +94,7 @@ const EditorToolbar = ({
         </Tabs>
       </div>
 
-      {activeTab === 'edit' && (
+      {activeTab === 'edit' && canEdit && (
         <div className="text-sm text-muted-foreground mb-2 p-4 flex justify-between items-center">
           <span>
             {isMarkdownMode 

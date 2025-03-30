@@ -3,6 +3,8 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Pencil } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github.css'; // You can choose different styles
 
 type ContentViewerProps = {
   content: string;
@@ -45,8 +47,14 @@ const ContentViewer = ({
           linkify: true,
           typographer: true,
           highlight: function(code, lang) {
-            // This is where syntax highlighting could be added
-            return code;
+            if (lang && hljs.getLanguage(lang)) {
+              try {
+                return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+              } catch (error) {
+                console.error('Error highlighting code:', error);
+              }
+            }
+            return hljs.highlightAuto(code).value;
           }
         });
         

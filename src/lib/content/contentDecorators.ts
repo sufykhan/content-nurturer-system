@@ -1,5 +1,7 @@
 
 import MarkdownIt from 'markdown-it';
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github.css'; // You can choose different styles
 import { ContentRenderer, ContentEditor, ContentStorage } from '@/types/course';
 import { httpClient } from '@/lib/api/httpClient';
 
@@ -28,9 +30,14 @@ export class MarkdownContentRenderer extends BaseContentRenderer {
         linkify: true,
         typographer: true,
         highlight: function(code, lang) {
-          // This is where you could integrate with a syntax highlighter
-          // For now, just return the code as-is
-          return code;
+          if (lang && hljs.getLanguage(lang)) {
+            try {
+              return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+            } catch (error) {
+              console.error('Error highlighting code:', error);
+            }
+          }
+          return hljs.highlightAuto(code).value;
         }
       });
       

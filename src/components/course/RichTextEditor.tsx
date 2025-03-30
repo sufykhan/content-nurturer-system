@@ -8,6 +8,8 @@ import { Edit, Eye, Save, X, Code } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
 import MarkdownIt from 'markdown-it';
+import hljs from 'highlight.js';
+import 'highlight.js/styles/github.css'; // You can choose different styles
 import ContentFormatMenu from './ContentFormatMenu';
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
@@ -34,8 +36,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       linkify: true,
       typographer: true,
       highlight: function(str, lang) {
-        // This is where you could add syntax highlighting
-        return str;
+        if (lang && hljs.getLanguage(lang)) {
+          try {
+            return hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
+          } catch (error) {
+            console.error('Error highlighting code:', error);
+          }
+        }
+        return hljs.highlightAuto(str).value;
       }
     });
   }, []);
@@ -135,9 +143,9 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // Create the code block with triple backticks
     let codeBlock;
     if (editorMode === 'markdown') {
-      codeBlock = '\n```\n' + (selectedText || 'Your code here') + '\n```\n';
+      codeBlock = '\n```javascript\n' + (selectedText || 'Your code here') + '\n```\n';
     } else {
-      codeBlock = '\n<pre><code>' + (selectedText || 'Your code here') + '</code></pre>\n';
+      codeBlock = '\n<pre><code class="language-javascript">' + (selectedText || 'Your code here') + '</code></pre>\n';
     }
     
     const newContent = 
@@ -150,7 +158,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // Set focus back to textarea and place cursor inside the code block
     setTimeout(() => {
       textarea.focus();
-      const cursorPos = start + (editorMode === 'markdown' ? 5 : 11) + (selectedText ? 0 : 'Your code here'.length);
+      const cursorPos = start + (editorMode === 'markdown' ? 14 : 38) + (selectedText ? 0 : 'Your code here'.length);
       textarea.setSelectionRange(cursorPos, cursorPos + (selectedText ? selectedText.length : 0));
     }, 0);
     

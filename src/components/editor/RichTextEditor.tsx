@@ -53,7 +53,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     
     if (editorMode === 'markdown') {
       try {
-        const { renderContent } = useContentRenderer({ isMarkdownMode: true });
         finalContent = renderContent(content);
         console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
       } catch (error) {
@@ -82,6 +81,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     });
   };
 
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+  };
+
   const previewContent = renderContent(content);
   const editorThemeClass = theme === 'dark' ? 'editor-dark' : 'editor-light';
 
@@ -97,9 +100,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         onToggleTheme={toggleTheme}
         onToggleEditorMode={toggleEditorMode}
         onInsertCodeBlock={insertCodeBlock}
+        onTabChange={handleTabChange}
       />
 
-      <Tabs defaultValue="edit" value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <TabsContent value="edit">
           <EditorContent
             content={content}

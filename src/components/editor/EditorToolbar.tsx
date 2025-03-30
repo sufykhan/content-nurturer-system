@@ -2,7 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { X, Save, Edit, Eye, Code } from 'lucide-react';
-import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface EditorToolbarProps {
   title?: string;
@@ -14,6 +14,7 @@ interface EditorToolbarProps {
   onToggleTheme: () => void;
   onToggleEditorMode: () => void;
   onInsertCodeBlock: () => void;
+  onTabChange: (value: string) => void;
 }
 
 const EditorToolbar = ({
@@ -25,7 +26,8 @@ const EditorToolbar = ({
   onCancel,
   onToggleTheme,
   onToggleEditorMode,
-  onInsertCodeBlock
+  onInsertCodeBlock,
+  onTabChange
 }: EditorToolbarProps) => {
   return (
     <>
@@ -70,16 +72,18 @@ const EditorToolbar = ({
       </div>
 
       <div className="px-4 pt-2 border-b">
-        <TabsList className="grid w-60 grid-cols-2">
-          <TabsTrigger value="edit" className="flex items-center gap-2">
-            <Edit className="h-4 w-4" />
-            Edit {isMarkdownMode ? 'Markdown' : 'HTML'}
-          </TabsTrigger>
-          <TabsTrigger value="preview" className="flex items-center gap-2">
-            <Eye className="h-4 w-4" />
-            Preview
-          </TabsTrigger>
-        </TabsList>
+        <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
+          <TabsList className="grid w-60 grid-cols-2">
+            <TabsTrigger value="edit" className="flex items-center gap-2">
+              <Edit className="h-4 w-4" />
+              Edit {isMarkdownMode ? 'Markdown' : 'HTML'}
+            </TabsTrigger>
+            <TabsTrigger value="preview" className="flex items-center gap-2">
+              <Eye className="h-4 w-4" />
+              Preview
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {activeTab === 'edit' && (

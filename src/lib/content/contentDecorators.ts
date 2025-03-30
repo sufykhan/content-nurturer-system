@@ -21,6 +21,26 @@ export class HtmlContentRenderer extends BaseContentRenderer {
 export class MarkdownContentRenderer extends BaseContentRenderer {
   render(content: string): string {
     try {
+      // Configure marked options to handle code blocks properly
+      marked.setOptions({
+        breaks: true,
+        gfm: true,
+        headerIds: true,
+        headerPrefix: '',
+        mangle: true,
+        pedantic: false,
+        sanitize: false,
+        silent: false,
+        smartLists: true,
+        smartypants: false,
+        xhtml: false,
+        highlight: function(code, lang) {
+          // This is where you could integrate with a syntax highlighter like highlight.js
+          // For now, just return the code as-is
+          return code;
+        }
+      });
+      
       // Use synchronous parsing to ensure we return a string
       return marked.parse(content, { async: false }) as string;
     } catch (error) {

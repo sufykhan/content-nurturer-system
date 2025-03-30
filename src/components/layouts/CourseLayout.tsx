@@ -40,17 +40,18 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
     <div className="min-h-[calc(100vh-400px)]">
       {showSidebar ? (
         <ResizablePanelGroup direction="horizontal" className="min-h-[calc(100vh-400px)]">
-          <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg">
-            {/* The sidebar already has its own ScrollArea component in ModuleSidebar */}
-            <ModuleSidebar 
-              modules={modules}
-              activeModuleIndex={activeModule}
-              activeLessonIndex={activeLesson}
-              onSelectLesson={onSelectLesson}
-              isAdmin={isAdmin}
-              onClose={onCloseSidebar}
-              progress={progress}
-            />
+          <ResizablePanel defaultSize={25} minSize={20} maxSize={30} className="border rounded-lg overflow-hidden">
+            <ScrollArea className="h-[calc(100vh-400px)]">
+              <ModuleSidebar 
+                modules={modules}
+                activeModuleIndex={activeModule}
+                activeLessonIndex={activeLesson}
+                onSelectLesson={onSelectLesson}
+                isAdmin={isAdmin}
+                onClose={onCloseSidebar}
+                progress={progress}
+              />
+            </ScrollArea>
           </ResizablePanel>
           
           <ResizableHandle withHandle />

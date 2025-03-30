@@ -2,15 +2,23 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Pencil } from 'lucide-react';
+import { marked } from 'marked';
 
 type ContentViewerProps = {
   content: string;
   isLocked?: boolean;
   isAdmin?: boolean;
   onEditContent?: () => void;
+  isMarkdownContent?: boolean;
 };
 
-const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentViewerProps) => {
+const ContentViewer = ({ 
+  content, 
+  isLocked, 
+  isAdmin, 
+  onEditContent,
+  isMarkdownContent = false
+}: ContentViewerProps) => {
   if (isLocked && !isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center">
@@ -26,6 +34,38 @@ const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentVie
     );
   }
 
+  // If the content is markdown, render it using marked
+  const renderContent = () => {
+    if (isMarkdownContent) {
+      try {
+        // Configure marked to properly handle code blocks
+        marked.setOptions({
+          breaks: true,
+          gfm: true,
+          headerIds: true,
+          mangle: true,
+          pedantic: false,
+          sanitize: false,
+          silent: false,
+          smartLists: true,
+          smartypants: false,
+          xhtml: false,
+          highlight: function(code, lang) {
+            // This is where syntax highlighting could be added
+            return code;
+          }
+        });
+        
+        return marked.parse(content);
+      } catch (error) {
+        console.error('Error parsing markdown:', error);
+        return content;
+      }
+    }
+    
+    return content;
+  };
+
   return (
     <div className="relative p-6">
       {isAdmin && onEditContent && (
@@ -40,8 +80,11 @@ const ContentViewer = ({ content, isLocked, isAdmin, onEditContent }: ContentVie
         </Button>
       )}
       <div 
-        className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-semibold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-md prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-md prose-img:shadow-md"
-        dangerouslySetInnerHTML={{ __html: content }}
+        className="prose prose-slate max-w-none dark:prose-invert prose-headings:font-semibold prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg 
+                   prose-pre:bg-slate-800 dark:prose-pre:bg-slate-900 prose-pre:text-white dark:prose-pre:text-slate-100 prose-pre:p-4 prose-pre:rounded-md 
+                   prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-code:bg-slate-100 dark:prose-code:bg-slate-800 prose-code:p-0.5 prose-code:rounded
+                   prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-md prose-img:shadow-md"
+        dangerouslySetInnerHTML={{ __html: renderContent() }}
       />
     </div>
   );

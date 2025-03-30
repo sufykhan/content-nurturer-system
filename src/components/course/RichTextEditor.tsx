@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Edit, Eye, Save, X } from 'lucide-react';
+import { Edit, Eye, Save, X, Code } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
 import { marked } from 'marked';
@@ -36,6 +36,15 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     // If in markdown mode, convert markdown to HTML before saving
     if (editorMode === 'markdown') {
       try {
+        // Configure marked to properly handle code blocks
+        marked.setOptions({
+          breaks: true,
+          gfm: true,
+          pedantic: false,
+          headerIds: true,
+          mangle: true
+        });
+        
         finalContent = marked.parse(content) as string;
         console.log("Converted markdown to HTML:", finalContent.substring(0, 100) + "...");
       } catch (error) {
@@ -70,6 +79,20 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       return content;
     } else {
       try {
+        // Configure marked for preview
+        marked.setOptions({
+          breaks: true,
+          gfm: true,
+          pedantic: false,
+          headerIds: true,
+          mangle: true,
+          highlight: function(code, lang) {
+            // This is where you could integrate with a syntax highlighter
+            // For now, we're returning the code with special CSS classes
+            return code;
+          }
+        });
+        
         return marked.parse(content) as string;
       } catch (error) {
         return `<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`;
@@ -109,6 +132,41 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     insertAtCursor(before, after);
   };
 
+  const insertCodeBlock = () => {
+    if (!textareaRef.current) return;
+    
+    const textarea = textareaRef.current;
+    const currentContent = content;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = currentContent.substring(start, end);
+    
+    // Create the code block with triple backticks
+    let codeBlock;
+    if (editorMode === 'markdown') {
+      codeBlock = '\n```\n' + (selectedText || 'Your code here') + '\n```\n';
+    } else {
+      codeBlock = '\n<pre><code>' + (selectedText || 'Your code here') + '</code></pre>\n';
+    }
+    
+    const newContent = 
+      currentContent.substring(0, start) + 
+      codeBlock + 
+      currentContent.substring(end);
+    
+    setContent(newContent);
+    
+    // Set focus back to textarea and place cursor inside the code block
+    setTimeout(() => {
+      textarea.focus();
+      const cursorPos = start + (editorMode === 'markdown' ? 5 : 11) + (selectedText ? 0 : 'Your code here'.length);
+      textarea.setSelectionRange(cursorPos, cursorPos + (selectedText ? selectedText.length : 0));
+    }, 0);
+    
+    // Hide the format menu
+    setShowFormatMenu(false);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Support keyboard shortcuts for common formatting
     if (e.ctrlKey || e.metaKey) {
@@ -128,6 +186,18 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           } else {
             insertAtCursor('<em>', '</em>');
           }
+          break;
+        case 'k':
+          e.preventDefault();
+          if (editorMode === 'markdown') {
+            insertAtCursor('[', '](url)');
+          } else {
+            insertAtCursor('<a href="url">', '</a>');
+          }
+          break;
+        case '`':
+          e.preventDefault();
+          insertCodeBlock();
           break;
         // Add more shortcuts as needed
       }
@@ -293,10 +363,21 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
 
         <TabsContent value="edit" className="p-4 relative">
-          <div className="text-sm text-muted-foreground mb-2">
-            {editorMode === 'markdown' 
-              ? 'Select text to see formatting options. Basic Markdown is supported.'
-              : 'Select text to see formatting options. HTML tags are supported.'}
+          <div className="text-sm text-muted-foreground mb-2 flex justify-between items-center">
+            <span>
+              {editorMode === 'markdown' 
+                ? 'Select text to see formatting options. Basic Markdown is supported.'
+                : 'Select text to see formatting options. HTML tags are supported.'}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={insertCodeBlock}
+              className="flex items-center gap-2"
+            >
+              <Code className="h-4 w-4" />
+              Insert Code Block
+            </Button>
           </div>
           
           <div className="relative" ref={editorRef}>
@@ -310,8 +391,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onMouseDown={handleMouseDown}
               className="min-h-[400px] font-mono text-sm"
               placeholder={editorMode === 'markdown' 
-                ? '# Lesson Title\n\nYour **markdown** content here...'
-                : '<h1>Lesson Title</h1>\n<p>Your content here...</p>'}
+                ? '# Lesson Title\n\nYour **markdown** content here...\n\n```\nCode blocks are supported with triple backticks\n```'
+                : '<h1>Lesson Title</h1>\n<p>Your content here...</p>\n<pre><code>Code blocks are supported</code></pre>'}
             />
           </div>
           
@@ -330,9 +411,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           <div 
             className="prose prose-sm sm:prose lg:prose-lg max-w-none p-6 prose-headings:font-semibold prose-headings:text-primary
                       prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-md prose-img:shadow-md
-                      prose-pre:bg-slate-100 dark:prose-pre:bg-slate-800 prose-pre:p-4 prose-pre:rounded-lg
+                      prose-pre:bg-slate-800 dark:prose-pre:bg-slate-900 prose-pre:text-white dark:prose-pre:text-slate-100 prose-pre:p-4 prose-pre:rounded-lg
+                      prose-code:text-rose-500 dark:prose-code:text-rose-400 prose-code:bg-slate-100 dark:prose-code:bg-slate-800 prose-code:p-0.5 prose-code:rounded
                       prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
-                      prose-strong:font-bold prose-strong:text-primary-800 prose-code:text-rose-500 dark:prose-code:text-rose-400
+                      prose-strong:font-bold prose-strong:text-primary-800
                       prose-table:border-collapse prose-td:border prose-td:border-slate-300 prose-td:p-2
                       prose-th:bg-slate-100 dark:prose-th:bg-slate-700 prose-th:border prose-th:border-slate-300 prose-th:p-2
                       dark:prose-invert min-h-[400px]"
@@ -344,8 +426,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       <div className="p-4 bg-muted/20 border-t">
         <p className="text-sm text-muted-foreground">
           {editorMode === 'markdown'
-            ? 'Pro tip: Select text to format it with the floating toolbar, or use keyboard shortcuts like Ctrl+B for bold and Ctrl+I for italic.'
-            : 'Pro tip: Select text to format it with the floating toolbar, or use keyboard shortcuts like Ctrl+B for bold and Ctrl+I for italic.'}
+            ? 'Pro tip: Ctrl+` to insert a code block, or use triple backticks (```) for multi-line code. Use Ctrl+B for bold and Ctrl+I for italic.'
+            : 'Pro tip: Ctrl+` to insert a code block, or use <pre><code> tags for multi-line code. Use Ctrl+B for bold and Ctrl+I for italic.'}
         </p>
       </div>
     </Card>

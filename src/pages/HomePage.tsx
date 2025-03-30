@@ -7,12 +7,14 @@ import Features from '@/components/home/Features';
 import CtaSection from '@/components/home/CtaSection';
 import GoogleOneTap from '@/components/auth/GoogleOneTap';
 import ValueProposition from '@/components/home/ValueProposition';
+import ProblemSolutionSection from '@/components/home/ProblemSolutionSection';
 
 const HomePage = () => {
   return (
     <Layout>
       <HeroSection />
       <ValueProposition />
+      <ProblemSolutionSection />
       <Features />
       <FeaturedTopics />
       <CtaSection />

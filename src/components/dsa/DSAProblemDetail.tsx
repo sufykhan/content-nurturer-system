@@ -9,6 +9,7 @@ import { findProblemById } from '@/data/dsaProblems';
 import TestCases from './TestCases';
 import CodeEditor from './CodeEditor';
 import { toast } from '@/components/ui/use-toast';
+import { HelpCircle, Lightbulb } from 'lucide-react';
 
 interface DSAProblemDetailProps {
   problemId: string;
@@ -21,6 +22,7 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
   const [testResults, setTestResults] = useState<Array<{ passed: boolean }>>(
     problem?.testCases ? problem.testCases.map(() => ({ passed: false })) : []
   );
+  const [showHint, setShowHint] = useState(false);
   
   if (!problem) {
     return <div>Problem not found</div>;
@@ -88,6 +90,16 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
     navigate(`/problems/${problemId}/solution/1`);
   };
 
+  const toggleHint = () => {
+    if (!showHint) {
+      toast({
+        title: "Hint revealed",
+        description: "Try your best before using more hints!",
+      });
+    }
+    setShowHint(!showHint);
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       <Card>
@@ -100,6 +112,9 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
               </Badge>
             </div>
             <div className="space-x-2">
+              <Button variant="outline" size="icon" title="Get a hint" onClick={toggleHint}>
+                <HelpCircle className="h-4 w-4" />
+              </Button>
               <Button variant="outline" onClick={handleRunCode}>Run Code</Button>
               <Button variant="outline" onClick={handleSubmit}>Submit</Button>
               <Button onClick={handleViewSolution}>View Solution</Button>
@@ -126,6 +141,19 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
                   </>
                 )}
               </div>
+              
+              {/* Hint section */}
+              {showHint && problem.patternHint && (
+                <div className="bg-amber-50 border border-amber-200 rounded-md p-4 my-4 dark:bg-amber-900/20 dark:border-amber-800">
+                  <div className="flex items-start">
+                    <Lightbulb className="h-5 w-5 text-amber-500 mr-2 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-amber-800 dark:text-amber-300">Hint</p>
+                      <p className="text-amber-700 dark:text-amber-400">{problem.patternHint}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </TabsContent>
             
             <TabsContent value="testcases">

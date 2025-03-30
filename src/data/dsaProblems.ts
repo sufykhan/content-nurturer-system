@@ -22,6 +22,7 @@ export interface Problem {
   language: string;
   status: 'completed' | 'timed' | 'incomplete';
   testCases: TestCase[];
+  patternHint?: string;
   solution?: {
     steps: SolutionStep[];
   };
@@ -50,6 +51,7 @@ Explanation: 2 is not found in the array.`,
 }`,
     language: "javascript",
     status: "timed",
+    patternHint: "This problem involves searching in a sorted array efficiently. Binary search is an optimal approach when you need to find an element in a sorted collection with O(log N) time complexity.",
     testCases: [
       {
         input: "1 3 5 7 8\n5",
@@ -155,6 +157,7 @@ Output: [[2,2,2],[2,2,0],[2,0,1]]`,
 }`,
     language: "javascript",
     status: "incomplete",
+    patternHint: "This problem is a classic graph traversal problem. Consider using depth-first search (DFS) or breadth-first search (BFS) to visit all connected cells with the same original color.",
     testCases: [
       {
         input: "[[1,1,1],[1,1,0],[1,0,1]]\n1\n1\n2",
@@ -178,6 +181,7 @@ Explanation: The answer is "abc", with the length of 3.`,
 }`,
     language: "javascript",
     status: "incomplete",
+    patternHint: "This problem can be solved efficiently using the Sliding Window pattern with a hash map to track character positions. Think about expanding the window when adding new characters and shrinking it when duplicates are found.",
     testCases: [
       {
         input: "abcabcbb",

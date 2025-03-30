@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { findProblemById } from '@/data/dsaProblems';
-import { InfoIcon, CheckCircle2 } from 'lucide-react';
+import { InfoIcon, CheckCircle2, HelpCircle, Lightbulb } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
 
 interface DSAProblemSolutionProps {
   problemId: string;
@@ -18,6 +19,7 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
   const navigate = useNavigate();
   const [selectedOptionNumber, setSelectedOptionNumber] = useState<number | null>(null);
   const [stepCompleted, setStepCompleted] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   
   if (!problem) {
     return <div>Problem not found</div>;
@@ -48,7 +50,8 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
           ],
           explanation: selectedOptionNumber === 1 
             ? "Correct! Binary search is the most efficient way to search a sorted array in O(log N) time."
-            : "For a sorted array with a lookup operation, Binary Search provides O(log N) time complexity instead of O(N)."
+            : "For a sorted array with a lookup operation, Binary Search provides O(log N) time complexity instead of O(N).",
+          hint: "Look at the array characteristics. Is it sorted? What's the optimal search strategy for sorted arrays?"
         };
       case 2:
         return {
@@ -64,7 +67,8 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
           ],
           explanation: selectedOptionNumber === 1 
             ? "Correct! Template I is sufficient since we're searching for an exact value in a sorted array."
-            : "The basic Binary Search template is perfect for finding exact matches in a sorted array."
+            : "The basic Binary Search template is perfect for finding exact matches in a sorted array.",
+          hint: "Consider what you're searching for. Is it a direct match of a value or something more complex? Do you need to process the result after finding a potential match?"
         };
       case 3:
         return {
@@ -90,7 +94,8 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
   
   return -1;
 }`,
-          explanation: "The implementation maintains two pointers, left and right, and narrows down the search space by half in each iteration."
+          explanation: "The implementation maintains two pointers, left and right, and narrows down the search space by half in each iteration.",
+          hint: "Remember the key components of binary search: calculating the middle index, comparing with target, and updating search boundaries. Make sure to handle the base case when the target is not found."
         };
       case 4:
       default:
@@ -104,7 +109,8 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
             </ul>
             <p>The Binary Search algorithm is optimal for this problem, as searching in a sorted array can be done in logarithmic time.</p>
           `,
-          explanation: "This implementation achieves the optimal O(log N) time complexity required by the problem."
+          explanation: "This implementation achieves the optimal O(log N) time complexity required by the problem.",
+          hint: "Think about how the input size affects the number of operations. For binary search, what happens to the search space in each iteration? And how much extra memory do we need to perform the algorithm?"
         };
     }
   };
@@ -116,6 +122,7 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
       navigate(`/problems/${problemId}/solution/${step - 1}`);
       setSelectedOptionNumber(null);
       setStepCompleted(false);
+      setShowHint(false);
     } else {
       navigate(`/problems/${problemId}`);
     }
@@ -126,6 +133,7 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
       navigate(`/problems/${problemId}/solution/${step + 1}`);
       setSelectedOptionNumber(null);
       setStepCompleted(false);
+      setShowHint(false);
     } else {
       navigate(`/problems`);
     }
@@ -142,6 +150,16 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
       // For step 3 and 4, just view the solution
       setStepCompleted(true);
     }
+  };
+
+  const toggleHint = () => {
+    if (!showHint) {
+      toast({
+        title: "Hint revealed",
+        description: "Try to solve the problem on your own before using more hints.",
+      });
+    }
+    setShowHint(!showHint);
   };
 
   return (
@@ -175,22 +193,48 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center justify-between">
             <span>{currentStepContent.title}</span>
-            {currentStepContent.explanation && (
-              <Tooltip>
-                <TooltipTrigger>
-                  <InfoIcon className="h-5 w-5" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="max-w-xs">{currentStepContent.explanation}</p>
-                </TooltipContent>
-              </Tooltip>
-            )}
+            <div className="flex items-center space-x-2">
+              {currentStepContent.hint && (
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="h-8 w-8" 
+                  onClick={toggleHint}
+                >
+                  <HelpCircle className="h-4 w-4" />
+                  <span className="sr-only">Show hint</span>
+                </Button>
+              )}
+              {currentStepContent.explanation && (
+                <Tooltip>
+                  <TooltipTrigger>
+                    <InfoIcon className="h-5 w-5" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="max-w-xs">{currentStepContent.explanation}</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="prose max-w-none dark:prose-invert mb-6">
             <div dangerouslySetInnerHTML={{ __html: currentStepContent.content }} />
           </div>
+          
+          {/* Hint section */}
+          {showHint && currentStepContent.hint && (
+            <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-6 dark:bg-amber-900/20 dark:border-amber-800">
+              <div className="flex items-start">
+                <Lightbulb className="h-5 w-5 text-amber-500 mr-2 mt-0.5" />
+                <div>
+                  <p className="font-medium text-amber-800 dark:text-amber-300">Hint</p>
+                  <p className="text-amber-700 dark:text-amber-400">{currentStepContent.hint}</p>
+                </div>
+              </div>
+            </div>
+          )}
           
           {currentStepContent.code && (
             <div className="mb-6">

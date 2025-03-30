@@ -5,7 +5,6 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, BookOpen, Code, Cpu } from 'lucide-react';
-import ConnectingLine from './ConnectingLine';
 
 // Sample data for featured topics
 const featuredTopics = [
@@ -40,7 +39,7 @@ const featuredTopics = [
 
 const FeaturedTopics = () => {
   return (
-    <section className="py-24 bg-black text-white relative">
+    <section className="py-24 bg-black text-white">
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12">
           <div>
@@ -86,9 +85,6 @@ const FeaturedTopics = () => {
           ))}
         </div>
       </div>
-      
-      {/* Connecting line to next section */}
-      <ConnectingLine position="left" className="hidden md:block" />
     </section>
   );
 };

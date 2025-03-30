@@ -2,7 +2,6 @@
 import React from 'react';
 import { CheckCircle, XCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import ConnectingLine from './ConnectingLine';
 
 const CompetitorComparison = () => {
   const competitors = [
@@ -33,7 +32,7 @@ const CompetitorComparison = () => {
   ];
 
   return (
-    <section className="py-24 bg-black text-white relative">
+    <section className="py-24 bg-black text-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 max-w-3xl mx-auto">
           <h2 className="text-2xl font-semibold text-blue-400 mb-3">The Only Platform You Need</h2>
@@ -82,9 +81,6 @@ const CompetitorComparison = () => {
           </CardContent>
         </Card>
       </div>
-      
-      {/* Connecting line to next section */}
-      <ConnectingLine position="right" className="hidden md:block" />
     </section>
   );
 };

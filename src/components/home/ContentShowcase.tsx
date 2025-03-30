@@ -2,11 +2,10 @@
 import React from 'react';
 import { Code, CheckCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import ConnectingLine from './ConnectingLine';
 
 const ContentShowcase = () => {
   return (
-    <section className="py-20 bg-black text-white relative">
+    <section className="py-20 bg-black text-white">
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
           <div className="mb-12">
@@ -85,9 +84,6 @@ const ContentShowcase = () => {
           </div>
         </div>
       </div>
-      
-      {/* Connecting line to next section */}
-      <ConnectingLine position="right" className="hidden md:block" />
     </section>
   );
 };

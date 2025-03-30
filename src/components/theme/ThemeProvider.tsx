@@ -26,9 +26,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // We no longer apply theme to document.documentElement
-    // Instead, we'll apply it to specific editor elements using CSS classes
-    
     // Save theme preference for editor only
     localStorage.setItem('editorTheme', theme);
   }, [theme]);

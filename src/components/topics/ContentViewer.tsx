@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Pencil } from 'lucide-react';
@@ -40,6 +41,10 @@ const ContentViewer = ({
   }
 
   const renderContent = () => {
+    if (!content || content.trim() === '') {
+      return '';
+    }
+    
     if (isMarkdownContent) {
       try {
         // Configure markdown-it
@@ -67,7 +72,7 @@ const ContentViewer = ({
       }
     }
     
-    return content;
+    return content; // Return HTML content as-is
   };
 
   return (

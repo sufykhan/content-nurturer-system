@@ -1,4 +1,3 @@
-
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github.css'; // You can choose different styles
@@ -15,7 +14,8 @@ export class BaseContentRenderer implements ContentRenderer {
 // HTML Content renderer
 export class HtmlContentRenderer extends BaseContentRenderer {
   render(content: string): string {
-    return content; // HTML content is rendered as-is
+    // Ensure HTML content is returned as-is without modification
+    return content || ''; // Ensure we always return a string
   }
 }
 
@@ -23,6 +23,8 @@ export class HtmlContentRenderer extends BaseContentRenderer {
 export class MarkdownContentRenderer extends BaseContentRenderer {
   render(content: string): string {
     try {
+      if (!content) return '';
+      
       // Configure markdown-it
       const md = new MarkdownIt({
         html: true,
@@ -125,7 +127,7 @@ export class ContentService {
   }
 
   render(content: string): string {
-    return this.renderer.render(content);
+    return this.renderer.render(content || '');
   }
 
   format(content: string): string {

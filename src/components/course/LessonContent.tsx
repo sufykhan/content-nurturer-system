@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Lock, Edit, Eye } from 'lucide-react';
+import { Lock, Edit } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
@@ -27,12 +27,17 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     
     // Use the content service to render the content
     const contentService = ContentServiceFactory.createForContentType(!!isMarkdownContent);
-    const rendered = contentService.render(content || '');
-    setDisplayContent(rendered);
+    try {
+      const rendered = contentService.render(content || '');
+      setDisplayContent(rendered);
+      console.log("Content rendered successfully:", rendered.substring(0, 50) + "...");
+    } catch (error) {
+      console.error("Error rendering content:", error);
+      setDisplayContent(content || '');
+    }
     
-    console.log("Content received in LessonContent:", content ? `${content.substring(0, 100)}...` : "No content");
-    console.log("Is markdown content:", isMarkdownContent);
-  }, [content, isMarkdownContent]);
+    console.log("Content type:", isMarkdownContent ? "Markdown" : "HTML");
+  }, [content, isMarkdownContent, theme]);
 
   const handleEditToggle = () => {
     if (onEditContent) {
@@ -46,8 +51,13 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     
     // Use the content service to render the content for display
     const contentService = ContentServiceFactory.createForContentType(!!isMarkdownContent);
-    const rendered = contentService.render(newContent);
-    setDisplayContent(rendered);
+    try {
+      const rendered = contentService.render(newContent);
+      setDisplayContent(rendered);
+    } catch (error) {
+      console.error("Error rendering content after save:", error);
+      setDisplayContent(newContent);
+    }
     
     setIsEditing(false);
     

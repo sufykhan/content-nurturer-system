@@ -29,8 +29,11 @@ const EnrollmentCTA: React.FC<EnrollmentCTAProps> = ({ onEnroll }) => {
             {(showAuth) => (
               <Button 
                 onClick={() => {
-                  const isAuth = showAuth();
-                  if (isAuth) onEnroll();
+                  showAuth();
+                  // Only call onEnroll if already authenticated
+                  if (isAuthenticated) {
+                    onEnroll();
+                  }
                 }} 
                 size="lg"
               >

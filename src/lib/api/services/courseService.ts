@@ -25,6 +25,7 @@ export type Lesson = {
   id: number;
   title: string;
   content: string;
+  contentType: 'html' | 'markdown';
 };
 
 export const courseService = {
@@ -53,7 +54,9 @@ export const courseService = {
    * Get specific lesson content
    */
   async getLessonContent(courseId: number, moduleId: number, lessonId: number) {
-    return httpClient.get<string>(`/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}/content`);
+    return httpClient.get<{ content: string, contentType: 'html' | 'markdown' }>(
+      `/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}/content`
+    );
   },
 
   /**
@@ -66,10 +69,16 @@ export const courseService = {
   /**
    * Save lesson content (admin only)
    */
-  async saveLessonContent(courseId: number, moduleId: number, lessonId: number, content: string) {
+  async saveLessonContent(
+    courseId: number, 
+    moduleId: number, 
+    lessonId: number, 
+    content: string, 
+    contentType: 'html' | 'markdown' = 'html'
+  ) {
     return httpClient.put<{ success: boolean }>(
       `/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}/content`,
-      { content }
+      { content, contentType }
     );
   }
 };

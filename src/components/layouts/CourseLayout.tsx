@@ -23,6 +23,7 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
   showSidebar = true,
   onCloseSidebar
 }) => {
+  // Get the raw content directly from modules
   const currentContent = 
     modules[activeModule]?.lessonContents?.[activeLesson] || 
     "<p>No content available for this lesson.</p>";
@@ -46,7 +47,6 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
               onSelectLesson={onSelectLesson}
               isAdmin={isAdmin}
               onClose={onCloseSidebar}
-              isVisible={showSidebar}
               progress={progress}
             />
           </ResizablePanel>

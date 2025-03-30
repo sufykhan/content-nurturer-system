@@ -5,7 +5,7 @@ import { Lock, Edit, Eye } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
-import { marked } from 'marked';
+import { ContentServiceFactory } from '@/lib/content/contentDecorators';
 
 const LessonContent: React.FC<LessonViewerProps> = ({
   content,
@@ -22,18 +22,10 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   useEffect(() => {
     setCurrentContent(content || '');
     
-    // If it's markdown content, convert it to HTML for display
-    if (isMarkdownContent && content) {
-      try {
-        const htmlContent = marked(content);
-        setDisplayContent(htmlContent);
-      } catch (error) {
-        console.error('Error parsing markdown:', error);
-        setDisplayContent(content); // Fallback to raw content on error
-      }
-    } else {
-      setDisplayContent(content || '');
-    }
+    // Use the content service to render the content
+    const contentService = ContentServiceFactory.createForContentType(!!isMarkdownContent);
+    const rendered = contentService.render(content || '');
+    setDisplayContent(rendered);
     
     console.log("Content received in LessonContent:", content ? `${content.substring(0, 100)}...` : "No content");
     console.log("Is markdown content:", isMarkdownContent);
@@ -49,18 +41,10 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   const handleSaveContent = async (newContent: string) => {
     setCurrentContent(newContent);
     
-    // If it's markdown, convert to HTML for display
-    if (isMarkdownContent) {
-      try {
-        const htmlContent = marked(newContent);
-        setDisplayContent(htmlContent);
-      } catch (error) {
-        console.error('Error parsing markdown:', error);
-        setDisplayContent(newContent);
-      }
-    } else {
-      setDisplayContent(newContent);
-    }
+    // Use the content service to render the content for display
+    const contentService = ContentServiceFactory.createForContentType(!!isMarkdownContent);
+    const rendered = contentService.render(newContent);
+    setDisplayContent(rendered);
     
     setIsEditing(false);
     

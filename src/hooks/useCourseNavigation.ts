@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { Module } from '@/types/course';
+import { ContentServiceFactory } from '@/lib/content/contentDecorators';
 
 export interface CourseNavigationOptions {
   initialModuleIndex?: number;
@@ -29,9 +30,20 @@ export function useCourseNavigation(modules: Module[], options: CourseNavigation
     setActiveLessonIndex(lessonIndex);
   };
 
-  const currentContent = 
+  // Get raw content from the current lesson
+  const rawContent = 
     modules[activeModuleIndex]?.lessonContents?.[activeLessonIndex] || 
     "<p>No content available for this lesson.</p>";
+    
+  // Determine if the content is markdown
+  const isMarkdownContent = 
+    modules[activeModuleIndex]?.isMarkdownContent?.[activeLessonIndex] || false;
+  
+  // Create the content service based on the content type
+  const contentService = ContentServiceFactory.createForContentType(isMarkdownContent);
+  
+  // Get the rendered content
+  const currentContent = contentService.render(rawContent);
 
   const isLessonLocked = modules[activeModuleIndex]?.isLocked && !isEnrolled;
 
@@ -39,6 +51,8 @@ export function useCourseNavigation(modules: Module[], options: CourseNavigation
     activeModuleIndex,
     activeLessonIndex,
     currentContent,
+    rawContent,
+    isMarkdownContent,
     isLessonLocked,
     handleSelectLesson
   };

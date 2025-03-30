@@ -61,3 +61,17 @@ export interface RichTextEditorProps {
   onCancel: () => void;
   isMarkdownMode?: boolean;
 }
+
+// Content decorator interfaces
+export interface ContentRenderer {
+  render(content: string): string;
+}
+
+export interface ContentEditor {
+  format(content: string): string;
+}
+
+export interface ContentStorage {
+  save(courseId: number, moduleId: number, lessonId: number, content: string): Promise<boolean>;
+  load(courseId: number, moduleId: number, lessonId: number): Promise<string>;
+}

@@ -1,14 +1,11 @@
 
 import React from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
-import { HelpCircle, InfoIcon } from 'lucide-react';
-import HintBox from './HintBox';
 import MultipleChoiceOptions from './MultipleChoiceOptions';
 import SolutionFeedback from './SolutionFeedback';
-import { toast } from '@/components/ui/use-toast';
+import HintBox from './HintBox';
 
-interface StepContentProps {
+export interface StepContentProps {
   title: string;
   content: string;
   options?: string[];
@@ -20,11 +17,10 @@ interface StepContentProps {
   stepCompleted: boolean;
   showHint: boolean;
   step: number;
-  toggleHint: () => void; // Added the missing toggleHint prop
+  toggleHint: () => void;
 }
 
 const StepContent: React.FC<StepContentProps> = ({
-  title,
   content,
   options,
   code,
@@ -35,67 +31,52 @@ const StepContent: React.FC<StepContentProps> = ({
   stepCompleted,
   showHint,
   step,
-  toggleHint,
+  toggleHint
 }) => {
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <span>{title}</span>
-        <div className="flex items-center space-x-2">
-          {hint && (
-            <Button 
-              variant="outline" 
-              size="icon" 
-              className="h-8 w-8" 
-              onClick={toggleHint}
-            >
-              <HelpCircle className="h-4 w-4" />
-              <span className="sr-only">Show hint</span>
-            </Button>
-          )}
-          {explanation && (
-            <Tooltip>
-              <TooltipTrigger>
-                <InfoIcon className="h-5 w-5" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p className="max-w-xs">{explanation}</p>
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
-      </div>
+    <div className="space-y-6">
+      <div 
+        className="prose prose-slate dark:prose-invert max-w-none"
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
       
-      <div className="prose max-w-none dark:prose-invert mb-6">
-        <div dangerouslySetInnerHTML={{ __html: content }} />
-      </div>
-      
-      {/* Hint section */}
-      {showHint && hint && <HintBox hint={hint} />}
-      
-      {code && (
-        <div className="mb-6">
-          <h3 className="text-lg font-medium mb-2">Solution Code</h3>
-          <pre className="bg-slate-100 dark:bg-slate-800 p-4 rounded-md overflow-auto text-sm">
-            <code>{code}</code>
-          </pre>
-        </div>
-      )}
-      
-      {options && (
-        <MultipleChoiceOptions 
+      {/* Multiple Choice Questions for Steps 1 & 2 */}
+      {options && (step === 1 || step === 2) && (
+        <MultipleChoiceOptions
           options={options}
           selectedOptionNumber={selectedOptionNumber}
           onSelectOption={onSelectOption}
         />
       )}
-
-      {/* Feedback after selection */}
-      {selectedOptionNumber !== null && explanation && (step === 1 || step === 2) && (
+      
+      {/* Code Example for Step 3 */}
+      {code && step === 3 && (
+        <div className="mt-4">
+          <pre className="bg-slate-800 text-slate-100 p-4 rounded-md overflow-auto">
+            <code>{code}</code>
+          </pre>
+        </div>
+      )}
+      
+      {/* Explanation */}
+      {explanation && selectedOptionNumber !== null && (
         <SolutionFeedback 
-          isCorrect={stepCompleted}
-          explanation={explanation}
+          isCorrect={(step === 1 || step === 2) ? selectedOptionNumber === 1 : true} 
+          message={explanation} 
         />
+      )}
+      
+      {/* Hint Toggle */}
+      {hint && (
+        <div className="mt-4">
+          <Button variant="outline" onClick={toggleHint}>
+            {showHint ? "Hide Hint" : "Show Hint"}
+          </Button>
+          
+          {showHint && (
+            <HintBox hint={hint} />
+          )}
+        </div>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ export function useDSASolution(problemId: string, step: number) {
   const [selectedOptionNumber, setSelectedOptionNumber] = useState<number | null>(null);
   const [stepCompleted, setStepCompleted] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('javascript');
   
   const handlePrevious = () => {
     if (step > 1) {
@@ -55,17 +56,23 @@ export function useDSASolution(problemId: string, step: number) {
     setShowHint(!showHint);
   };
 
+  const handleLanguageChange = (language: string) => {
+    setSelectedLanguage(language);
+  };
+
   // Get the current step content
-  const currentStepContent = getStepContent(step, selectedOptionNumber);
+  const currentStepContent = getStepContent(step, selectedOptionNumber, selectedLanguage);
 
   return {
     selectedOptionNumber,
     stepCompleted,
     showHint,
+    selectedLanguage,
     currentStepContent,
     handlePrevious,
     handleNext,
     handleSelectOption,
     toggleHint,
+    handleLanguageChange,
   };
 }

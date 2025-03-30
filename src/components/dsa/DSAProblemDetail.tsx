@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +18,7 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
   const problem = findProblemById(problemId);
   const navigate = useNavigate();
   const [userSolution, setUserSolution] = useState('');
+  const [selectedLanguage, setSelectedLanguage] = useState(problem?.language || 'javascript');
   const [testResults, setTestResults] = useState<Array<{ passed: boolean }>>(
     problem?.testCases ? problem.testCases.map(() => ({ passed: false })) : []
   );
@@ -27,6 +27,16 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
   if (!problem) {
     return <div>Problem not found</div>;
   }
+
+  const availableLanguages = ['javascript', 'python', 'java', 'cpp', 'c'];
+  
+  const getCodeTemplate = () => {
+    if (!problem.codeTemplates) {
+      return problem.codeTemplate || '';
+    }
+    
+    return problem.codeTemplates[selectedLanguage] || problem.codeTemplate || '';
+  };
   
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
@@ -42,11 +52,9 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
   };
   
   const handleRunCode = () => {
-    // Simulate running code against test cases
     if (userSolution.length > 0) {
-      // In a real app, we would evaluate the code against the test cases
       const newResults = problem.testCases.map((_, index) => ({
-        passed: Math.random() > 0.3 // Random success for demonstration
+        passed: Math.random() > 0.3
       }));
       setTestResults(newResults);
       
@@ -73,7 +81,6 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
   };
   
   const handleSubmit = () => {
-    // Check if all tests pass before allowing submission
     const allPassed = testResults.every(result => result.passed);
     if (allPassed) {
       navigate(`/problems/${problemId}/solution/1`);
@@ -98,6 +105,11 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
       });
     }
     setShowHint(!showHint);
+  };
+
+  const handleLanguageChange = (language: string) => {
+    setSelectedLanguage(language);
+    setUserSolution(problem.codeTemplates?.[language] || problem.codeTemplate || '');
   };
 
   return (
@@ -142,7 +154,6 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
                 )}
               </div>
               
-              {/* Hint section */}
               {showHint && problem.patternHint && (
                 <div className="bg-amber-50 border border-amber-200 rounded-md p-4 my-4 dark:bg-amber-900/20 dark:border-amber-800">
                   <div className="flex items-start">
@@ -164,9 +175,11 @@ const DSAProblemDetail: React.FC<DSAProblemDetailProps> = ({ problemId }) => {
           <div className="mt-6">
             <h3 className="text-lg font-medium mb-2">Your Solution</h3>
             <CodeEditor 
-              defaultValue={problem.codeTemplate || ''} 
+              defaultValue={getCodeTemplate()} 
               onChange={setUserSolution}
-              language={problem.language || 'javascript'}
+              language={selectedLanguage}
+              onLanguageChange={handleLanguageChange}
+              availableLanguages={availableLanguages}
             />
           </div>
         </CardContent>

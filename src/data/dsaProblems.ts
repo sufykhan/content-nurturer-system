@@ -1,4 +1,3 @@
-
 export interface TestCase {
   input: string;
   expectedOutput: string;
@@ -19,6 +18,9 @@ export interface Problem {
   description: string;
   examples: string;
   codeTemplate: string;
+  codeTemplates?: {
+    [key: string]: string;
+  };
   language: string;
   status: 'completed' | 'timed' | 'incomplete';
   testCases: TestCase[];
@@ -49,6 +51,33 @@ Explanation: 2 is not found in the array.`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function binarySearch(nums, target) {
+  // Write your solution here
+  
+}`,
+      python: `def binary_search(nums, target):
+    # Write your solution here
+    
+    return -1`,
+      java: `public class Solution {
+    public int binarySearch(int[] nums, int target) {
+        // Write your solution here
+        
+        return -1;
+    }
+}`,
+      cpp: `int binarySearch(vector<int>& nums, int target) {
+    // Write your solution here
+    
+    return -1;
+}`,
+      c: `int binarySearch(int* nums, int numsSize, int target) {
+    // Write your solution here
+    
+    return -1;
+}`
+    },
     language: "javascript",
     status: "timed",
     patternHint: "This problem involves searching in a sorted array efficiently. Binary search is an optimal approach when you need to find an element in a sorted collection with O(log N) time complexity.",
@@ -155,6 +184,37 @@ Output: [[2,2,2],[2,2,0],[2,0,1]]`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function floodFill(image, sr, sc, color) {
+  // Write your solution here
+  
+}`,
+      python: `def flood_fill(image, sr, sc, color):
+    # Write your solution here
+    
+    return image`,
+      java: `class Solution {
+    public int[][] floodFill(int[][] image, int sr, int sc, int color) {
+        // Write your solution here
+        
+        return image;
+    }
+}`,
+      cpp: `vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc, int color) {
+    // Write your solution here
+    
+    return image;
+}`,
+      c: `void floodFillHelper(int** image, int imageSize, int* imageColSize, int sr, int sc, int color, int originalColor) {
+    // Write your solution here
+}
+
+int** floodFill(int** image, int imageSize, int* imageColSize, int sr, int sc, int color, int* returnSize, int** returnColumnSizes) {
+    // Write your solution here
+    
+    return image;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     patternHint: "This problem is a classic graph traversal problem. Consider using depth-first search (DFS) or breadth-first search (BFS) to visit all connected cells with the same original color.",
@@ -179,6 +239,33 @@ Explanation: The answer is "abc", with the length of 3.`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function lengthOfLongestSubstring(s) {
+  // Write your solution here
+  
+}`,
+      python: `def length_of_longest_substring(s):
+    # Write your solution here
+    
+    return 0`,
+      java: `public class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        // Write your solution here
+        
+        return 0;
+    }
+}`,
+      cpp: `int lengthOfLongestSubstring(string s) {
+    // Write your solution here
+    
+    return 0;
+}`,
+      c: `int lengthOfLongestSubstring(char* s) {
+    // Write your solution here
+    
+    return 0;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     patternHint: "This problem can be solved efficiently using the Sliding Window pattern with a hash map to track character positions. Think about expanding the window when adding new characters and shrinking it when duplicates are found.",
@@ -203,6 +290,33 @@ Output: [[2,2,3],[7]]`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function combinationSum(candidates, target) {
+  // Write your solution here
+  
+}`,
+      python: `def combination_sum(candidates, target):
+    # Write your solution here
+    
+    return []`,
+      java: `public class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        // Write your solution here
+        
+        return new ArrayList<>();
+    }
+}`,
+      cpp: `vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+    // Write your solution here
+    
+    return vector<vector<int>>();
+}`,
+      c: `int** combinationSum(int* candidates, int candidatesSize, int target, int* returnSize, int** returnColumnSizes) {
+    // Write your solution here
+    
+    return NULL;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -226,6 +340,33 @@ Output: true`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function exist(board, word) {
+  // Write your solution here
+  
+}`,
+      python: `def exist(board, word):
+    # Write your solution here
+    
+    return False`,
+      java: `class Solution {
+    public boolean exist(char[][] board, String word) {
+        // Write your solution here
+        
+        return false;
+    }
+}`,
+      cpp: `bool exist(vector<vector<char>>& board, string word) {
+    // Write your solution here
+    
+    return false;
+}`,
+      c: `int exist(char** board, int boardSize, int* boardColSize, char* word) {
+    // Write your solution here
+    
+    return 0;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -249,6 +390,33 @@ Output: Node with value 3`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function middleNode(head) {
+  // Write your solution here
+  
+}`,
+      python: `def middle_node(head):
+    # Write your solution here
+    
+    return None`,
+      java: `class Solution {
+    public ListNode middleNode(ListNode head) {
+        // Write your solution here
+        
+        return null;
+    }
+}`,
+      cpp: `ListNode* middleNode(ListNode* head) {
+    // Write your solution here
+    
+    return nullptr;
+}`,
+      c: `struct ListNode* middleNode(struct ListNode* head) {
+    // Write your solution here
+    
+    return NULL;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -272,6 +440,33 @@ Output: true`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function isSameTree(p, q) {
+  // Write your solution here
+  
+}`,
+      python: `def is_same_tree(p, q):
+    # Write your solution here
+    
+    return True`,
+      java: `class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        // Write your solution here
+        
+        return true;
+    }
+}`,
+      cpp: `bool isSameTree(TreeNode* p, TreeNode* q) {
+    // Write your solution here
+    
+    return true;
+}`,
+      c: `int isSameTree(struct TreeNode* p, struct TreeNode* q) {
+    // Write your solution here
+    
+    return 1;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -295,6 +490,33 @@ Output: [[3],[9,20],[15,7]]`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function levelOrder(root) {
+  // Write your solution here
+  
+}`,
+      python: `def level_order(root):
+    # Write your solution here
+    
+    return []`,
+      java: `class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        // Write your solution here
+        
+        return new ArrayList<>();
+    }
+}`,
+      cpp: `vector<vector<int>> levelOrder(TreeNode* root) {
+    // Write your solution here
+    
+    return vector<vector<int>>();
+}`,
+      c: `int** levelOrder(struct TreeNode* root, int* returnSize, int** returnColumnSizes) {
+    // Write your solution here
+    
+    return NULL;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -318,6 +540,33 @@ Output: [24,12,8,6]`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function productExceptSelf(nums) {
+  // Write your solution here
+  
+}`,
+      python: `def product_except_self(nums):
+    # Write your solution here
+    
+    return []`,
+      java: `public class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        // Write your solution here
+        
+        return new int[0];
+    }
+}`,
+      cpp: `vector<int> productExceptSelf(vector<int>& nums) {
+    // Write your solution here
+    
+    return vector<int>();
+}`,
+      c: `int* productExceptSelf(int* nums, int numsSize, int* returnSize) {
+    // Write your solution here
+    
+    return NULL;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -341,6 +590,33 @@ Output: [1,1,4,2,1,1,0,0]`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function dailyTemperatures(T) {
+  // Write your solution here
+  
+}`,
+      python: `def daily_temperatures(T):
+    # Write your solution here
+    
+    return []`,
+      java: `class Solution {
+    public int[] dailyTemperatures(int[] T) {
+        // Write your solution here
+        
+        return new int[0];
+    }
+}`,
+      cpp: `vector<int> dailyTemperatures(vector<int>& T) {
+    // Write your solution here
+    
+    return vector<int>();
+}`,
+      c: `int* dailyTemperatures(int* T, int TSize, int* returnSize) {
+    // Write your solution here
+    
+    return NULL;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -380,6 +656,97 @@ Output:
     // Write your code here
   }
 }`,
+    codeTemplates: {
+      javascript: `class Trie {
+  constructor() {
+    // Initialize your data structure here
+  }
+  
+  insert(word) {
+    // Write your code here
+  }
+  
+  search(word) {
+    // Write your code here
+  }
+  
+  startsWith(prefix) {
+    // Write your code here
+  }
+}`,
+      python: `class Trie:
+    def __init__(self):
+        # Initialize your data structure here
+        
+    def insert(self, word):
+        # Write your code here
+        
+    def search(self, word):
+        # Write your code here
+        
+    def startsWith(self, prefix):
+        # Write your code here
+        
+    def __repr__(self):
+        return "Trie()"
+`,
+      java: `class Trie {
+    public Trie() {
+        // Initialize your data structure here
+    }
+    
+    public void insert(String word) {
+        // Write your code here
+    }
+    
+    public boolean search(String word) {
+        // Write your code here
+        return false;
+    }
+    
+    public boolean startsWith(String prefix) {
+        // Write your code here
+        return false;
+    }
+}`,
+      cpp: `class Trie {
+public:
+    Trie() {
+        // Initialize your data structure here
+    }
+    
+    void insert(string word) {
+        // Write your code here
+    }
+    
+    bool search(string word) {
+        // Write your code here
+        return false;
+    }
+    
+    bool startsWith(string prefix) {
+        // Write your code here
+        return false;
+    }
+}`,
+      c: `struct Trie {
+    // Initialize your data structure here
+};
+
+void trie_insert(struct Trie* root, char* word) {
+    // Write your code here
+}
+
+bool trie_search(struct Trie* root, char* word) {
+    // Write your code here
+    return false;
+}
+
+bool trie_startsWith(struct Trie* root, char* prefix) {
+    // Write your code here
+    return false;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -404,6 +771,33 @@ Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function twoSum(nums, target) {
+  // Write your solution here
+  
+}`,
+      python: `def two_sum(nums, target):
+    # Write your solution here
+    
+    return []`,
+      java: `class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // Write your solution here
+        
+        return new int[0];
+    }
+}`,
+      cpp: `vector<int> twoSum(vector<int>& nums, int target) {
+    // Write your solution here
+    
+    return vector<int>();
+}`,
+      c: `int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
+    // Write your solution here
+    
+    return NULL;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -429,6 +823,33 @@ Explanation: Buy on day 2 (price = 1) and sell on day 5 (price = 6), profit = 6-
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function maxProfit(prices) {
+  // Write your solution here
+  
+}`,
+      python: `def max_profit(prices):
+    # Write your solution here
+    
+    return 0`,
+      java: `class Solution {
+    public int maxProfit(int[] prices) {
+        // Write your solution here
+        
+        return 0;
+    }
+}`,
+      cpp: `int maxProfit(vector<int>& prices) {
+    // Write your solution here
+    
+    return 0;
+}`,
+      c: `int maxProfit(int* prices, int pricesSize) {
+    // Write your solution here
+    
+    return 0;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [
@@ -452,6 +873,33 @@ Output: 3`,
   // Write your solution here
   
 }`,
+    codeTemplates: {
+      javascript: `function maxDepth(root) {
+  // Write your solution here
+  
+}`,
+      python: `def max_depth(root):
+    # Write your solution here
+    
+    return 0`,
+      java: `class Solution {
+    public int maxDepth(TreeNode root) {
+        // Write your solution here
+        
+        return 0;
+    }
+}`,
+      cpp: `int maxDepth(TreeNode* root) {
+    // Write your solution here
+    
+    return 0;
+}`,
+      c: `int maxDepth(struct TreeNode* root) {
+    // Write your solution here
+    
+    return 0;
+}`
+    },
     language: "javascript",
     status: "incomplete",
     testCases: [

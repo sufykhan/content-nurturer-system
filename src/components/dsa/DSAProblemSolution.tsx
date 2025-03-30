@@ -7,6 +7,7 @@ import StepContent from './StepContent';
 import NavigationButtons from './NavigationButtons';
 import { DSA_STEPS } from '@/constants/dsaSteps';
 import { useDSASolution } from '@/hooks/useDSASolution';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface DSAProblemSolutionProps {
   problemId: string;
@@ -20,11 +21,13 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
     selectedOptionNumber,
     stepCompleted,
     showHint,
+    selectedLanguage,
     currentStepContent,
     handlePrevious,
     handleNext,
     handleSelectOption,
-    toggleHint
+    toggleHint,
+    handleLanguageChange
   } = useDSASolution(problemId, step);
   
   if (!problem) {
@@ -36,6 +39,17 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
     ...stepConfig,
     isCompleted: step > stepConfig.id
   }));
+
+  const availableLanguages = ['javascript', 'python', 'java', 'cpp', 'c'];
+  
+  const languageDisplayNames: Record<string, string> = {
+    javascript: 'JavaScript',
+    python: 'Python',
+    java: 'Java',
+    cpp: 'C++',
+    c: 'C',
+    typescript: 'TypeScript'
+  };
   
   return (
     <div className="max-w-6xl mx-auto">
@@ -43,10 +57,31 @@ const DSAProblemSolution: React.FC<DSAProblemSolutionProps> = ({ problemId, step
       <StepProgress steps={steps} currentStep={step} />
       
       <Card className="mb-6">
-        <CardHeader className="pb-3">
+        <CardHeader className="pb-3 flex flex-row justify-between items-center">
           <CardTitle>
             {currentStepContent.title}
           </CardTitle>
+          
+          {step === 3 && currentStepContent.codeSamples && (
+            <div className="flex items-center space-x-2">
+              <span className="text-sm text-muted-foreground">Language:</span>
+              <Select
+                value={selectedLanguage}
+                onValueChange={handleLanguageChange}
+              >
+                <SelectTrigger className="w-[120px] h-8">
+                  <SelectValue placeholder="Language" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableLanguages.map(lang => (
+                    <SelectItem key={lang} value={lang}>
+                      {languageDisplayNames[lang] || lang}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
         </CardHeader>
         <CardContent>
           <StepContent

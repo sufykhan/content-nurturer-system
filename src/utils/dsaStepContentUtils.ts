@@ -4,11 +4,18 @@ interface StepContentData {
   content: string;
   options?: string[];
   code?: string;
+  codeSamples?: {
+    [key: string]: string;
+  };
   explanation?: string;
   hint?: string;
 }
 
-export function getStepContent(step: number, selectedOptionNumber: number | null): StepContentData {
+export function getStepContent(
+  step: number, 
+  selectedOptionNumber: number | null,
+  language: string = 'javascript'
+): StepContentData {
   switch (step) {
     case 1:
       return {
@@ -45,12 +52,8 @@ export function getStepContent(step: number, selectedOptionNumber: number | null
         hint: "Consider what you're searching for. Is it a direct match of a value or something more complex? Do you need to process the result after finding a potential match?"
       };
     case 3:
-      return {
-        title: "Step 3: Implement Solution",
-        content: `
-          <p>Now, let's implement the Binary Search algorithm to solve this problem:</p>
-        `,
-        code: `function binarySearch(nums, target) {
+      const codeSamples = {
+        javascript: `function binarySearch(nums, target) {
   let left = 0;
   let right = nums.length - 1;
   
@@ -68,6 +71,84 @@ export function getStepContent(step: number, selectedOptionNumber: number | null
   
   return -1;
 }`,
+        python: `def binary_search(nums, target):
+    left = 0
+    right = len(nums) - 1
+    
+    while left <= right:
+        mid = (left + right) // 2
+        
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+            
+    return -1`,
+        java: `public int binarySearch(int[] nums, int target) {
+    int left = 0;
+    int right = nums.length - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    
+    return -1;
+}`,
+        cpp: `int binarySearch(vector<int>& nums, int target) {
+    int left = 0;
+    int right = nums.size() - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    
+    return -1;
+}`,
+        c: `int binarySearch(int* nums, int numsSize, int target) {
+    int left = 0;
+    int right = numsSize - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    
+    return -1;
+}`
+      };
+
+      return {
+        title: "Step 3: Implement Solution",
+        content: `
+          <p>Now, let's implement the Binary Search algorithm to solve this problem:</p>
+        `,
+        code: codeSamples[language] || codeSamples.javascript,
+        codeSamples,
         explanation: "The implementation maintains two pointers, left and right, and narrows down the search space by half in each iteration.",
         hint: "Remember the key components of binary search: calculating the middle index, comparing with target, and updating search boundaries. Make sure to handle the base case when the target is not found."
       };

@@ -6,6 +6,7 @@ import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
 const LessonContent: React.FC<LessonViewerProps> = ({
   content,
@@ -25,6 +26,8 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     marked.setOptions({
       gfm: true,
       breaks: true,
+      headerIds: true,
+      mangle: false
     });
   }, []);
 
@@ -36,8 +39,18 @@ const LessonContent: React.FC<LessonViewerProps> = ({
       if (isMarkdownContent) {
         const convertMarkdown = async () => {
           try {
-            const htmlContent = await marked.parse(content);
-            setDisplayContent(htmlContent);
+            // Parse markdown to HTML then sanitize it
+            const rawHtml = await marked.parse(content);
+            const sanitizedHtml = DOMPurify.sanitize(rawHtml, {
+              USE_PROFILES: { html: true },
+              ALLOWED_TAGS: [
+                'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'p', 'a', 'ul', 'ol',
+                'nl', 'li', 'b', 'i', 'strong', 'em', 'strike', 'code', 'hr', 'br', 'div',
+                'table', 'thead', 'caption', 'tbody', 'tr', 'th', 'td', 'pre', 'img', 'span'
+              ],
+              ALLOWED_ATTR: ['href', 'name', 'target', 'class', 'id', 'src', 'alt', 'title']
+            });
+            setDisplayContent(sanitizedHtml);
           } catch (error) {
             console.error('Error parsing markdown:', error);
             setDisplayContent(content); // Fallback to raw content on error
@@ -46,7 +59,10 @@ const LessonContent: React.FC<LessonViewerProps> = ({
         
         convertMarkdown();
       } else {
-        setDisplayContent(content);
+        // For HTML content, just sanitize it
+        setDisplayContent(DOMPurify.sanitize(content, {
+          USE_PROFILES: { html: true }
+        }));
       }
     } else {
       setDisplayContent('');
@@ -69,14 +85,19 @@ const LessonContent: React.FC<LessonViewerProps> = ({
     // If it's markdown, convert to HTML for display
     if (isMarkdownContent) {
       try {
-        const htmlContent = await marked.parse(newContent);
-        setDisplayContent(htmlContent);
+        const rawHtml = await marked.parse(newContent);
+        const sanitizedHtml = DOMPurify.sanitize(rawHtml, {
+          USE_PROFILES: { html: true }
+        });
+        setDisplayContent(sanitizedHtml);
       } catch (error) {
         console.error('Error parsing markdown:', error);
         setDisplayContent(newContent);
       }
     } else {
-      setDisplayContent(newContent);
+      setDisplayContent(DOMPurify.sanitize(newContent, {
+        USE_PROFILES: { html: true }
+      }));
     }
     
     setIsEditing(false);
@@ -148,7 +169,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
           </Button>
         </div>
       )}
-      <Card className="overflow-hidden shadow-sm">
+      <Card className={`overflow-hidden shadow-sm ${isMarkdownContent ? 'markdown-content' : ''}`}>
         <div 
           className="prose prose-sm sm:prose lg:prose-lg max-w-none p-6 prose-headings:font-semibold prose-headings:text-primary
                     prose-a:text-blue-600 hover:prose-a:text-blue-800 prose-img:rounded-md prose-img:shadow-md

@@ -1,12 +1,14 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Edit, Eye, Save, X, ArrowDown } from 'lucide-react';
+import { Edit, Eye, Save, X, Copy, Check } from 'lucide-react';
 import { RichTextEditorProps } from '@/types/course';
 import { toast } from "@/components/ui/use-toast";
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
   initialContent,
@@ -18,6 +20,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const [activeTab, setActiveTab] = useState<string>('edit');
   const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
   const [previewContent, setPreviewContent] = useState('');
+  const [copied, setCopied] = useState(false);
   
   useEffect(() => {
     updatePreviewContent();
@@ -29,11 +32,19 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   const updatePreviewContent = async () => {
     if (editorMode === 'html') {
-      setPreviewContent(content);
+      setPreviewContent(DOMPurify.sanitize(content));
     } else {
       try {
-        const htmlContent = await marked.parse(content);
-        setPreviewContent(htmlContent);
+        const rawHtml = await marked.parse(content);
+        setPreviewContent(DOMPurify.sanitize(rawHtml, {
+          USE_PROFILES: { html: true },
+          ALLOWED_TAGS: [
+            'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'p', 'a', 'ul', 'ol',
+            'nl', 'li', 'b', 'i', 'strong', 'em', 'strike', 'code', 'hr', 'br', 'div',
+            'table', 'thead', 'caption', 'tbody', 'tr', 'th', 'td', 'pre', 'img', 'span'
+          ],
+          ALLOWED_ATTR: ['href', 'name', 'target', 'class', 'id', 'src', 'alt', 'title']
+        }));
       } catch (error) {
         setPreviewContent(`<p class="text-red-500">Error rendering markdown: ${error instanceof Error ? error.message : 'Unknown error'}</p>`);
       }
@@ -62,6 +73,24 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       title: `Switched to ${editorMode === 'html' ? 'Markdown' : 'HTML'} Mode`,
       description: `You are now editing in ${editorMode === 'html' ? 'Markdown' : 'HTML'} format.`,
     });
+  };
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      toast({
+        title: "Copied to clipboard",
+        description: "Content has been copied to your clipboard.",
+      });
+    } catch (err) {
+      toast({
+        title: "Failed to copy",
+        description: "Could not copy content to clipboard.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -113,10 +142,21 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
 
         <TabsContent value="edit" className="p-4">
-          <div className="text-sm text-muted-foreground mb-2">
-            {editorMode === 'markdown' 
-              ? 'Add Markdown content for your lesson. Basic formatting like **bold**, *italic*, and # headings are supported.'
-              : 'Add HTML content for your lesson. You can use HTML tags for formatting.'}
+          <div className="flex justify-between items-center mb-2">
+            <div className="text-sm text-muted-foreground">
+              {editorMode === 'markdown' 
+                ? 'Add Markdown content for your lesson. Basic formatting like **bold**, *italic*, and # headings are supported.'
+                : 'Add HTML content for your lesson. You can use HTML tags for formatting.'}
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={copyToClipboard}
+              className="flex items-center gap-1"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? 'Copied!' : 'Copy'}
+            </Button>
           </div>
           <Textarea
             value={content}

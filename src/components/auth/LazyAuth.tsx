@@ -30,9 +30,8 @@ const LazyAuth = ({
   const [isLoading, setIsLoading] = useState(false);
 
   const showAuthDialog = () => {
-    if (isAuthenticated) return true;
+    if (isAuthenticated) return;
     setIsOpen(true);
-    return false;
   };
 
   const handleGoogleLogin = async () => {

@@ -28,13 +28,7 @@ const EnrollmentCTA: React.FC<EnrollmentCTAProps> = ({ onEnroll }) => {
           <LazyAuth redirectAfterLogin="/topics">
             {(showAuth) => (
               <Button 
-                onClick={() => {
-                  showAuth();
-                  // Only call onEnroll if already authenticated
-                  if (isAuthenticated) {
-                    onEnroll();
-                  }
-                }} 
+                onClick={showAuth} 
                 size="lg"
               >
                 Enroll Now

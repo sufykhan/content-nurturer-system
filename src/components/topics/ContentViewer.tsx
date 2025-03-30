@@ -6,6 +6,7 @@ import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github.css'; // You can choose different styles
 import { useTheme } from '../theme/ThemeProvider';
+import LazyAuth from '@/components/auth/LazyAuth';
 
 type ContentViewerProps = {
   content: string;
@@ -35,7 +36,11 @@ const ContentViewer = ({
         <p className="text-muted-foreground mb-4">
           This lesson is only available for enrolled students.
         </p>
-        <Button>Enroll Now to Unlock</Button>
+        <LazyAuth redirectAfterLogin="/topics">
+          {(showAuth) => (
+            <Button onClick={showAuth}>Enroll Now to Unlock</Button>
+          )}
+        </LazyAuth>
       </div>
     );
   }

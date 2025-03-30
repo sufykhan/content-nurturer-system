@@ -4,10 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Code, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ConnectingLine from './ConnectingLine';
 
 const ProblemSolutionSection = () => {
   return (
-    <section className="py-24 bg-black text-white">
+    <section className="py-24 bg-black text-white relative">
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row items-center justify-between gap-14">
           {/* Left column: Problem capture */}
@@ -80,6 +81,9 @@ const ProblemSolutionSection = () => {
           </div>
         </div>
       </div>
+      
+      {/* Connecting line to next section */}
+      <ConnectingLine position="left" className="hidden md:block" />
     </section>
   );
 };

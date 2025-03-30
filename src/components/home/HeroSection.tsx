@@ -3,10 +3,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
+import ConnectingLine from './ConnectingLine';
 
 const HeroSection = () => {
   return (
-    <div className="bg-black text-white">
+    <div className="bg-black text-white relative">
       <div className="container mx-auto px-4 py-20 md:py-28">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h2 className="text-2xl font-semibold text-blue-400 mb-3">Structured Learning</h2>
@@ -40,6 +41,9 @@ const HeroSection = () => {
           </div>
         </div>
       </div>
+      
+      {/* Connecting line to next section */}
+      <ConnectingLine position="left" className="hidden md:block" />
     </div>
   );
 };

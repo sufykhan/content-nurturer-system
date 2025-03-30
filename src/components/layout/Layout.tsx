@@ -9,11 +9,13 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   
   // Check if current route is a course/editor page
   const isEditorPage = location.pathname.includes('/course/');
+  // Check if current route is the homepage
+  const isHomePage = location.pathname === '/' || location.pathname === '/home';
   
   return (
-    <div className={`flex flex-col ${isEditorPage ? 'min-h-screen w-screen' : 'min-h-screen'} bg-black`}>
+    <div className={`flex flex-col ${isEditorPage ? 'min-h-screen w-screen' : 'min-h-screen'} bg-black relative`}>
       <HeaderThemeToggle />
-      <main className={`flex-grow ${isEditorPage ? 'w-full h-[calc(100vh-44px)]' : ''}`}>
+      <main className={`flex-grow ${isEditorPage ? 'w-full h-[calc(100vh-44px)]' : ''} ${isHomePage ? 'relative overflow-hidden' : ''}`}>
         {children}
       </main>
       {!isEditorPage && <Footer />}

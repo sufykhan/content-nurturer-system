@@ -12,13 +12,15 @@ import CompetitorComparison from '@/components/home/CompetitorComparison';
 const HomePage = () => {
   return (
     <Layout>
-      <HeroSection />
-      <CompetitorComparison />
-      <ProblemSolutionSection />
-      <ContentShowcase />
-      <FeaturedTopics />
-      <CtaSection />
-      <GoogleOneTap />
+      <div className="relative overflow-hidden">
+        <HeroSection />
+        <CompetitorComparison />
+        <ProblemSolutionSection />
+        <ContentShowcase />
+        <FeaturedTopics />
+        <CtaSection />
+        <GoogleOneTap />
+      </div>
     </Layout>
   );
 };

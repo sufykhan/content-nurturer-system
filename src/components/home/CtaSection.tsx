@@ -27,7 +27,7 @@ const CtaSection = () => {
             asChild
             size="lg"
             variant="outline"
-            className="border-gray-600 text-white hover:bg-gray-800 px-8 py-6"
+            className="border-gray-400 text-white hover:bg-gray-700 px-8 py-6"
           >
             <Link to="/problems">Try Practice Problems</Link>
           </Button>

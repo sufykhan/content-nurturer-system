@@ -13,10 +13,10 @@ const HomePage = () => {
   return (
     <Layout>
       <HeroSection />
-      <CompetitorComparison />
       <ProblemSolutionSection />
-      <ContentShowcase />
       <FeaturedTopics />
+      <ContentShowcase />
+      <CompetitorComparison />
       <CtaSection />
       <GoogleOneTap />
     </Layout>

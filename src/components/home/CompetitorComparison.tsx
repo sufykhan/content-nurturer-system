@@ -32,9 +32,10 @@ const CompetitorComparison = () => {
   ];
 
   return (
-    <section className="py-16 bg-gray-900 text-white">
+    <section className="py-16 bg-gray-950 text-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 max-w-3xl mx-auto">
+          <h3 className="text-blue-400 font-medium mb-2">Comparison</h3>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">The Only Platform You Need</h2>
           <p className="text-xl text-gray-300">
             Stop hopping between fragmented resources. Get everything in one structured learning environment.
@@ -61,7 +62,7 @@ const CompetitorComparison = () => {
 
         <Card className="bg-blue-900 border-blue-800 max-w-3xl mx-auto">
           <CardContent className="p-6">
-            <h3 className="text-2xl font-bold mb-4 text-center">Our Platform</h3>
+            <h3 className="text-2xl font-bold mb-4 text-center text-white">Our Platform</h3>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 "Structured learning pathways",
@@ -73,7 +74,7 @@ const CompetitorComparison = () => {
               ].map((strength, index) => (
                 <li key={index} className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
-                  <span className="text-blue-100">{strength}</span>
+                  <span className="text-gray-100">{strength}</span>
                 </li>
               ))}
             </ul>

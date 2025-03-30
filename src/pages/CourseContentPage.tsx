@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
@@ -22,7 +21,7 @@ const CourseContentPage = () => {
   }>();
   
   const navigate = useNavigate();
-  const topicId = parseInt(id || '1');
+  const topicId = id || '1';
   const initialModuleIndex = parseInt(moduleIndex);
   const initialLessonIndex = parseInt(lessonIndex);
   
@@ -43,27 +42,24 @@ const CourseContentPage = () => {
       const updatedModules = [...topic.modules];
       
       updatedModules.forEach((module: Module, moduleIndex) => {
-        if (!module.lessonContents) {
-          module.lessonContents = [];
+        if (!module.lessons) {
+          module.lessons = [];
         }
         
-        if (!module.isMarkdownContent) {
-          module.isMarkdownContent = [];
-        }
         
         module.lessons.forEach((lesson, lessonIndex) => {
           // For the first lesson of the first module, always add the rich text example
           if (moduleIndex === 0 && lessonIndex === 0) {
             const richTextContent = getRichTextExample();
-            module.lessonContents[lessonIndex] = richTextContent;
-            module.isMarkdownContent[lessonIndex] = false;
+            module.lessons[lessonIndex].content = richTextContent;
+            module.lessons[lessonIndex].isMarkdownContent = false;
             console.log("Rich text example length:", richTextContent.length);
             console.log("Rich text example preview:", richTextContent.substring(0, 100) + "...");
           } 
           // For other lessons without content, add placeholder
-          else if (!module.lessonContents[lessonIndex]) {
-            module.lessonContents[lessonIndex] = `<h2>${lesson}</h2><p>Content for ${lesson} will be available soon.</p>`;
-            module.isMarkdownContent[lessonIndex] = false;
+          else if (!module.lessons[lessonIndex]?.content?.length) {
+            module.lessons[lessonIndex].content = `<h2>${lesson.title}</h2><p>Content for ${lesson.title} will be available soon.</p>`;
+            module.lessons[lessonIndex].isMarkdownContent = false;
           }
         });
       });
@@ -86,7 +82,8 @@ const CourseContentPage = () => {
     handleSelectLesson,
     isLessonLocked,
     currentContent
-  } = useCourseNavigation(topic.modules, {
+  } = useCourseNavigation({
+    modules: topic.modules,
     initialModuleIndex,
     initialLessonIndex,
     isAdmin,
@@ -131,14 +128,14 @@ const CourseContentPage = () => {
         const updatedModules = [...topic.modules];
         const currentModule = updatedModules[activeModuleIndex] as Module;
         
-        if (!currentModule.lessonContents) {
-          currentModule.lessonContents = [];
+        if (!currentModule.lessons?.length) {
+          currentModule.lessons = [];
         }
         
-        currentModule.lessonContents[activeLessonIndex] = newContent;
+        currentModule.lessons[activeLessonIndex].content = newContent;
         
-        if (!currentModule.isMarkdownContent) {
-          currentModule.isMarkdownContent = [];
+        if (!currentModule.lessons[activeLessonIndex].isMarkdownContent) {
+          currentModule.lessons[activeLessonIndex].isMarkdownContent = false;
         }
         
         topic.modules = updatedModules;

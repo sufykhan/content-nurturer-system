@@ -1,15 +1,22 @@
+export interface Lesson {
+  id: string;
+  title: string;
+  content: string;
+  isMarkdownContent: boolean;
+  order: number;
+}
 
 export interface Module {
-  id?: number;
+  id: string;
   title: string;
-  lessons: string[];
-  lessonContents?: string[];
-  isLocked?: boolean;
-  isMarkdownContent?: boolean[];
+  description?: string;
+  lessons: Lesson[];
+  isLocked: boolean;
+  order: number;
 }
 
 export interface Topic {
-  id: number;
+  id: string;
   title: string;
   description: string;
   longDescription?: string;
@@ -21,6 +28,38 @@ export interface Topic {
   author?: string;
   enrollmentCount?: number;
   rating?: number;
+}
+
+export interface ContentEditorProps {
+  content: string;
+  isMarkdownMode: boolean;
+  onSave: (content: string) => void;
+  onCancel: () => void;
+}
+
+export interface CourseNavigationProps {
+  modules: Module[];
+  activeModuleIndex: number;
+  activeLessonIndex: number;
+  onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
+  isAdmin: boolean;
+  isEnrolled: boolean;
+}
+
+export interface CourseLayoutProps extends CourseNavigationProps {
+  onEditContent?: () => void;
+  onSaveContent?: (content: string) => void;
+  showSidebar?: boolean;
+  onCloseSidebar?: () => void;
+}
+
+export interface ContentViewerProps {
+  content: string;
+  isLocked: boolean;
+  isAdmin: boolean;
+  isMarkdownContent: boolean;
+  onEditContent?: () => void;
+  onSaveContent?: (content: string) => void;
 }
 
 export interface CourseContentProps {

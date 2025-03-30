@@ -62,7 +62,7 @@ export const courseService = {
   /**
    * Enroll user in a course
    */
-  async enrollUserInCourse(courseId: number) {
+  async enrollUserInCourse(courseId: string) {
     return httpClient.post<{ success: boolean }>(`/courses/${courseId}/enroll`, {});
   },
 

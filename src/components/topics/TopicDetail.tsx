@@ -12,7 +12,7 @@ import { topicsData } from '@/data/topicsData';
 
 const TopicDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const topicId = parseInt(id || '1');
+  const topicId = id || '1';
   
   const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
 

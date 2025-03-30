@@ -6,12 +6,11 @@ import { useNavigate } from 'react-router-dom';
 
 type TopicHeaderProps = {
   topic: {
-    id: number;
+    id: string;
     title: string;
-    image: string;
-    students: number;
-    duration: string;
-    lastUpdated: string;
+    image?: string;
+    enrollmentCount?: number;
+    duration?: string;
   };
   isAdmin: boolean;
   activeModule: number;
@@ -47,16 +46,16 @@ const TopicHeader = ({
       <div className="flex flex-wrap gap-4 mb-6">
         <div className="flex items-center gap-1 text-muted-foreground">
           <Users className="h-4 w-4" />
-          <span>{topic.students} students</span>
+          <span>{topic.enrollmentCount} students</span>
         </div>
         <div className="flex items-center gap-1 text-muted-foreground">
           <Clock className="h-4 w-4" />
           <span>{topic.duration}</span>
         </div>
-        <div className="flex items-center gap-1 text-muted-foreground">
+        {/* <div className="flex items-center gap-1 text-muted-foreground">
           <Calendar className="h-4 w-4" />
           <span>Last updated: {topic.lastUpdated}</span>
-        </div>
+        </div> */}
       </div>
 
       <div className="mb-4 flex gap-2">

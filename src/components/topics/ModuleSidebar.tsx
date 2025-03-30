@@ -29,7 +29,7 @@ const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
     ? modules.map(module => ({
         ...module,
         lessons: module.lessons.filter(lesson => 
-          lesson.toLowerCase().includes(searchQuery.toLowerCase())
+          lesson.title.toLowerCase().includes(searchQuery.toLowerCase())
         )
       })).filter(module => 
         module.title.toLowerCase().includes(searchQuery.toLowerCase()) || 

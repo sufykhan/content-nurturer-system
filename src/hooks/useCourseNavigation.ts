@@ -1,59 +1,47 @@
+import { useState, useCallback, useEffect } from 'react';
+import { Module, Lesson } from '@/types/course';
 
-import { useState } from 'react';
-import { Module } from '@/types/course';
-import { ContentServiceFactory } from '@/lib/content/contentDecorators';
-
-export interface CourseNavigationOptions {
+interface UseCourseNavigationProps {
+  modules: Module[];
   initialModuleIndex?: number;
   initialLessonIndex?: number;
-  isAdmin?: boolean;
-  isEnrolled?: boolean;
+  isAdmin: boolean;
+  isEnrolled: boolean;
 }
 
-export function useCourseNavigation(modules: Module[], options: CourseNavigationOptions = {}) {
-  const {
-    initialModuleIndex = 0,
-    initialLessonIndex = 0,
-    isAdmin = false,
-    isEnrolled = false
-  } = options;
-
+export const useCourseNavigation = ({
+  modules,
+  initialModuleIndex = 0,
+  initialLessonIndex = 0,
+  isAdmin,
+  isEnrolled
+}: UseCourseNavigationProps) => {
   const [activeModuleIndex, setActiveModuleIndex] = useState(initialModuleIndex);
   const [activeLessonIndex, setActiveLessonIndex] = useState(initialLessonIndex);
 
-  const handleSelectLesson = (moduleIndex: number, lessonIndex: number) => {
-    if (modules[moduleIndex]?.isLocked && !isAdmin && !isEnrolled) {
-      return;
-    }
-    
+  const handleSelectLesson = useCallback((moduleIndex: number, lessonIndex: number) => {
     setActiveModuleIndex(moduleIndex);
     setActiveLessonIndex(lessonIndex);
-  };
+  }, []);
 
-  // Get raw content from the current lesson
-  const rawContent = 
-    modules[activeModuleIndex]?.lessonContents?.[activeLessonIndex] || 
-    "<p>No content available for this lesson.</p>";
-    
-  // Determine if the content is markdown
-  const isMarkdownContent = 
-    modules[activeModuleIndex]?.isMarkdownContent?.[activeLessonIndex] || false;
-  
-  // Create the content service based on the content type
-  const contentService = ContentServiceFactory.createForContentType(isMarkdownContent);
-  
-  // Get the rendered content
-  const currentContent = contentService.render(rawContent);
+  const isLessonLocked = useCallback((moduleIndex: number, lessonIndex: number) => {
+    const module = modules[moduleIndex];
+    return module?.isLocked && !isAdmin && !isEnrolled;
+  }, [modules, isAdmin, isEnrolled]);
 
-  const isLessonLocked = modules[activeModuleIndex]?.isLocked && !isEnrolled;
+  useEffect(() => {
+    handleSelectLesson(initialModuleIndex, initialLessonIndex);
+  }, [initialModuleIndex, initialLessonIndex, handleSelectLesson]);
+
+  const currentModule = modules[activeModuleIndex];
+  const currentLesson = currentModule?.lessons[activeLessonIndex];
 
   return {
     activeModuleIndex,
     activeLessonIndex,
-    currentContent,
-    rawContent,
-    isMarkdownContent,
-    isLessonLocked,
-    handleSelectLesson
+    currentContent: currentLesson?.content || '',
+    isMarkdownContent: currentLesson?.isMarkdownContent || false,
+    handleSelectLesson,
+    isLessonLocked: isLessonLocked(activeModuleIndex, activeLessonIndex)
   };
-}
+};

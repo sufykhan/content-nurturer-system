@@ -78,7 +78,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                         >
                           <div className="flex items-center gap-2 max-w-[85%]">
                             <BookOpen className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{lesson}</span>
+                            <span className="truncate">{lesson.title}</span>
                           </div>
                           {isLocked && <Lock className="h-3.5 w-3.5 shrink-0" />}
                         </Button>

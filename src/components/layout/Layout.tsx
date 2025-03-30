@@ -11,9 +11,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const isEditorPage = location.pathname.includes('/course/');
   
   return (
-    <div className="flex flex-col min-h-screen bg-white">
-      <HeaderThemeToggle />
-      <main className="flex-grow">
+    <div className={`flex flex-col min-h-screen ${isEditorPage ? 'bg-slate-800 dark:bg-slate-900' : 'bg-white'}`}>
+      <header className={`${isEditorPage ? 'sticky top-0 z-50 border-b border-slate-700' : ''}`}>
+        <HeaderThemeToggle />
+      </header>
+      <main className={`flex-grow ${isEditorPage ? 'overflow-auto' : ''}`}>
         {children}
       </main>
       {!isEditorPage && <Footer />}

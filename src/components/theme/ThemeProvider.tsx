@@ -19,15 +19,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     
     if (savedTheme) {
       setTheme(savedTheme);
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
     } else {
       // Use dark as default for editor
       setTheme('dark');
+      document.documentElement.classList.add('dark');
     }
   }, []);
 
   useEffect(() => {
     // Save theme preference for editor only
     localStorage.setItem('editorTheme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   const toggleTheme = () => {

@@ -1,45 +1,46 @@
 
-import React from 'react';
-import { Button } from '@/components/ui/button';
-import { BookOpen, CheckCircle, ArrowRight } from 'lucide-react';
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { Card } from "@/components/ui/card";
+import LazyAuth from "@/components/auth/LazyAuth";
 
-type EnrollmentCTAProps = {
+interface EnrollmentCTAProps {
   onEnroll: () => void;
-};
+}
 
-const EnrollmentCTA = ({ onEnroll }: EnrollmentCTAProps) => {
+const EnrollmentCTA: React.FC<EnrollmentCTAProps> = ({ onEnroll }) => {
+  const { isAuthenticated } = useAuth();
+
   return (
-    <div className="mt-8 p-6 border rounded-lg bg-muted/50 shadow-sm transition-all hover:shadow-md">
-      <div className="flex items-start gap-4">
-        <div className="rounded-full p-3 bg-primary/10 text-primary">
-          <BookOpen className="h-6 w-6" />
+    <Card className="mt-8 p-6 bg-primary/5 border-primary/20">
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+          <h3 className="text-xl font-bold">Ready to start learning?</h3>
+          <p className="text-muted-foreground">Enroll now to access all course materials.</p>
         </div>
-        <div className="flex-1">
-          <h2 className="text-xl font-bold mb-2">Unlock Full Course Access</h2>
-          <p className="text-muted-foreground mb-4">
-            Gain immediate access to all modules, lessons, and resources in this course.
-          </p>
-          <ul className="space-y-2 mb-6">
-            <li className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-500" />
-              <span className="text-sm">Complete curriculum with hands-on exercises</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-500" />
-              <span className="text-sm">Downloadable resources and code examples</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-500" />
-              <span className="text-sm">Self-paced learning with lifetime access</span>
-            </li>
-          </ul>
-          <Button size="lg" onClick={onEnroll} className="gap-2 w-full sm:w-auto">
-            Enroll Now (Free)
-            <ArrowRight className="h-4 w-4" />
+        
+        {isAuthenticated ? (
+          <Button onClick={onEnroll} size="lg">
+            Enroll Now
           </Button>
-        </div>
+        ) : (
+          <LazyAuth redirectAfterLogin="/topics">
+            {(showAuth) => (
+              <Button 
+                onClick={() => {
+                  const isAuth = showAuth();
+                  if (isAuth) onEnroll();
+                }} 
+                size="lg"
+              >
+                Enroll Now
+              </Button>
+            )}
+          </LazyAuth>
+        )}
       </div>
-    </div>
+    </Card>
   );
 };
 

@@ -38,13 +38,15 @@ const LoginPage = () => {
             <CardDescription className="text-center">Continue with your Google account</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <Button 
-              className="w-full" 
-              onClick={handleGoogleLogin}
-              disabled={isLoading}
-            >
-              <Mail className="mr-2 h-4 w-4" /> Continue with Google
-            </Button>
+            <div id="google-signin-button" className="w-full flex justify-center">
+              <Button 
+                className="w-full" 
+                onClick={handleGoogleLogin}
+                disabled={isLoading}
+              >
+                <Mail className="mr-2 h-4 w-4" /> Continue with Google
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>

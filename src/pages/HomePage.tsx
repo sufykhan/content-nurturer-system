@@ -5,6 +5,7 @@ import HeroSection from '@/components/home/HeroSection';
 import FeaturedTopics from '@/components/home/FeaturedTopics';
 import Features from '@/components/home/Features';
 import CtaSection from '@/components/home/CtaSection';
+import GoogleOneTap from '@/components/auth/GoogleOneTap';
 
 const HomePage = () => {
   return (
@@ -13,6 +14,7 @@ const HomePage = () => {
       <FeaturedTopics />
       <Features />
       <CtaSection />
+      <GoogleOneTap />
     </Layout>
   );
 };

@@ -7,9 +7,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
   loginWithGoogle: (token: string) => Promise<boolean>;
-  register: (userData: { email: string; password: string; firstName: string; lastName: string }) => Promise<boolean>;
   logout: () => void;
   hasRole: (role: User['role'] | User['role'][]) => boolean;
 }
@@ -54,39 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initAuth();
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    try {
-      setIsLoading(true);
-      const response = await userService.login(email, password);
-      
-      if (response.data?.user) {
-        setUser(response.data.user);
-        toast({
-          title: "Login successful",
-          description: `Welcome back, ${response.data.user.firstName}!`
-        });
-        return true;
-      }
-      
-      toast({
-        title: "Login failed",
-        description: response.error || "Invalid email or password",
-        variant: "destructive"
-      });
-      return false;
-    } catch (error) {
-      console.error('Login error:', error);
-      toast({
-        title: "Login error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive"
-      });
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const loginWithGoogle = async (token: string): Promise<boolean> => {
     try {
       setIsLoading(true);
@@ -120,39 +85,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const register = async (userData: { email: string; password: string; firstName: string; lastName: string }): Promise<boolean> => {
-    try {
-      setIsLoading(true);
-      const response = await userService.register(userData);
-      
-      if (response.data?.user) {
-        setUser(response.data.user);
-        toast({
-          title: "Registration successful",
-          description: `Welcome, ${response.data.user.firstName}!`
-        });
-        return true;
-      }
-      
-      toast({
-        title: "Registration failed",
-        description: response.error || "Failed to create account",
-        variant: "destructive"
-      });
-      return false;
-    } catch (error) {
-      console.error('Registration error:', error);
-      toast({
-        title: "Registration error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive"
-      });
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const logout = () => {
     userService.logout();
     setUser(null);
@@ -175,9 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     isAuthenticated: !!user,
-    login,
     loginWithGoogle,
-    register,
     logout,
     hasRole
   };

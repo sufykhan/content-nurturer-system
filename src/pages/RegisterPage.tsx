@@ -38,13 +38,15 @@ const RegisterPage = () => {
             <CardDescription className="text-center">Sign up with your Google account</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <Button 
-              className="w-full" 
-              onClick={handleGoogleSignup}
-              disabled={isLoading}
-            >
-              <Mail className="mr-2 h-4 w-4" /> Sign up with Google
-            </Button>
+            <div id="google-signup-button" className="w-full flex justify-center">
+              <Button 
+                className="w-full" 
+                onClick={handleGoogleSignup}
+                disabled={isLoading}
+              >
+                <Mail className="mr-2 h-4 w-4" /> Sign up with Google
+              </Button>
+            </div>
             <div className="text-center text-sm text-muted-foreground">
               By clicking continue, you agree to our Terms of Service and Privacy Policy.
             </div>

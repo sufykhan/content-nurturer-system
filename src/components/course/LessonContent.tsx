@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Edit, Eye } from 'lucide-react';
@@ -6,6 +5,7 @@ import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
 import { ContentServiceFactory } from '@/lib/content/contentDecorators';
+import { useTheme } from '../theme/ThemeProvider';
 
 const LessonContent: React.FC<LessonViewerProps> = ({
   content,
@@ -15,6 +15,9 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   onSaveContent,
   isMarkdownContent = false
 }) => {
+  const { theme } = useTheme();
+  const contentThemeClass = theme === 'dark' ? 'editor-dark' : 'editor-light';
+  
   const [isEditing, setIsEditing] = useState(false);
   const [currentContent, setCurrentContent] = useState(content || '');
   const [displayContent, setDisplayContent] = useState('');
@@ -101,7 +104,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   }
 
   return (
-    <div className="relative">
+    <div className={`relative ${contentThemeClass}`}>
       {isAdmin && (
         <div className="absolute top-2 right-2 z-10">
           <Button 

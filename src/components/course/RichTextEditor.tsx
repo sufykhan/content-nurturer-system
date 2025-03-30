@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,6 +10,7 @@ import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github.css'; // You can choose different styles
 import ContentFormatMenu from './ContentFormatMenu';
+import { useTheme } from '../theme/ThemeProvider';
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
   initialContent,
@@ -18,6 +18,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   onCancel,
   isMarkdownMode = false
 }) => {
+  const { theme, toggleTheme } = useTheme();
+  
   const [content, setContent] = useState(initialContent || '');
   const [activeTab, setActiveTab] = useState<string>('edit');
   const [editorMode, setEditorMode] = useState<'html' | 'markdown'>(isMarkdownMode ? 'markdown' : 'html');
@@ -28,7 +30,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   
-  // Initialize markdown-it
   const md = React.useMemo(() => {
     return new MarkdownIt({
       html: true,
@@ -55,7 +56,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const handleSave = () => {
     let finalContent = content;
     
-    // If in markdown mode, convert markdown to HTML before saving
     if (editorMode === 'markdown') {
       try {
         finalContent = md.render(content);
@@ -86,7 +86,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     });
   };
 
-  // For preview, render HTML directly if in HTML mode, or convert markdown to HTML if in markdown mode
   const getPreviewContent = () => {
     if (editorMode === 'html') {
       return content;
@@ -99,7 +98,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }
   };
 
-  // Format selection helper functions
   const insertAtCursor = (before: string, after: string = '') => {
     if (!textareaRef.current) return;
 
@@ -116,14 +114,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     
     setContent(newContent);
     
-    // Set focus back to textarea and restore selection + new formatting length
     setTimeout(() => {
       textarea.focus();
       const newCursorPos = start + before.length + selectedText.length + after.length;
       textarea.setSelectionRange(newCursorPos, newCursorPos);
     }, 0);
     
-    // Hide the format menu after applying formatting
     setShowFormatMenu(false);
   };
 
@@ -140,7 +136,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     const end = textarea.selectionEnd;
     const selectedText = currentContent.substring(start, end);
     
-    // Create the code block with triple backticks
     let codeBlock;
     if (editorMode === 'markdown') {
       codeBlock = '\n```javascript\n' + (selectedText || 'Your code here') + '\n```\n';
@@ -155,19 +150,16 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     
     setContent(newContent);
     
-    // Set focus back to textarea and place cursor inside the code block
     setTimeout(() => {
       textarea.focus();
       const cursorPos = start + (editorMode === 'markdown' ? 14 : 38) + (selectedText ? 0 : 'Your code here'.length);
       textarea.setSelectionRange(cursorPos, cursorPos + (selectedText ? selectedText.length : 0));
     }, 0);
     
-    // Hide the format menu
     setShowFormatMenu(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Support keyboard shortcuts for common formatting
     if (e.ctrlKey || e.metaKey) {
       switch (e.key) {
         case 'b':
@@ -198,15 +190,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           e.preventDefault();
           insertCodeBlock();
           break;
-        // Add more shortcuts as needed
       }
     } else if (e.key === 'Escape') {
-      // Hide the format menu when Escape is pressed
       setShowFormatMenu(false);
     }
   };
 
-  // Get selection coordinates to position the format menu
   const getSelectionCoordinates = () => {
     const selection = window.getSelection();
     
@@ -217,7 +206,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
     
-    // Make sure there is an actual selection with width/height
     if (rect.width === 0 && rect.height === 0) {
       return null;
     }
@@ -228,7 +216,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     };
   };
 
-  // Handle text selection
   const handleSelectionChange = () => {
     if (!textareaRef.current) return;
     
@@ -239,9 +226,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     setSelectionStart(start);
     setSelectionEnd(end);
     
-    // Only show format menu if text is actually selected
     if (start !== end) {
-      // Get text coordinates using the selection API
       const selection = window.getSelection();
       if (selection && selection.rangeCount > 0) {
         const range = selection.getRangeAt(0);
@@ -256,32 +241,25 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         }
       }
     } else {
-      // No text selected, hide the menu
       setShowFormatMenu(false);
     }
   };
 
-  // Handle mouseup to detect selections
   const handleMouseUp = () => {
     setTimeout(handleSelectionChange, 0);
   };
   
-  // Handle mousedown to capture potential start of new selection
   const handleMouseDown = () => {
-    // If we're clicking elsewhere, hide the menu
     setShowFormatMenu(false);
   };
 
   useEffect(() => {
     const textarea = textareaRef.current;
     if (textarea) {
-      // Add mouseup event listener to detect selection changes
       textarea.addEventListener('mouseup', handleMouseUp);
       textarea.addEventListener('keyup', handleSelectionChange);
       
-      // Listen for selectstart event
       document.addEventListener('selectstart', () => {
-        // This will be fired when a selection begins
         setShowFormatMenu(false);
       });
       
@@ -293,7 +271,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     }
   }, []);
 
-  // Use useEffect to add document click handler to hide menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (showFormatMenu && 
@@ -313,11 +290,21 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     };
   }, [showFormatMenu]);
 
+  const editorThemeClass = theme === 'dark' ? 'editor-dark' : 'editor-light';
+
   return (
-    <Card className="border shadow-sm overflow-hidden">
+    <Card className={`border shadow-sm overflow-hidden ${editorThemeClass}`}>
       <div className="flex justify-between items-center p-4 border-b">
         <h3 className="text-lg font-medium">Lesson Content Editor</h3>
         <div className="flex space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleTheme}
+            className="flex items-center gap-2"
+          >
+            {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+          </Button>
           <Button
             variant="outline"
             size="sm"

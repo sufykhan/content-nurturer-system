@@ -1,10 +1,10 @@
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Lock, Pencil } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github.css'; // You can choose different styles
+import { useTheme } from '../theme/ThemeProvider';
 
 type ContentViewerProps = {
   content: string;
@@ -21,6 +21,9 @@ const ContentViewer = ({
   onEditContent,
   isMarkdownContent = false
 }: ContentViewerProps) => {
+  const { theme } = useTheme();
+  const viewerThemeClass = theme === 'dark' ? 'editor-dark' : 'editor-light';
+
   if (isLocked && !isAdmin) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center">
@@ -36,7 +39,6 @@ const ContentViewer = ({
     );
   }
 
-  // If the content is markdown, render it using markdown-it
   const renderContent = () => {
     if (isMarkdownContent) {
       try {
@@ -69,7 +71,7 @@ const ContentViewer = ({
   };
 
   return (
-    <div className="relative p-6">
+    <div className={`relative p-6 ${viewerThemeClass}`}>
       {isAdmin && onEditContent && (
         <Button 
           variant="outline" 

@@ -12,7 +12,7 @@ const ThemeToggle = () => {
       variant="ghost" 
       size="icon" 
       onClick={toggleTheme}
-      title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+      title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme for editor`}
       className="rounded-full w-9 h-9"
     >
       {theme === 'dark' ? (
@@ -20,7 +20,7 @@ const ThemeToggle = () => {
       ) : (
         <Moon className="h-5 w-5" />
       )}
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">Toggle editor theme</span>
     </Button>
   );
 };

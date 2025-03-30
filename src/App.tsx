@@ -20,6 +20,9 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
+import DSAProblemListPage from "./pages/DSAProblemListPage";
+import DSAProblemDetailPage from "./pages/DSAProblemDetailPage";
+import DSAProblemSolutionPage from "./pages/DSAProblemSolutionPage";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +46,11 @@ const App = () => (
               <Route path="/topics/:id" element={<TopicDetailPage />} />
               <Route path="/course/:id" element={<CourseContentPage />} />
               <Route path="/course/:id/:moduleIndex/:lessonIndex" element={<CourseContentPage />} />
+              
+              {/* DSA Problem Routes */}
+              <Route path="/problems" element={<DSAProblemListPage />} />
+              <Route path="/problems/:id" element={<DSAProblemDetailPage />} />
+              <Route path="/problems/:id/solution/:step" element={<DSAProblemSolutionPage />} />
               
               {/* Protected routes - require authentication */}
               <Route element={<ProtectedRoute />}>

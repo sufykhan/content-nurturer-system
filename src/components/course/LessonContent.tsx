@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
 import { ContentServiceFactory } from '@/lib/content/contentDecorators';
 import { useTheme } from '../theme/ThemeProvider';
+import LazyAuth from '@/components/auth/LazyAuth';
 
 const LessonContent: React.FC<LessonViewerProps> = ({
   content,
@@ -77,6 +78,13 @@ const LessonContent: React.FC<LessonViewerProps> = ({
         <p className="text-muted-foreground max-w-md mb-6">
           This content is locked. Please enroll in the course to access it.
         </p>
+        <LazyAuth redirectAfterLogin="/topics">
+          {(showAuth) => (
+            <Button onClick={showAuth} className="mb-4">
+              Sign In to Access
+            </Button>
+          )}
+        </LazyAuth>
       </div>
     );
   }

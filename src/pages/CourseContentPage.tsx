@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
@@ -12,6 +13,7 @@ import { getRichTextExample } from '@/lib/richTextContent';
 import { toast } from "@/components/ui/use-toast";
 import { courseService } from '@/lib/api/services/courseService';
 import { Module } from '@/types/course';
+import { useAuth } from '@/contexts/AuthContext';
 
 const CourseContentPage = () => {
   const { id, moduleIndex = '0', lessonIndex = '0' } = useParams<{ 
@@ -27,9 +29,10 @@ const CourseContentPage = () => {
   
   const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
   const [contentLoaded, setContentLoaded] = useState(false);
+  const { isAuthenticated } = useAuth();
 
-  const isAdmin = true;
-  const isEnrolled = true;
+  const isAdmin = true; // This would typically be determined by user role
+  const isEnrolled = isAuthenticated; // User is enrolled if authenticated
 
   useEffect(() => {
     console.log("Initial topic data:", topic);

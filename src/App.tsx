@@ -39,13 +39,13 @@ const App = () => (
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/unauthorized" element={<UnauthorizedPage />} />
+              <Route path="/topics" element={<TopicsPage />} />
+              <Route path="/topics/:id" element={<TopicDetailPage />} />
+              <Route path="/course/:id" element={<CourseContentPage />} />
+              <Route path="/course/:id/:moduleIndex/:lessonIndex" element={<CourseContentPage />} />
               
               {/* Protected routes - require authentication */}
               <Route element={<ProtectedRoute />}>
-                <Route path="/topics" element={<TopicsPage />} />
-                <Route path="/topics/:id" element={<TopicDetailPage />} />
-                <Route path="/course/:id" element={<CourseContentPage />} />
-                <Route path="/course/:id/:moduleIndex/:lessonIndex" element={<CourseContentPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
               </Route>
               

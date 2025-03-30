@@ -27,7 +27,8 @@ export const useCourseNavigation = ({
 
   const isLessonLocked = useCallback((moduleIndex: number, lessonIndex: number) => {
     const module = modules[moduleIndex];
-    return module?.isLocked && !isAdmin && !isEnrolled;
+    // Only lock content if the module is explicitly marked as locked and the user isn't an admin or enrolled
+    return !!module?.isLocked && !isAdmin && !isEnrolled;
   }, [modules, isAdmin, isEnrolled]);
 
   useEffect(() => {

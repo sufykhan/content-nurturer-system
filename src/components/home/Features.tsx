@@ -1,48 +1,48 @@
 
 import React from 'react';
-import { BookOpen, Users, Shield, Database, LayoutGrid, Lightbulb } from 'lucide-react';
+import { BookOpen, Map, Brain, LayoutGrid, Zap, CheckCircle2 } from 'lucide-react';
 
 const features = [
   {
-    icon: <BookOpen className="h-10 w-10 text-blue-600" />,
-    title: "Rich Content",
-    description: "Access comprehensive learning materials including text, images, code samples, and interactive elements."
-  },
-  {
     icon: <LayoutGrid className="h-10 w-10 text-blue-600" />,
     title: "Nested Topics",
-    description: "Explore hierarchical content organization that helps you build knowledge systematically from basics to advanced concepts."
+    description: "Concepts build on each other in a logical progression, creating a knowledge tree that reinforces learning."
   },
   {
-    icon: <Shield className="h-10 w-10 text-blue-600" />,
-    title: "Role-Based Access",
-    description: "Secure content management with different permission levels for administrators, teachers, and students."
+    icon: <Map className="h-10 w-10 text-blue-600" />,
+    title: "Guided Learning Paths",
+    description: "Follow structured pathways designed by experts to take you from fundamentals to mastery."
   },
   {
-    icon: <Database className="h-10 w-10 text-blue-600" />,
-    title: "Powerful Backend",
-    description: "Built on Spring Boot with efficient design patterns ensuring scalability and maintainability."
+    icon: <BookOpen className="h-10 w-10 text-blue-600" />,
+    title: "Concise Content",
+    description: "No fluff or filler—just the essential knowledge you need, explained clearly and directly."
   },
   {
-    icon: <Users className="h-10 w-10 text-blue-600" />,
-    title: "Collaborative Learning",
-    description: "Engage with instructors and peers through comments, discussions, and shared resources."
+    icon: <Brain className="h-10 w-10 text-blue-600" />,
+    title: "Practice Problems",
+    description: "Reinforce concepts with carefully designed problems that build problem-solving muscles."
   },
   {
-    icon: <Lightbulb className="h-10 w-10 text-blue-600" />,
-    title: "Practical Examples",
-    description: "Learn by doing with real-world examples and practical coding exercises that reinforce concepts."
+    icon: <Zap className="h-10 w-10 text-blue-600" />,
+    title: "Step-by-Step Solutions",
+    description: "Get unstuck with detailed, guided solution approaches that teach you how to think."
+  },
+  {
+    icon: <CheckCircle2 className="h-10 w-10 text-blue-600" />,
+    title: "Track Your Progress",
+    description: "See your growth as you complete topics and solve problems, building confidence as you go."
   }
 ];
 
 const Features = () => {
   return (
-    <section className="py-16">
+    <section className="py-16 bg-gray-50">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold mb-4">Platform Features</h2>
+          <h2 className="text-3xl font-bold mb-4">How You'll Learn</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Our educational platform provides a comprehensive learning experience with these powerful features
+            Our platform is designed to give you the most efficient and effective learning experience
           </p>
         </div>
         
@@ -50,7 +50,7 @@ const Features = () => {
           {features.map((feature, index) => (
             <div 
               key={index} 
-              className="p-6 border rounded-lg transition-all hover:shadow-md hover:border-blue-200"
+              className="bg-white p-6 border rounded-lg transition-all hover:shadow-md hover:border-blue-200"
             >
               <div className="mb-4">{feature.icon}</div>
               <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>

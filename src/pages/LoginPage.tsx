@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { Mail } from "lucide-react";
+import { Mail, UserCog } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
 
 const LoginPage = () => {
   const { loginWithGoogle } = useAuth();
@@ -21,6 +22,22 @@ const LoginPage = () => {
       }
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const makeUserAdmin = () => {
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+      const userData = JSON.parse(userJson);
+      userData.role = 'admin';
+      localStorage.setItem('user', JSON.stringify(userData));
+      
+      window.location.reload();
+      
+      toast({
+        title: "Admin access granted",
+        description: "You are now an admin for testing purposes",
+      });
     }
   };
 
@@ -47,6 +64,17 @@ const LoginPage = () => {
                 <Mail className="mr-2 h-4 w-4" /> Continue with Google
               </Button>
             </div>
+            <div className="w-full flex justify-center">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={makeUserAdmin}
+                className="flex items-center gap-2"
+              >
+                <UserCog className="h-4 w-4" />
+                Make Admin (Testing)
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -55,3 +83,4 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
+

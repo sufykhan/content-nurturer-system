@@ -28,6 +28,31 @@ export type Lesson = {
   contentType: 'html' | 'markdown';
 };
 
+export type CreateModuleRequest = {
+  title: string;
+  isLocked: boolean;
+  courseId: number;
+};
+
+export type CreateLessonRequest = {
+  title: string;
+  content?: string;
+  contentType?: 'html' | 'markdown';
+  moduleId: number;
+  courseId: number;
+};
+
+export type UpdateModuleRequest = {
+  title?: string;
+  isLocked?: boolean;
+};
+
+export type UpdateLessonRequest = {
+  title?: string;
+  content?: string;
+  contentType?: 'html' | 'markdown';
+};
+
 export const courseService = {
   /**
    * Get all courses
@@ -79,6 +104,88 @@ export const courseService = {
     return httpClient.put<{ success: boolean }>(
       `/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}/content`,
       { content, contentType }
+    );
+  },
+
+  /**
+   * Course Management (Admin only)
+   */
+  
+  /**
+   * Create a new module for a course
+   */
+  async createModule(moduleData: CreateModuleRequest) {
+    return httpClient.post<Module>(
+      `/courses/${moduleData.courseId}/modules`, 
+      moduleData
+    );
+  },
+
+  /**
+   * Update a module
+   */
+  async updateModule(courseId: number, moduleId: number, data: UpdateModuleRequest) {
+    return httpClient.put<Module>(
+      `/courses/${courseId}/modules/${moduleId}`, 
+      data
+    );
+  },
+
+  /**
+   * Delete a module
+   */
+  async deleteModule(courseId: number, moduleId: number) {
+    return httpClient.delete<{ success: boolean }>(
+      `/courses/${courseId}/modules/${moduleId}`
+    );
+  },
+
+  /**
+   * Create a new lesson for a module
+   */
+  async createLesson(lessonData: CreateLessonRequest) {
+    return httpClient.post<Lesson>(
+      `/courses/${lessonData.courseId}/modules/${lessonData.moduleId}/lessons`, 
+      lessonData
+    );
+  },
+
+  /**
+   * Update a lesson
+   */
+  async updateLesson(courseId: number, moduleId: number, lessonId: number, data: UpdateLessonRequest) {
+    return httpClient.put<Lesson>(
+      `/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}`, 
+      data
+    );
+  },
+
+  /**
+   * Delete a lesson
+   */
+  async deleteLesson(courseId: number, moduleId: number, lessonId: number) {
+    return httpClient.delete<{ success: boolean }>(
+      `/courses/${courseId}/modules/${moduleId}/lessons/${lessonId}`
+    );
+  },
+
+  /**
+   * Reorder modules
+   */
+  async reorderModules(courseId: number, moduleIds: number[]) {
+    return httpClient.put<{ success: boolean }>(
+      `/courses/${courseId}/modules/order`,
+      { moduleIds }
+    );
+  },
+
+  /**
+   * Reorder lessons
+   */
+  async reorderLessons(courseId: number, moduleId: number, lessonIds: number[]) {
+    return httpClient.put<{ success: boolean }>(
+      `/courses/${courseId}/modules/${moduleId}/lessons/order`,
+      { lessonIds }
     );
   }
 };

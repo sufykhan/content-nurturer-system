@@ -1,3 +1,4 @@
+
 export interface Lesson {
   id: string;
   title: string;
@@ -113,4 +114,27 @@ export interface ContentEditor {
 export interface ContentStorage {
   save(courseId: number, moduleId: number, lessonId: number, content: string): Promise<boolean>;
   load(courseId: number, moduleId: number, lessonId: number): Promise<string>;
+}
+
+// Admin Course Management interfaces
+export interface ModuleFormData {
+  title: string;
+  description?: string;
+  isLocked: boolean;
+}
+
+export interface LessonFormData {
+  title: string;
+  content?: string;
+  isMarkdownContent: boolean;
+}
+
+export interface CourseManagerProps {
+  courseId: string;
+  onModuleCreated?: (module: Module) => void;
+  onLessonCreated?: (moduleId: string, lesson: Lesson) => void;
+  onModuleUpdated?: (module: Module) => void;
+  onLessonUpdated?: (moduleId: string, lesson: Lesson) => void;
+  onModuleDeleted?: (moduleId: string) => void;
+  onLessonDeleted?: (moduleId: string, lessonId: string) => void;
 }

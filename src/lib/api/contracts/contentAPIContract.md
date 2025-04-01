@@ -99,6 +99,270 @@ Content changes are versioned to support undo/redo functionality:
 }
 ```
 
+# Module Management API
+
+## Get Modules
+Retrieves all modules for a course.
+
+- **URL**: `/api/courses/{courseId}/modules`
+- **Method**: `GET`
+- **Authentication Required**: Yes (User token)
+- **Authorization**: Must be enrolled in the course or an admin
+
+### Response
+```json
+[
+  {
+    "id": 1,
+    "title": "Introduction to React",
+    "isLocked": false,
+    "lessons": [
+      {
+        "id": 1,
+        "title": "Getting Started",
+        "contentType": "markdown"
+      }
+    ]
+  }
+]
+```
+
+## Create Module
+Creates a new module for a course.
+
+- **URL**: `/api/courses/{courseId}/modules`
+- **Method**: `POST`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Request Body
+```json
+{
+  "title": "New Module",
+  "isLocked": false
+}
+```
+
+### Response
+```json
+{
+  "id": 3,
+  "title": "New Module",
+  "isLocked": false,
+  "lessons": []
+}
+```
+
+### Status Codes
+- `201 Created`: Module successfully created
+- `400 Bad Request`: Invalid input or missing required fields
+- `401 Unauthorized`: User is not authenticated
+- `403 Forbidden`: User does not have admin permissions
+
+## Update Module
+Updates an existing module.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}`
+- **Method**: `PUT`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Request Body
+```json
+{
+  "title": "Updated Module Title",
+  "isLocked": true
+}
+```
+
+### Response
+```json
+{
+  "id": 3,
+  "title": "Updated Module Title",
+  "isLocked": true,
+  "lessons": [...]
+}
+```
+
+### Status Codes
+- `200 OK`: Module successfully updated
+- `400 Bad Request`: Invalid input
+- `401 Unauthorized`: User is not authenticated
+- `403 Forbidden`: User does not have admin permissions
+- `404 Not Found`: Module not found
+
+## Delete Module
+Deletes a module.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}`
+- **Method**: `DELETE`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Response
+```json
+{
+  "success": true
+}
+```
+
+### Status Codes
+- `200 OK`: Module successfully deleted
+- `401 Unauthorized`: User is not authenticated
+- `403 Forbidden`: User does not have admin permissions
+- `404 Not Found`: Module not found
+
+## Reorder Modules
+Changes the order of modules.
+
+- **URL**: `/api/courses/{courseId}/modules/order`
+- **Method**: `PUT`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Request Body
+```json
+{
+  "moduleIds": [3, 1, 2]
+}
+```
+
+### Response
+```json
+{
+  "success": true
+}
+```
+
+# Lesson Management API
+
+## Get Lessons
+Retrieves all lessons for a module.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}/lessons`
+- **Method**: `GET`
+- **Authentication Required**: Yes (User token)
+- **Authorization**: Must be enrolled in the course or an admin
+
+### Response
+```json
+[
+  {
+    "id": 1,
+    "title": "Introduction to React",
+    "contentType": "markdown"
+  }
+]
+```
+
+## Create Lesson
+Creates a new lesson for a module.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}/lessons`
+- **Method**: `POST`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Request Body
+```json
+{
+  "title": "New Lesson",
+  "content": "# New Lesson Content",
+  "contentType": "markdown"
+}
+```
+
+### Response
+```json
+{
+  "id": 5,
+  "title": "New Lesson",
+  "contentType": "markdown"
+}
+```
+
+### Status Codes
+- `201 Created`: Lesson successfully created
+- `400 Bad Request`: Invalid input or missing required fields
+- `401 Unauthorized`: User is not authenticated
+- `403 Forbidden`: User does not have admin permissions
+
+## Update Lesson
+Updates an existing lesson.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}/lessons/{lessonId}`
+- **Method**: `PUT`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Request Body
+```json
+{
+  "title": "Updated Lesson Title",
+  "contentType": "html"
+}
+```
+
+### Response
+```json
+{
+  "id": 5,
+  "title": "Updated Lesson Title",
+  "contentType": "html"
+}
+```
+
+### Status Codes
+- `200 OK`: Lesson successfully updated
+- `400 Bad Request`: Invalid input
+- `401 Unauthorized`: User is not authenticated
+- `403 Forbidden`: User does not have admin permissions
+- `404 Not Found`: Lesson not found
+
+## Delete Lesson
+Deletes a lesson.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}/lessons/{lessonId}`
+- **Method**: `DELETE`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Response
+```json
+{
+  "success": true
+}
+```
+
+### Status Codes
+- `200 OK`: Lesson successfully deleted
+- `401 Unauthorized`: User is not authenticated
+- `403 Forbidden`: User does not have admin permissions
+- `404 Not Found`: Lesson not found
+
+## Reorder Lessons
+Changes the order of lessons.
+
+- **URL**: `/api/courses/{courseId}/modules/{moduleId}/lessons/order`
+- **Method**: `PUT`
+- **Authentication Required**: Yes (Admin token)
+- **Authorization**: Admin users only
+
+### Request Body
+```json
+{
+  "lessonIds": [3, 1, 2]
+}
+```
+
+### Response
+```json
+{
+  "success": true
+}
+```
+
 # Authentication API
 
 ## Login

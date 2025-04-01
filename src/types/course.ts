@@ -1,4 +1,3 @@
-
 export interface Lesson {
   id: string;
   title: string;
@@ -50,6 +49,7 @@ export interface CourseNavigationProps {
 export interface CourseLayoutProps extends CourseNavigationProps {
   onEditContent?: () => void;
   onSaveContent?: (content: string) => void;
+  onUpdateModule?: (moduleId: string, updates: {title?: string; description?: string}) => void;
   showSidebar?: boolean;
   onCloseSidebar?: () => void;
 }
@@ -72,6 +72,7 @@ export interface CourseContentProps {
   onSelectLesson: (moduleIndex: number, lessonIndex: number) => void;
   onEditContent?: () => void;
   onSaveContent?: (content: string) => void;
+  onUpdateModule?: (moduleId: string, updates: {title?: string; description?: string}) => void;
   showSidebar?: boolean;
   onCloseSidebar?: () => void;
 }
@@ -102,7 +103,6 @@ export interface RichTextEditorProps {
   isMarkdownMode?: boolean;
 }
 
-// Content decorator interfaces
 export interface ContentRenderer {
   render(content: string): string;
 }
@@ -116,7 +116,6 @@ export interface ContentStorage {
   load(courseId: number, moduleId: number, lessonId: number): Promise<string>;
 }
 
-// Admin Course Management interfaces
 export interface ModuleFormData {
   title: string;
   description?: string;
@@ -139,7 +138,6 @@ export interface CourseManagerProps {
   onLessonDeleted?: (moduleId: string, lessonId: string) => void;
 }
 
-// Drag and Drop interfaces for reordering
 export interface DragItem {
   id: string;
   type: string;

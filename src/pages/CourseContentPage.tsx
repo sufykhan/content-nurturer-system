@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
@@ -26,12 +27,11 @@ const CourseContentPage = () => {
   const initialModuleIndex = parseInt(moduleIndex);
   const initialLessonIndex = parseInt(lessonIndex);
   
-  const topic = topicsData.find(t => t.id === topicId) || topicsData[0];
+  const [topic, setTopic] = useState(topicsData.find(t => t.id === topicId) || topicsData[0]);
   const [contentLoaded, setContentLoaded] = useState(false);
-  const { isAuthenticated } = useAuth();
-
-  const isAdmin = true; // This would typically be determined by user role
-  const isEnrolled = isAuthenticated; // User is enrolled if authenticated
+  const { isAuthenticated, hasRole } = useAuth();
+  const isAdmin = hasRole('admin');
+  const isEnrolled = isAuthenticated;
 
   useEffect(() => {
     console.log("Initial topic data:", topic);
@@ -59,12 +59,12 @@ const CourseContentPage = () => {
         });
       });
       
-      topic.modules = updatedModules;
+      setTopic({...topic, modules: updatedModules});
     }
     
     setContentLoaded(true);
     console.log("Content loading completed");
-  }, [topic]);
+  }, []);
 
   const { showOnboarding, startOnboarding, closeOnboarding } = useOnboarding();
   
@@ -130,7 +130,7 @@ const CourseContentPage = () => {
           currentModule.lessons[activeLessonIndex].isMarkdownContent = false;
         }
         
-        topic.modules = updatedModules;
+        setTopic({...topic, modules: updatedModules});
         
         if (process.env.NODE_ENV === 'development') {
           console.log("Simulating API call to save content");
@@ -164,6 +164,37 @@ const CourseContentPage = () => {
     }
   };
 
+  const handleUpdateModule = async (moduleId: string, updates: {title?: string; description?: string}) => {
+    try {
+      const updatedModules = [...topic.modules];
+      const moduleIndex = updatedModules.findIndex(m => m.id === moduleId);
+      
+      if (moduleIndex !== -1) {
+        updatedModules[moduleIndex] = {
+          ...updatedModules[moduleIndex],
+          title: updates.title || updatedModules[moduleIndex].title,
+          description: updates.description
+        };
+        
+        setTopic({...topic, modules: updatedModules});
+        
+        // In a real application, you would call an API here
+        console.log("Module updated:", {moduleId, updates});
+        
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Error updating module:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update module details. Please try again.",
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
   const getCourseFee = () => {
     const courseFees = {
       '1': 499,
@@ -191,6 +222,7 @@ const CourseContentPage = () => {
             }}
             onEditContent={handleEditContent}
             onSaveContent={handleSaveContent}
+            onUpdateModule={handleUpdateModule}
           />
           
           {isLessonLocked && (

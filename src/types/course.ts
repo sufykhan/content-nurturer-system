@@ -138,3 +138,10 @@ export interface CourseManagerProps {
   onModuleDeleted?: (moduleId: string) => void;
   onLessonDeleted?: (moduleId: string, lessonId: string) => void;
 }
+
+// Drag and Drop interfaces for reordering
+export interface DragItem {
+  id: string;
+  type: string;
+  index: number;
+}

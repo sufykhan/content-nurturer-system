@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Lock, Edit } from 'lucide-react';
+import { Lock, Edit, Settings } from 'lucide-react';
 import { LessonViewerProps } from '@/types/course';
 import { Card } from '@/components/ui/card';
 import RichTextEditor from './RichTextEditor';
@@ -18,6 +19,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   isMarkdownContent = false
 }) => {
   const { theme } = useTheme();
+  const navigate = useNavigate();
   const contentThemeClass = theme === 'dark' ? 'editor-dark' : 'editor-light';
   
   const [isEditing, setIsEditing] = useState(false);
@@ -68,6 +70,15 @@ const LessonContent: React.FC<LessonViewerProps> = ({
 
   const handleCancelEdit = () => {
     setIsEditing(false);
+  };
+
+  // Extract course ID from URL path
+  const getCourseId = () => {
+    const pathSegments = window.location.pathname.split('/');
+    if (pathSegments.length > 2 && pathSegments[1] === 'course') {
+      return pathSegments[2];
+    }
+    return '1'; // Default course ID if not found
   };
 
   if (isLocked) {
@@ -123,7 +134,7 @@ const LessonContent: React.FC<LessonViewerProps> = ({
   return (
     <div className={`relative ${contentThemeClass}`}>
       {isAdmin && (
-        <div className="absolute top-2 right-2 z-10">
+        <div className="absolute top-2 right-2 z-10 flex gap-2">
           <Button 
             variant="outline" 
             size="sm" 
@@ -132,6 +143,16 @@ const LessonContent: React.FC<LessonViewerProps> = ({
           >
             <Edit className="h-4 w-4" />
             Edit Content
+          </Button>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(`/course-management/${getCourseId()}`)}
+            className="flex items-center gap-2"
+          >
+            <Settings className="h-4 w-4" />
+            Manage Course
           </Button>
         </div>
       )}

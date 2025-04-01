@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,6 +22,7 @@ import UnauthorizedPage from "./pages/UnauthorizedPage";
 import DSAProblemListPage from "./pages/DSAProblemListPage";
 import DSAProblemDetailPage from "./pages/DSAProblemDetailPage";
 import DSAProblemSolutionPage from "./pages/DSAProblemSolutionPage";
+import CourseManagementPage from './pages/CourseManagementPage';
 
 const queryClient = new QueryClient();
 
@@ -65,6 +65,11 @@ const App = () => (
               {/* Instructor routes */}
               <Route element={<ProtectedRoute requiredRole={["admin", "instructor"]} />}>
                 {/* Add instructor-specific routes here */}
+              </Route>
+              
+              {/* Course Management routes */}
+              <Route element={<ProtectedRoute requiredRole="admin" />}>
+                <Route path="/course-management/:id" element={<CourseManagementPage />} />
               </Route>
               
               {/* Catch all route */}

@@ -47,12 +47,32 @@ const LoginPage = () => {
       // Update state
       setIsAdmin(newRole === 'admin');
       
-      window.location.reload();
-      
       toast({
         title: newRole === 'admin' ? "Admin access granted" : "Switched to student role",
         description: newRole === 'admin' ? "You are now an admin for testing purposes" : "You are now a regular student user",
       });
+      
+      // Reload page to update UI based on new role
+      window.location.reload();
+    } else {
+      // Create a new user object if none exists
+      const newUser = {
+        id: 'test-user-id',
+        email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
+        role: 'admin'
+      };
+      localStorage.setItem('user', JSON.stringify(newUser));
+      setIsAdmin(true);
+      
+      toast({
+        title: "Admin access granted",
+        description: "You are now an admin for testing purposes",
+      });
+      
+      // Reload page to update UI based on new role
+      window.location.reload();
     }
   };
 

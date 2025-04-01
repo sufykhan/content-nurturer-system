@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Topic } from '@/types/course';
@@ -69,13 +68,32 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
       // Update state
       setIsUserAdmin(newRole === 'admin');
       
-      // Reload page to update UI based on new role
-      window.location.reload();
-      
       toast({
         title: newRole === 'admin' ? "Admin access granted" : "Switched to student role",
         description: newRole === 'admin' ? "You are now an admin for testing purposes" : "You are now a regular student user",
       });
+      
+      // Reload page to update UI based on new role
+      window.location.reload();
+    } else {
+      // Create a new user object if none exists
+      const newUser = {
+        id: 'test-user-id',
+        email: 'test@example.com',
+        firstName: 'Test',
+        lastName: 'User',
+        role: 'admin'
+      };
+      localStorage.setItem('user', JSON.stringify(newUser));
+      setIsUserAdmin(true);
+      
+      toast({
+        title: "Admin access granted",
+        description: "You are now an admin for testing purposes",
+      });
+      
+      // Reload page to update UI based on new role
+      window.location.reload();
     }
   };
 

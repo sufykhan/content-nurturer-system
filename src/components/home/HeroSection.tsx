@@ -30,7 +30,7 @@ const HeroSection = () => {
               asChild
               size="lg"
               variant="outline"
-              className="border-gray-400 text-white hover:bg-white/10 text-lg"
+              className="bg-black-400 border-gray-400 text-white text-lg"
             >
               <Link to="/problems">
                 Practice Problems

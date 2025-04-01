@@ -23,7 +23,7 @@ const ContentShowcase = () => {
                 <span className="text-gray-300 font-mono text-sm">Module: Optimizing Algorithms</span>
               </div>
               <div className="p-6">
-                <h4 className="text-2xl font-bold mb-4">Debug and Optimize</h4>
+                <h4 className="text-2xl text-white font-bold mb-4">Debug and Optimize</h4>
                 <div className="mb-6 text-gray-300">
                   <p className="mb-4">
                     If solutions are incorrect or need optimization, we'll guide you through a systematic approach 
@@ -32,7 +32,7 @@ const ContentShowcase = () => {
                 </div>
 
                 <div className="bg-gray-800/50 p-5 rounded-lg border border-gray-700 mb-6">
-                  <h5 className="font-medium text-lg mb-3">What You'll Learn</h5>
+                  <h5 className="font-medium text-lg mb-3 text-white ">What You'll Learn</h5>
                   <ul className="space-y-3">
                     {[
                       'Identifying time complexity issues in nested loops',

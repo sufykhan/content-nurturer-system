@@ -14,9 +14,9 @@ const HomePage = () => {
     <Layout>
       <HeroSection />
       <ProblemSolutionSection />
-      <FeaturedTopics />
       <ContentShowcase />
       <CompetitorComparison />
+      <FeaturedTopics />
       <CtaSection />
       <GoogleOneTap />
     </Layout>

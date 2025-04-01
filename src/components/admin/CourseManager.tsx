@@ -68,26 +68,28 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
         courseId: parseInt(courseId)
       });
       
-      const newModule: Module = {
-        id: response.id.toString(),
-        title: response.title,
-        description: data.description,
-        isLocked: response.isLocked,
-        lessons: [],
-        order: modules.length
-      };
-      
-      if (onModuleCreated) {
-        onModuleCreated(newModule);
+      if (response.data) {
+        const newModule: Module = {
+          id: response.data.id.toString(),
+          title: response.data.title,
+          description: data.description,
+          isLocked: response.data.isLocked,
+          lessons: [],
+          order: modules.length
+        };
+        
+        if (onModuleCreated) {
+          onModuleCreated(newModule);
+        }
+        
+        setModules([...modules, newModule]);
+        setShowModuleDialog(false);
+        
+        toast({
+          title: "Module Created",
+          description: "The module has been created successfully.",
+        });
       }
-      
-      setModules([...modules, newModule]);
-      setShowModuleDialog(false);
-      
-      toast({
-        title: "Module Created",
-        description: "The module has been created successfully.",
-      });
     } catch (error) {
       console.error('Error creating module:', error);
       toast({
@@ -106,7 +108,7 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
     
     setIsLoading(true);
     try {
-      await courseService.updateModule(
+      const response = await courseService.updateModule(
         parseInt(courseId), 
         parseInt(currentModule.id), 
         {
@@ -115,25 +117,27 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
         }
       );
       
-      const updatedModule = {
-        ...currentModule,
-        title: data.title,
-        description: data.description,
-        isLocked: data.isLocked
-      };
-      
-      if (onModuleUpdated) {
-        onModuleUpdated(updatedModule);
+      if (response.data) {
+        const updatedModule = {
+          ...currentModule,
+          title: data.title,
+          description: data.description,
+          isLocked: data.isLocked
+        };
+        
+        if (onModuleUpdated) {
+          onModuleUpdated(updatedModule);
+        }
+        
+        setModules(modules.map(m => m.id === currentModule.id ? updatedModule : m));
+        setShowModuleDialog(false);
+        setCurrentModule(null);
+        
+        toast({
+          title: "Module Updated",
+          description: "The module has been updated successfully.",
+        });
       }
-      
-      setModules(modules.map(m => m.id === currentModule.id ? updatedModule : m));
-      setShowModuleDialog(false);
-      setCurrentModule(null);
-      
-      toast({
-        title: "Module Updated",
-        description: "The module has been updated successfully.",
-      });
     } catch (error) {
       console.error('Error updating module:', error);
       toast({
@@ -160,35 +164,37 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
         courseId: parseInt(courseId)
       });
       
-      const newLesson: Lesson = {
-        id: response.id.toString(),
-        title: response.title,
-        content: data.content || '',
-        isMarkdownContent: data.isMarkdownContent,
-        order: modules.find(m => m.id === selectedModuleId)?.lessons.length || 0
-      };
-      
-      if (onLessonCreated) {
-        onLessonCreated(selectedModuleId, newLesson);
-      }
-      
-      setModules(modules.map(m => {
-        if (m.id === selectedModuleId) {
-          return {
-            ...m,
-            lessons: [...m.lessons, newLesson]
-          };
+      if (response.data) {
+        const newLesson: Lesson = {
+          id: response.data.id.toString(),
+          title: response.data.title,
+          content: data.content || '',
+          isMarkdownContent: data.isMarkdownContent,
+          order: modules.find(m => m.id === selectedModuleId)?.lessons.length || 0
+        };
+        
+        if (onLessonCreated) {
+          onLessonCreated(selectedModuleId, newLesson);
         }
-        return m;
-      }));
-      
-      setShowLessonDialog(false);
-      setSelectedModuleId(null);
-      
-      toast({
-        title: "Lesson Created",
-        description: "The lesson has been created successfully.",
-      });
+        
+        setModules(modules.map(m => {
+          if (m.id === selectedModuleId) {
+            return {
+              ...m,
+              lessons: [...m.lessons, newLesson]
+            };
+          }
+          return m;
+        }));
+        
+        setShowLessonDialog(false);
+        setSelectedModuleId(null);
+        
+        toast({
+          title: "Lesson Created",
+          description: "The lesson has been created successfully.",
+        });
+      }
     } catch (error) {
       console.error('Error creating lesson:', error);
       toast({
@@ -207,7 +213,7 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
     
     setIsLoading(true);
     try {
-      await courseService.updateLesson(
+      const response = await courseService.updateLesson(
         parseInt(courseId),
         parseInt(selectedModuleId),
         parseInt(currentLesson.id),
@@ -218,35 +224,37 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
         }
       );
       
-      const updatedLesson = {
-        ...currentLesson,
-        title: data.title,
-        content: data.content || '',
-        isMarkdownContent: data.isMarkdownContent
-      };
-      
-      if (onLessonUpdated) {
-        onLessonUpdated(selectedModuleId, updatedLesson);
-      }
-      
-      setModules(modules.map(m => {
-        if (m.id === selectedModuleId) {
-          return {
-            ...m,
-            lessons: m.lessons.map(l => l.id === currentLesson.id ? updatedLesson : l)
-          };
+      if (response.data) {
+        const updatedLesson = {
+          ...currentLesson,
+          title: data.title,
+          content: data.content || '',
+          isMarkdownContent: data.isMarkdownContent
+        };
+        
+        if (onLessonUpdated) {
+          onLessonUpdated(selectedModuleId, updatedLesson);
         }
-        return m;
-      }));
-      
-      setShowLessonDialog(false);
-      setCurrentLesson(null);
-      setSelectedModuleId(null);
-      
-      toast({
-        title: "Lesson Updated",
-        description: "The lesson has been updated successfully.",
-      });
+        
+        setModules(modules.map(m => {
+          if (m.id === selectedModuleId) {
+            return {
+              ...m,
+              lessons: m.lessons.map(l => l.id === currentLesson.id ? updatedLesson : l)
+            };
+          }
+          return m;
+        }));
+        
+        setShowLessonDialog(false);
+        setCurrentLesson(null);
+        setSelectedModuleId(null);
+        
+        toast({
+          title: "Lesson Updated",
+          description: "The lesson has been updated successfully.",
+        });
+      }
     } catch (error) {
       console.error('Error updating lesson:', error);
       toast({
@@ -265,20 +273,22 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
     
     setIsLoading(true);
     try {
-      await courseService.deleteModule(parseInt(courseId), parseInt(deleteItemId));
+      const response = await courseService.deleteModule(parseInt(courseId), parseInt(deleteItemId));
       
-      if (onModuleDeleted) {
-        onModuleDeleted(deleteItemId);
+      if (response.data && response.data.success) {
+        if (onModuleDeleted) {
+          onModuleDeleted(deleteItemId);
+        }
+        
+        setModules(modules.filter(m => m.id !== deleteItemId));
+        setShowDeleteDialog(false);
+        setDeleteItemId('');
+        
+        toast({
+          title: "Module Deleted",
+          description: "The module and all its lessons have been deleted.",
+        });
       }
-      
-      setModules(modules.filter(m => m.id !== deleteItemId));
-      setShowDeleteDialog(false);
-      setDeleteItemId('');
-      
-      toast({
-        title: "Module Deleted",
-        description: "The module and all its lessons have been deleted.",
-      });
     } catch (error) {
       console.error('Error deleting module:', error);
       toast({
@@ -297,34 +307,36 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
     
     setIsLoading(true);
     try {
-      await courseService.deleteLesson(
+      const response = await courseService.deleteLesson(
         parseInt(courseId),
         parseInt(deleteParentId),
         parseInt(deleteItemId)
       );
       
-      if (onLessonDeleted) {
-        onLessonDeleted(deleteParentId, deleteItemId);
-      }
-      
-      setModules(modules.map(m => {
-        if (m.id === deleteParentId) {
-          return {
-            ...m,
-            lessons: m.lessons.filter(l => l.id !== deleteItemId)
-          };
+      if (response.data && response.data.success) {
+        if (onLessonDeleted) {
+          onLessonDeleted(deleteParentId, deleteItemId);
         }
-        return m;
-      }));
-      
-      setShowDeleteDialog(false);
-      setDeleteItemId('');
-      setDeleteParentId('');
-      
-      toast({
-        title: "Lesson Deleted",
-        description: "The lesson has been deleted successfully.",
-      });
+        
+        setModules(modules.map(m => {
+          if (m.id === deleteParentId) {
+            return {
+              ...m,
+              lessons: m.lessons.filter(l => l.id !== deleteItemId)
+            };
+          }
+          return m;
+        }));
+        
+        setShowDeleteDialog(false);
+        setDeleteItemId('');
+        setDeleteParentId('');
+        
+        toast({
+          title: "Lesson Deleted",
+          description: "The lesson has been deleted successfully.",
+        });
+      }
     } catch (error) {
       console.error('Error deleting lesson:', error);
       toast({
@@ -341,25 +353,27 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
   const handleReorderModules = async (moduleIds: string[]) => {
     setIsLoading(true);
     try {
-      await courseService.reorderModules(
+      const response = await courseService.reorderModules(
         parseInt(courseId),
         moduleIds.map(id => parseInt(id))
       );
       
-      const reorderedModules = moduleIds.map((id, index) => {
-        const module = modules.find(m => m.id === id);
-        if (module) {
-          return { ...module, order: index };
-        }
-        return null;
-      }).filter(Boolean) as Module[];
-      
-      setModules(reorderedModules);
-      
-      toast({
-        title: "Modules Reordered",
-        description: "The modules have been reordered successfully.",
-      });
+      if (response.data && response.data.success) {
+        const reorderedModules = moduleIds.map((id, index) => {
+          const module = modules.find(m => m.id === id);
+          if (module) {
+            return { ...module, order: index };
+          }
+          return null;
+        }).filter(Boolean) as Module[];
+        
+        setModules(reorderedModules);
+        
+        toast({
+          title: "Modules Reordered",
+          description: "The modules have been reordered successfully.",
+        });
+      }
     } catch (error) {
       console.error('Error reordering modules:', error);
       toast({
@@ -376,31 +390,33 @@ export const CourseManager: React.FC<CourseManagerProps> = ({
   const handleReorderLessons = async (moduleId: string, lessonIds: string[]) => {
     setIsLoading(true);
     try {
-      await courseService.reorderLessons(
+      const response = await courseService.reorderLessons(
         parseInt(courseId),
         parseInt(moduleId),
         lessonIds.map(id => parseInt(id))
       );
       
-      setModules(modules.map(m => {
-        if (m.id === moduleId) {
-          const reorderedLessons = lessonIds.map((id, index) => {
-            const lesson = m.lessons.find(l => l.id === id);
-            if (lesson) {
-              return { ...lesson, order: index };
-            }
-            return null;
-          }).filter(Boolean) as Lesson[];
-          
-          return { ...m, lessons: reorderedLessons };
-        }
-        return m;
-      }));
-      
-      toast({
-        title: "Lessons Reordered",
-        description: "The lessons have been reordered successfully.",
-      });
+      if (response.data && response.data.success) {
+        setModules(modules.map(m => {
+          if (m.id === moduleId) {
+            const reorderedLessons = lessonIds.map((id, index) => {
+              const lesson = m.lessons.find(l => l.id === id);
+              if (lesson) {
+                return { ...lesson, order: index };
+              }
+              return null;
+            }).filter(Boolean) as Lesson[];
+            
+            return { ...m, lessons: reorderedLessons };
+          }
+          return m;
+        }));
+        
+        toast({
+          title: "Lessons Reordered",
+          description: "The lessons have been reordered successfully.",
+        });
+      }
     } catch (error) {
       console.error('Error reordering lessons:', error);
       toast({

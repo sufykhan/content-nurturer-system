@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Topic } from '@/types/course';
 import { Button } from '@/components/ui/button';
@@ -45,23 +45,36 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  // Function to make the user an admin for testing
-  const makeUserAdmin = () => {
-    // In a real app, this would call an API
-    // Here we'll update the user object in localStorage
+  const [isUserAdmin, setIsUserAdmin] = useState(false);
+  
+  // Check if user is admin on component mount
+  useEffect(() => {
     const userJson = localStorage.getItem('user');
     if (userJson) {
       const userData = JSON.parse(userJson);
-      userData.role = 'admin';
+      setIsUserAdmin(userData.role === 'admin');
+    }
+  }, []);
+
+  // Toggle between admin and student roles
+  const toggleAdminRole = () => {
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+      const userData = JSON.parse(userJson);
+      // Toggle role
+      const newRole = userData.role === 'admin' ? 'student' : 'admin';
+      userData.role = newRole;
       localStorage.setItem('user', JSON.stringify(userData));
       
-      // Force a page reload to update the app state
+      // Update state
+      setIsUserAdmin(newRole === 'admin');
+      
+      // Reload page to update UI based on new role
       window.location.reload();
       
       toast({
-        title: "Admin access granted",
-        description: "You are now an admin for testing purposes",
+        title: newRole === 'admin' ? "Admin access granted" : "Switched to student role",
+        description: newRole === 'admin' ? "You are now an admin for testing purposes" : "You are now a regular student user",
       });
     }
   };
@@ -87,15 +100,14 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
               )}
             </div>
             
-            {/* Add a button to make the user an admin for testing */}
             <Button 
-              variant="outline" 
+              variant={isUserAdmin ? "secondary" : "outline"}
               size="sm" 
-              onClick={makeUserAdmin}
+              onClick={toggleAdminRole}
               className="flex items-center gap-2"
             >
               <UserCog className="h-4 w-4" />
-              Make Admin (Testing)
+              {isUserAdmin ? "Switch to Student" : "Switch to Admin"}
             </Button>
           </div>
           <h1 className="text-3xl font-bold">{topic.title}</h1>
@@ -189,6 +201,13 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
             >
               <Pencil className="mr-2 h-4 w-4" />
               {isAdmin ? "Exit Admin Mode" : "Enter Admin Mode"}
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={toggleAdminRole}
+              className="flex items-center cursor-pointer"
+            >
+              <UserCog className="mr-2 h-4 w-4" />
+              {isUserAdmin ? "Switch to Student" : "Switch to Admin"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

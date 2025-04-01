@@ -12,6 +12,16 @@ const LoginPage = () => {
   const { loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isAdmin, setIsAdmin] = React.useState(false);
+
+  // Check if user is admin on component mount
+  React.useEffect(() => {
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+      const userData = JSON.parse(userJson);
+      setIsAdmin(userData.role === 'admin');
+    }
+  }, []);
 
   const handleGoogleLogin = async () => {
     setIsLoading(true);
@@ -25,18 +35,23 @@ const LoginPage = () => {
     }
   };
 
-  const makeUserAdmin = () => {
+  const toggleAdminRole = () => {
     const userJson = localStorage.getItem('user');
     if (userJson) {
       const userData = JSON.parse(userJson);
-      userData.role = 'admin';
+      // Toggle between admin and student role
+      const newRole = userData.role === 'admin' ? 'student' : 'admin';
+      userData.role = newRole;
       localStorage.setItem('user', JSON.stringify(userData));
+      
+      // Update state
+      setIsAdmin(newRole === 'admin');
       
       window.location.reload();
       
       toast({
-        title: "Admin access granted",
-        description: "You are now an admin for testing purposes",
+        title: newRole === 'admin' ? "Admin access granted" : "Switched to student role",
+        description: newRole === 'admin' ? "You are now an admin for testing purposes" : "You are now a regular student user",
       });
     }
   };
@@ -66,13 +81,13 @@ const LoginPage = () => {
             </div>
             <div className="w-full flex justify-center">
               <Button 
-                variant="outline" 
+                variant={isAdmin ? "secondary" : "outline"}
                 size="sm" 
-                onClick={makeUserAdmin}
+                onClick={toggleAdminRole}
                 className="flex items-center gap-2"
               >
                 <UserCog className="h-4 w-4" />
-                Make Admin (Testing)
+                {isAdmin ? "Switch to Student" : "Switch to Admin"}
               </Button>
             </div>
           </CardContent>
@@ -83,4 +98,3 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
-

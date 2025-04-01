@@ -1,9 +1,8 @@
-
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Code, CheckCircle, Lightbulb, PuzzlePiece, LineChart } from 'lucide-react';
+import { ArrowRight, Code, CheckCircle, Lightbulb, LayoutTemplate, LineChart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DSA_STEPS } from '@/constants/dsaSteps';
 
@@ -98,7 +97,7 @@ const WorkflowSteps = () => {
                               <span className="text-white font-bold">2</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <PuzzlePiece className="h-5 w-5 text-blue-400" />
+                              <LayoutTemplate className="h-5 w-5 text-blue-400" />
                               <h3 className="text-2xl font-semibold text-white">Choose the Template</h3>
                             </div>
                           </div>

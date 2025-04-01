@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Topic } from '@/types/course';
@@ -46,13 +47,31 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isUserAdmin, setIsUserAdmin] = useState(false);
   
-  // Check if user is admin on component mount
+  // Check if user is admin on component mount and when localStorage changes
   useEffect(() => {
-    const userJson = localStorage.getItem('user');
-    if (userJson) {
-      const userData = JSON.parse(userJson);
-      setIsUserAdmin(userData.role === 'admin');
-    }
+    const checkAdminStatus = () => {
+      const userJson = localStorage.getItem('user');
+      if (userJson) {
+        try {
+          const userData = JSON.parse(userJson);
+          setIsUserAdmin(userData.role === 'admin');
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+          setIsUserAdmin(false);
+        }
+      }
+    };
+    
+    // Check admin status initially
+    checkAdminStatus();
+    
+    // Set up an event listener for storage changes
+    window.addEventListener('storage', checkAdminStatus);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('storage', checkAdminStatus);
+    };
   }, []);
 
   // Toggle between admin and student roles
@@ -74,7 +93,7 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
       });
       
       // Reload page to update UI based on new role
-      window.location.reload();
+      setTimeout(() => window.location.reload(), 500);
     } else {
       // Create a new user object if none exists
       const newUser = {
@@ -93,12 +112,12 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
       });
       
       // Reload page to update UI based on new role
-      window.location.reload();
+      setTimeout(() => window.location.reload(), 500);
     }
   };
 
-  // Only show admin options if user has admin role
-  const showAdminOptions = user && (user.role === 'admin' || user.role === 'instructor');
+  // Check if admin access is available (either from user prop or from localStorage)
+  const showAdminOptions = isUserAdmin || (user && user.role === 'admin');
 
   if (!showAdminOptions) {
     return (
@@ -189,46 +208,58 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
           </p>
         </div>
         
-        <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-          <DropdownMenuTrigger asChild>
-            <Button 
-              variant="outline" 
-              className={cn(
-                "flex items-center gap-2", 
-                isDropdownOpen && "bg-primary/10 border-primary/20"
-              )}
-            >
-              <ShieldCheck className="h-4 w-4" />
-              Admin Tools
-              <ChevronDown className="h-4 w-4 opacity-50" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem asChild>
-              <Link 
-                to={`/course-management/${id}`} 
+        {showAdminOptions ? (
+          <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                variant="outline" 
+                className={cn(
+                  "flex items-center gap-2", 
+                  isDropdownOpen && "bg-primary/10 border-primary/20"
+                )}
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Admin Tools
+                <ChevronDown className="h-4 w-4 opacity-50" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem asChild>
+                <Link 
+                  to={`/course-management/${id}`} 
+                  className="flex items-center cursor-pointer"
+                >
+                  <Wrench className="mr-2 h-4 w-4" />
+                  Manage Course
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={onToggleAdmin} 
                 className="flex items-center cursor-pointer"
               >
-                <Wrench className="mr-2 h-4 w-4" />
-                Manage Course
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={onToggleAdmin} 
-              className="flex items-center cursor-pointer"
-            >
-              <Pencil className="mr-2 h-4 w-4" />
-              {isAdmin ? "Exit Admin Mode" : "Enter Admin Mode"}
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={toggleAdminRole}
-              className="flex items-center cursor-pointer"
-            >
-              <UserCog className="mr-2 h-4 w-4" />
-              {isUserAdmin ? "Switch to Student" : "Switch to Admin"}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <Pencil className="mr-2 h-4 w-4" />
+                {isAdmin ? "Exit Admin Mode" : "Enter Admin Mode"}
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={toggleAdminRole}
+                className="flex items-center cursor-pointer"
+              >
+                <UserCog className="mr-2 h-4 w-4" />
+                {isUserAdmin ? "Switch to Student" : "Switch to Admin"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button 
+            variant={isUserAdmin ? "secondary" : "outline"}
+            size="sm" 
+            onClick={toggleAdminRole}
+            className="flex items-center gap-2"
+          >
+            <UserCog className="h-4 w-4" />
+            {isUserAdmin ? "Switch to Student" : "Switch to Admin"}
+          </Button>
+        )}
       </div>
       
       <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">

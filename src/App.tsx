@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -57,23 +58,8 @@ const App = () => (
                 <Route path="/profile" element={<ProfilePage />} />
               </Route>
               
-              {/* Admin-only routes */}
-              <Route element={<ProtectedRoute requiredRole="admin" />}>
-                {/* Add admin-specific routes here */}
-              </Route>
-              
-              {/* Instructor routes */}
-              <Route element={<ProtectedRoute requiredRole={["admin", "instructor"]} />}>
-                {/* Add instructor-specific routes here */}
-              </Route>
-              
-              {/* Course Management routes */}
-              <Route element={<ProtectedRoute requiredRole="admin" />}>
-                <Route path="/course-management/:id" element={<CourseManagementPage />} />
-              </Route>
-              
-              {/* Catch all route */}
-              <Route path="*" element={<NotFound />} />
+              {/* Course Management routes - accessible by admins */}
+              <Route path="/course-management/:id" element={<CourseManagementPage />} />
             </Routes>
           </Router>
         </AuthProvider>

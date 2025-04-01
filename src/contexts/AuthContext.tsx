@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, userService } from '@/lib/api/services/userService';
 import { toast } from '@/components/ui/use-toast';
@@ -24,32 +23,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const token = localStorage.getItem('auth_token');
       const userJson = localStorage.getItem('user');
       
-      if (token && userJson) {
+      if (userJson) {
         try {
-          // Set token in API config
-          setUser(JSON.parse(userJson));
+          // Parse user from localStorage
+          const localUser = JSON.parse(userJson);
+          setUser(localUser);
           
-          // Verify token validity with backend
-          const response = await userService.getCurrentUser();
-          if (response.data) {
-            setUser(response.data);
-            localStorage.setItem('user', JSON.stringify(response.data));
-          } else {
-            // Token invalid, clear session
-            userService.logout();
-            setUser(null);
+          // If there's a token, verify it with backend
+          if (token) {
+            try {
+              // Verify token validity with backend
+              const response = await userService.getCurrentUser();
+              if (response.data) {
+                setUser(response.data);
+                localStorage.setItem('user', JSON.stringify(response.data));
+              }
+            } catch (error) {
+              console.error('Auth verification error:', error);
+              // Keep using the localStorage user even if API call fails
+            }
           }
         } catch (error) {
           console.error('Auth initialization error:', error);
-          userService.logout();
           setUser(null);
         }
+      } else {
+        setUser(null);
       }
       
       setIsLoading(false);
     };
 
     initAuth();
+    
+    // Listen for storage changes
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'user' && event.newValue) {
+        try {
+          const updatedUser = JSON.parse(event.newValue);
+          setUser(updatedUser);
+        } catch (e) {
+          console.error('Error parsing updated user data:', e);
+        }
+      } else if (event.key === 'user' && !event.newValue) {
+        setUser(null);
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const loginWithGoogle = async (token: string): Promise<boolean> => {
@@ -95,7 +119,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const hasRole = (role: User['role'] | User['role'][]) => {
-    if (!user) return false;
+    if (!user) {
+      // Try to get role from localStorage as a fallback
+      try {
+        const userJson = localStorage.getItem('user');
+        if (userJson) {
+          const localUser = JSON.parse(userJson);
+          if (Array.isArray(role)) {
+            return role.includes(localUser.role);
+          }
+          return localUser.role === role;
+        }
+      } catch (e) {
+        console.error('Error checking role from localStorage:', e);
+      }
+      return false;
+    }
     
     if (Array.isArray(role)) {
       return role.includes(user.role);

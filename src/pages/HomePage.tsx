@@ -7,10 +7,12 @@ import CtaSection from '@/components/home/CtaSection';
 import GoogleOneTap from '@/components/auth/GoogleOneTap';
 import WorkflowSteps from '@/components/home/WorkflowSteps';
 import CuratedContent from '@/components/home/CuratedContent';
+import InitialHook from '@/components/home/InitialHook';
 
 const HomePage = () => {
   return (
     <Layout>
+      <InitialHook />
       <HeroSection />
       <CuratedContent />
       <WorkflowSteps />

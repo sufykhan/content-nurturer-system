@@ -47,7 +47,7 @@ const FeaturedTopics = () => {
             <h2 className="text-4xl font-bold mb-2 text-gray-900">Build your skills systematically</h2>
             <p className="text-gray-600">Structured knowledge paths designed for efficient learning</p>
           </div>
-          <Button asChild variant="outline" className="mt-4 md:mt-0 border-gray-300 text-gray-800">
+          <Button asChild variant="outline" className="mt-4 md:mt-0 border-blue-600 text-blue-600 hover:bg-blue-50">
             <Link to="/topics" className="flex items-center">
               View All Paths
               <ArrowRight className="ml-2 h-4 w-4" />

@@ -2,40 +2,95 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle } from 'lucide-react';
+import { DSA_STEPS } from '@/constants/dsaSteps';
 
 const HeroSection = () => {
   return (
     <div className="bg-black text-white">
       <div className="container mx-auto px-4 py-24 md:py-32">
-        <div className="max-w-3xl mx-auto text-center space-y-8">
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-            Learn With Structure
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-300 leading-relaxed">
-            Cut through the noise and master tech skills with our structured learning pathways
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4">
-            <Button 
-              asChild
-              size="lg"
-              className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold text-lg"
-            >
-              <Link to="/topics">
-                Start Learning
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-            </Button>
-            <Button 
-              asChild
-              size="lg"
-              variant="outline"
-              className="bg-black-400 border-gray-400 text-white text-lg"
-            >
-              <Link to="/problems">
-                Practice Problems
-              </Link>
-            </Button>
+        <div className="flex flex-col lg:flex-row items-center">
+          <div className="lg:w-1/2 mb-12 lg:mb-0">
+            <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
+              Master Algorithms <span className="text-blue-400">Step by Step</span>
+            </h1>
+            <p className="text-xl text-gray-300 leading-relaxed mb-8">
+              Our structured four-step approach transforms complex algorithms into clear, manageable concepts
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+              {DSA_STEPS.map((step) => (
+                <div key={step.id} className="flex items-center gap-3">
+                  <div className="h-7 w-7 rounded-full bg-blue-500 flex-shrink-0 flex items-center justify-center text-sm font-bold">
+                    {step.id}
+                  </div>
+                  <span>{step.title}</span>
+                </div>
+              ))}
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button 
+                asChild
+                size="lg"
+                className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold text-lg"
+              >
+                <Link to="/problems" className="flex items-center">
+                  Try a Problem
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button 
+                asChild
+                size="lg"
+                variant="outline"
+                className="bg-transparent border-gray-400 text-white text-lg"
+              >
+                <Link to="/topics">
+                  Browse Topics
+                </Link>
+              </Button>
+            </div>
+          </div>
+          
+          <div className="lg:w-1/2 lg:pl-12">
+            <div className="bg-gray-900 rounded-lg border border-gray-800 p-6 shadow-xl">
+              <h3 className="text-xl font-semibold mb-4">Our Four-Step Approach</h3>
+              
+              {[
+                {
+                  step: "1. Identify the Pattern",
+                  desc: "Recognize solution patterns that apply across problems"
+                },
+                {
+                  step: "2. Choose the Template",
+                  desc: "Select the right implementation template for your solution"
+                },
+                {
+                  step: "3. Implement Solution",
+                  desc: "Write clean, efficient code with guided implementation"
+                },
+                {
+                  step: "4. Analyze Complexity",
+                  desc: "Understand time/space tradeoffs and optimizations"
+                }
+              ].map((item, index) => (
+                <div key={index} className="flex gap-3 mb-4">
+                  <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0 mt-1" />
+                  <div>
+                    <p className="font-bold text-white">{item.step}</p>
+                    <p className="text-gray-400">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+              
+              <div className="mt-6 pt-4 border-t border-gray-800">
+                <Link to="/problems/binary-search/solution/1" className="text-blue-400 hover:text-blue-300 flex items-center">
+                  See an example walkthrough
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>

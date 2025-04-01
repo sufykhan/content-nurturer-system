@@ -5,17 +5,15 @@ import HeroSection from '@/components/home/HeroSection';
 import FeaturedTopics from '@/components/home/FeaturedTopics';
 import CtaSection from '@/components/home/CtaSection';
 import GoogleOneTap from '@/components/auth/GoogleOneTap';
-import ProblemSolutionSection from '@/components/home/ProblemSolutionSection';
-import ContentShowcase from '@/components/home/ContentShowcase';
-import CompetitorComparison from '@/components/home/CompetitorComparison';
+import WorkflowSteps from '@/components/home/WorkflowSteps';
+import CuratedContent from '@/components/home/CuratedContent';
 
 const HomePage = () => {
   return (
     <Layout>
       <HeroSection />
-      <ProblemSolutionSection />
-      <ContentShowcase />
-      <CompetitorComparison />
+      <CuratedContent />
+      <WorkflowSteps />
       <FeaturedTopics />
       <CtaSection />
       <GoogleOneTap />

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Topic } from '@/types/course';
@@ -13,7 +14,8 @@ import {
   ChevronDown, 
   ShieldCheck, 
   Edit, 
-  Wrench 
+  Wrench,
+  UserCog
 } from 'lucide-react';
 import { 
   DropdownMenu, 
@@ -23,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/components/ui/use-toast';
 
 interface TopicHeaderProps {
   topic: Topic;
@@ -43,24 +46,57 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
   const { user } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // Only show admin options if user is an admin or instructor
+  // Function to make the user an admin for testing
+  const makeUserAdmin = () => {
+    // In a real app, this would call an API
+    // Here we'll update the user object in localStorage
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+      const userData = JSON.parse(userJson);
+      userData.role = 'admin';
+      localStorage.setItem('user', JSON.stringify(userData));
+      
+      // Force a page reload to update the app state
+      window.location.reload();
+      
+      toast({
+        title: "Admin access granted",
+        description: "You are now an admin for testing purposes",
+      });
+    }
+  };
+
+  // Only show admin options if user has admin role
   const showAdminOptions = user && (user.role === 'admin' || user.role === 'instructor');
 
   if (!showAdminOptions) {
     return (
       <div className="space-y-6">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            {topic.level && (
-              <Badge variant="outline" className="capitalize">
-                {topic.level}
-              </Badge>
-            )}
-            {topic.category && (
-              <Badge variant="secondary" className="capitalize">
-                {topic.category}
-              </Badge>
-            )}
+          <div className="flex items-center gap-2 justify-between">
+            <div className="flex items-center gap-2">
+              {topic.level && (
+                <Badge variant="outline" className="capitalize">
+                  {topic.level}
+                </Badge>
+              )}
+              {topic.category && (
+                <Badge variant="secondary" className="capitalize">
+                  {topic.category}
+                </Badge>
+              )}
+            </div>
+            
+            {/* Add a button to make the user an admin for testing */}
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={makeUserAdmin}
+              className="flex items-center gap-2"
+            >
+              <UserCog className="h-4 w-4" />
+              Make Admin (Testing)
+            </Button>
           </div>
           <h1 className="text-3xl font-bold">{topic.title}</h1>
           <p className="text-muted-foreground max-w-4xl">

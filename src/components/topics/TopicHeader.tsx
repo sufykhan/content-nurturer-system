@@ -1,11 +1,28 @@
-
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Topic } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Clock, BookOpen, Star, Users, Pencil, Settings } from 'lucide-react';
+import { 
+  Clock, 
+  BookOpen, 
+  Star, 
+  Users, 
+  Pencil, 
+  Settings, 
+  ChevronDown, 
+  ShieldCheck, 
+  Edit, 
+  Wrench 
+} from 'lucide-react';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface TopicHeaderProps {
   topic: Topic;
@@ -22,9 +39,16 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
   activeLesson,
   onToggleAdmin
 }) => {
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-between">
+  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  // Only show admin options if user is an admin or instructor
+  const showAdminOptions = user && (user.role === 'admin' || user.role === 'instructor');
+
+  if (!showAdminOptions) {
+    return (
+      <div className="space-y-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {topic.level && (
@@ -44,25 +68,94 @@ const TopicHeader: React.FC<TopicHeaderProps> = ({
           </p>
         </div>
         
-        {isAdmin && (
-          <div className="flex items-start gap-2">
+        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          {topic.duration && (
+            <div className="flex items-center gap-1">
+              <Clock className="h-4 w-4" />
+              <span>{topic.duration}</span>
+            </div>
+          )}
+          
+          {topic.author && (
+            <div className="flex items-center gap-1">
+              <BookOpen className="h-4 w-4" />
+              <span>By {topic.author}</span>
+            </div>
+          )}
+          
+          {topic.rating && (
+            <div className="flex items-center gap-1">
+              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+              <span>{topic.rating} Rating</span>
+            </div>
+          )}
+          
+          {topic.enrollmentCount && (
+            <div className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
+              <span>{topic.enrollmentCount.toLocaleString()} Enrolled</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            {topic.level && (
+              <Badge variant="outline" className="capitalize">
+                {topic.level}
+              </Badge>
+            )}
+            {topic.category && (
+              <Badge variant="secondary" className="capitalize">
+                {topic.category}
+              </Badge>
+            )}
+          </div>
+          <h1 className="text-3xl font-bold">{topic.title}</h1>
+          <p className="text-muted-foreground max-w-4xl">
+            {topic.description}
+          </p>
+        </div>
+        
+        <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+          <DropdownMenuTrigger asChild>
             <Button 
               variant="outline" 
-              onClick={onToggleAdmin} 
-              className={cn("flex items-center gap-2", isAdmin && "bg-amber-100 dark:bg-amber-900 border-amber-200 dark:border-amber-800")}
+              className={cn(
+                "flex items-center gap-2", 
+                isDropdownOpen && "bg-primary/10 border-primary/20"
+              )}
             >
-              <Pencil className="h-4 w-4" />
-              {isAdmin ? "Admin Mode" : "Normal Mode"}
+              <ShieldCheck className="h-4 w-4" />
+              Admin Tools
+              <ChevronDown className="h-4 w-4 opacity-50" />
             </Button>
-            
-            <Link to={`/course-management/${topic.id}`}>
-              <Button variant="outline" className="flex items-center gap-2">
-                <Settings className="h-4 w-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem asChild>
+              <Link 
+                to={`/course-management/${id}`} 
+                className="flex items-center cursor-pointer"
+              >
+                <Wrench className="mr-2 h-4 w-4" />
                 Manage Course
-              </Button>
-            </Link>
-          </div>
-        )}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={onToggleAdmin} 
+              className="flex items-center cursor-pointer"
+            >
+              <Pencil className="mr-2 h-4 w-4" />
+              {isAdmin ? "Exit Admin Mode" : "Enter Admin Mode"}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       
       <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">

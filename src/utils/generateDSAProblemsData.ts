@@ -1,3 +1,4 @@
+
 import { generateDSAProblemSet } from './dsaProblemGenerator';
 import { DSAProblem } from '@/types/course';
 import fs from 'fs';
@@ -78,38 +79,68 @@ Generate a complete Data Structures and Algorithms problem with the following sp
 - Complexity level (0-1): ${options.complexityLevel || 0.5}
 - Include visualization hints: ${options.includeVisualization ? 'Yes' : 'No'}
 
-Return the result as a JSON object with the following structure:
+Please format the problem following this EXACT structure:
+
 {
-  "title": "Problem title",
+  "title": "A descriptive title for the problem",
   "difficulty": "${difficulty}",
-  "description": "Full HTML description of the problem",
-  "examples": "Example inputs and outputs",
-  "patternHint": "A hint about using the ${pattern} pattern",
+  "description": "The full problem description in HTML format, including any formulas, constraints, and context",
+  "examples": "Example inputs and outputs formatted as code blocks",
+  "patternHint": "A hint about using the ${pattern} pattern to solve this problem",
   "testCases": [
     {
-      "input": "Example input 1",
-      "expectedOutput": "Example output 1"
+      "input": "Test case input value 1",
+      "expectedOutput": "Expected output value 1"
     },
     {
-      "input": "Example input 2",
-      "expectedOutput": "Example output 2"
+      "input": "Test case input value 2",
+      "expectedOutput": "Expected output value 2"
     }
   ],
   "solutionSteps": [
     {
       "stepNumber": 1,
-      "title": "Step 1 title",
-      "content": "Step 1 content in HTML format",
+      "title": "Step 1: Identify the Pattern",
+      "content": "HTML formatted content explaining the first step",
       "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
-      "explanation": "Explanation for correct choice",
-      "hint": "Hint for this step",
+      "explanation": "Explanation of why the correct option is right",
+      "hint": "A hint to guide understanding",
       "isInteractive": true
+    },
+    {
+      "stepNumber": 2,
+      "title": "Step 2: Plan the Approach",
+      "content": "HTML formatted content explaining the second step",
+      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+      "explanation": "Explanation of why the correct option is right",
+      "hint": "A hint to guide understanding",
+      "isInteractive": true
+    },
+    {
+      "stepNumber": 3,
+      "title": "Step 3: Implement Solution",
+      "content": "HTML formatted content explaining the implementation step",
+      "explanation": "Detailed explanation of the implementation approach",
+      "hint": "Implementation hints",
+      "codeSamples": {
+        "javascript": "// JavaScript implementation...",
+        "python": "# Python implementation...",
+        "java": "// Java implementation..."
+      }
     }
   ]
 }
 
-Make sure the problem is realistic, clearly explained, and suitable for the specified difficulty level.
-For the code template, include placeholders and comments to guide the student.
+Make sure:
+1. The problem is realistic, challenging, and clearly explained
+2. The HTML format in description and content fields is valid
+3. The step descriptions are educational and help learners understand the algorithm pattern
+4. All options for interactive steps are plausible but only one is correct
+5. Test cases cover edge cases and normal cases
+6. Each solution step builds logically on the previous one
+7. The code samples are syntactically correct and implement the solution
+
+Provide the output as a valid JSON object with no additional text or formatting.
 `;
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -169,8 +200,8 @@ For the code template, include placeholders and comments to guide the student.
       difficulty: problemData.difficulty,
       description: problemData.description,
       examples: problemData.examples,
-      codeTemplate: codeTemplates.javascript,
-      codeTemplates,
+      codeTemplate: problemData.solutionSteps[2]?.codeSamples?.javascript || codeTemplates.javascript,
+      codeTemplates: problemData.solutionSteps[2]?.codeSamples || codeTemplates,
       language: 'javascript',
       status: 'incomplete',
       testCases: problemData.testCases || generateTestCases(problemData.description),
@@ -187,125 +218,6 @@ For the code template, include placeholders and comments to guide the student.
 }
 
 /**
- * Generates a unique ID based on the problem title
- */
-function generateId(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
-
-/**
- * Creates code templates for different programming languages
- */
-function generateCodeTemplates(problem: string, pattern: string): Record<string, string> {
-  const templates: Record<string, string> = {};
-  
-  // JavaScript template
-  templates.javascript = `/**
- * Problem: ${problem}
- * Pattern: ${pattern}
- * 
- * @param {*} params - Input parameters based on the problem
- * @return {*} - Solution result
- */
-function solution(params) {
-  // Your solution here
-  
-  return result;
-}`;
-
-  // Python template
-  templates.python = `"""
-Problem: ${problem}
-Pattern: ${pattern}
-
-Args:
-    params: Input parameters based on the problem
-Returns:
-    Solution result
-"""
-def solution(params):
-    # Your solution here
-    
-    return result`;
-
-  // Java template
-  templates.java = `/**
- * Problem: ${problem}
- * Pattern: ${pattern}
- */
-class Solution {
-    /**
-     * @param params Input parameters based on the problem
-     * @return Solution result
-     */
-    public Result solution(Params params) {
-        // Your solution here
-        
-        return result;
-    }
-}`;
-
-  // C++ template
-  templates.cpp = `/**
- * Problem: ${problem}
- * Pattern: ${pattern}
- */
-class Solution {
-public:
-    /**
-     * @param params Input parameters based on the problem
-     * @return Solution result
-     */
-    Result solution(Params params) {
-        // Your solution here
-        
-        return result;
-    }
-};`;
-
-  // C template
-  templates.c = `/**
- * Problem: ${problem}
- * Pattern: ${pattern}
- *
- * @param params Input parameters based on the problem
- * @return Solution result
- */
-Result solution(Params params) {
-    // Your solution here
-    
-    return result;
-}`;
-
-  return templates;
-}
-
-/**
- * Generates test cases for a problem
- */
-function generateTestCases(problemDescription: string): { input: string; expectedOutput: string }[] {
-  // In a real implementation, you would use an LLM to generate appropriate test cases
-  // This is a simplified version that creates dummy test cases
-  return [
-    {
-      input: "Example Input 1",
-      expectedOutput: "Example Output 1"
-    },
-    {
-      input: "Example Input 2",
-      expectedOutput: "Example Output 2"
-    },
-    {
-      input: "Example Input 3",
-      expectedOutput: "Example Output 3"
-    }
-  ];
-}
-
-/**
  * Generate a set of DSA problems using OpenAI API
  */
 async function generateDSAProblemSetWithOpenAI(
@@ -313,6 +225,7 @@ async function generateDSAProblemSetWithOpenAI(
   options: { 
     complexityLevel?: number;
     includeVisualization?: boolean;
+    apiKey?: string;
   } = {}
 ): Promise<DSAProblem[]> {
   const problems: DSAProblem[] = [];
@@ -330,30 +243,298 @@ async function generateDSAProblemSetWithOpenAI(
   
   const difficulties: ('Easy' | 'Medium' | 'Hard')[] = ['Easy', 'Medium', 'Hard'];
   
-  // Generate problems in parallel
-  const promises = [];
+  // If we have an API key in options, temporarily set it as an environment variable
+  const originalApiKey = process.env.OPENAI_API_KEY;
+  if (options.apiKey) {
+    process.env.OPENAI_API_KEY = options.apiKey;
+  }
+  
+  try {
+    // Generate problems in parallel
+    const promises = [];
+    
+    for (let i = 0; i < count; i++) {
+      // Distribute patterns and difficulties evenly
+      const patternIndex = i % patterns.length;
+      const difficultyIndex = Math.floor(i / patterns.length) % difficulties.length;
+      
+      const promise = generateDSAProblemWithOpenAI(
+        patterns[patternIndex],
+        difficulties[difficultyIndex],
+        {
+          complexityLevel: options.complexityLevel,
+          includeVisualization: options.includeVisualization
+        }
+      );
+      
+      promises.push(promise);
+    }
+    
+    // Wait for all problems to be generated
+    const results = await Promise.all(promises);
+    
+    // Filter out any null results
+    for (const problem of results) {
+      if (problem) {
+        problems.push(problem);
+      }
+    }
+    
+    return problems;
+  } finally {
+    // Restore original API key
+    if (options.apiKey) {
+      process.env.OPENAI_API_KEY = originalApiKey;
+    }
+  }
+}
+
+/**
+ * Save a set of problems generated with OpenAI to a file
+ */
+async function generateAndSaveProblemSetWithOpenAI(
+  count: number = 5,
+  options: { 
+    complexityLevel?: number;
+    includeVisualization?: boolean;
+    apiKey?: string;
+  } = {}
+): Promise<void> {
+  console.log(`🚀 Generating ${count} DSA problems using OpenAI...`);
+  
+  const problems = await generateDSAProblemSetWithOpenAI(count, options);
+  
+  // Format the problems as a JavaScript export
+  const fileContent = `
+/**
+ * Auto-generated DSA problems using OpenAI
+ * Generated on: ${new Date().toISOString()}
+ * Generation options: ${JSON.stringify(options)}
+ */
+import { DSAProblem } from '@/types/course';
+
+export const dsaProblems: DSAProblem[] = ${JSON.stringify(problems, null, 2)};
+
+/**
+ * Helper function to find a problem by ID
+ */
+export function findProblemById(id: string): DSAProblem | undefined {
+  return dsaProblems.find(problem => problem.id === id);
+}
+`;
+
+  // Ensure the data directory exists
+  const dataDir = path.resolve(__dirname, '../../src/data');
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+
+  // Write the file
+  fs.writeFileSync(
+    path.resolve(dataDir, 'dsaProblems.ts'),
+    fileContent,
+    'utf-8'
+  );
+
+  console.log(`✅ Generated ${problems.length} DSA problems using OpenAI and saved to src/data/dsaProblems.ts`);
+  console.log(`   Generation options: ${JSON.stringify(options)}`);
+}
+
+/**
+ * Client-side function to generate DSA problems with OpenAI
+ * This is a version that can be called from the browser
+ */
+export async function generateDSAProblemsWithAI(
+  count: number = 1,
+  options: {
+    complexityLevel?: number;
+    includeVisualization?: boolean;
+    pattern?: string;
+    difficulty?: 'Easy' | 'Medium' | 'Hard';
+    apiKey: string;
+  }
+): Promise<DSAProblem[]> {
+  if (!options.apiKey) {
+    throw new Error("API key is required");
+  }
+  
+  const patterns = options.pattern ? [options.pattern] : [
+    'Binary Search',
+    'Two Pointers',
+    'Sliding Window',
+    'Depth-First Search',
+    'Breadth-First Search',
+    'Dynamic Programming',
+    'Backtracking',
+    'Greedy Algorithms',
+    'Hash Table'
+  ];
+  
+  const difficulties: ('Easy' | 'Medium' | 'Hard')[] = options.difficulty 
+    ? [options.difficulty] 
+    : ['Easy', 'Medium', 'Hard'];
+  
+  const problems: DSAProblem[] = [];
   
   for (let i = 0; i < count; i++) {
     // Distribute patterns and difficulties evenly
     const patternIndex = i % patterns.length;
-    const difficultyIndex = Math.floor(i / patterns.length) % difficulties.length;
+    const difficultyIndex = i % difficulties.length;
     
-    const promise = generateDSAProblemWithOpenAI(
-      patterns[patternIndex],
-      difficulties[difficultyIndex],
-      options
-    );
-    
-    promises.push(promise);
-  }
-  
-  // Wait for all problems to be generated
-  const results = await Promise.all(promises);
-  
-  // Filter out any null results
-  for (const problem of results) {
-    if (problem) {
+    try {
+      const prompt = `
+Generate a complete Data Structures and Algorithms problem with the following specifications:
+- Algorithm pattern: ${patterns[patternIndex]}
+- Difficulty level: ${difficulties[difficultyIndex]}
+- Complexity level (0-1): ${options.complexityLevel || 0.5}
+- Include visualization hints: ${options.includeVisualization ? 'Yes' : 'No'}
+
+Please format the problem following this EXACT structure:
+
+{
+  "title": "A descriptive title for the problem",
+  "difficulty": "${difficulties[difficultyIndex]}",
+  "description": "The full problem description in HTML format, including any formulas, constraints, and context",
+  "examples": "Example inputs and outputs formatted as code blocks",
+  "patternHint": "A hint about using the ${patterns[patternIndex]} pattern to solve this problem",
+  "testCases": [
+    {
+      "input": "Test case input value 1",
+      "expectedOutput": "Expected output value 1"
+    },
+    {
+      "input": "Test case input value 2",
+      "expectedOutput": "Expected output value 2"
+    }
+  ],
+  "solutionSteps": [
+    {
+      "stepNumber": 1,
+      "title": "Step 1: Identify the Pattern",
+      "content": "HTML formatted content explaining the first step",
+      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+      "explanation": "Explanation of why the correct option is right",
+      "hint": "A hint to guide understanding",
+      "isInteractive": true
+    },
+    {
+      "stepNumber": 2,
+      "title": "Step 2: Plan the Approach",
+      "content": "HTML formatted content explaining the second step",
+      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+      "explanation": "Explanation of why the correct option is right",
+      "hint": "A hint to guide understanding",
+      "isInteractive": true
+    },
+    {
+      "stepNumber": 3,
+      "title": "Step 3: Implement Solution",
+      "content": "HTML formatted content explaining the implementation step",
+      "explanation": "Detailed explanation of the implementation approach",
+      "hint": "Implementation hints",
+      "codeSamples": {
+        "javascript": "// JavaScript implementation...",
+        "python": "# Python implementation...",
+        "java": "// Java implementation..."
+      }
+    }
+  ]
+}
+
+Make sure:
+1. The problem is realistic, challenging, and clearly explained
+2. The HTML format in description and content fields is valid
+3. The step descriptions are educational and help learners understand the algorithm pattern
+4. All options for interactive steps are plausible but only one is correct
+5. Test cases cover edge cases and normal cases
+6. Each solution step builds logically on the previous one
+7. The code samples are syntactically correct and implement the solution
+
+Provide the output as a valid JSON object with no additional text or formatting.
+`;
+
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${options.apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an expert in data structures and algorithms, creating educational content.'
+            },
+            {
+              role: 'user',
+              content: prompt
+            }
+          ],
+          temperature: 0.7,
+          max_tokens: 2500
+        })
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        console.error("OpenAI API error:", data);
+        continue;
+      }
+      
+      const generatedContent = data.choices[0].message.content;
+      let problemData: any;
+      
+      try {
+        // Extract JSON from the response
+        const jsonMatch = generatedContent.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          problemData = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error("No valid JSON found in response");
+        }
+      } catch (error) {
+        console.error("Failed to parse LLM response:", error);
+        console.log("Raw response:", generatedContent);
+        continue;
+      }
+      
+      // Generate code templates based on the problem title and pattern
+      const codeTemplates = {
+        javascript: problemData.solutionSteps[2]?.codeSamples?.javascript || 
+          `function solution(params) {\n  // Your solution here\n  \n  return result;\n}`,
+        python: problemData.solutionSteps[2]?.codeSamples?.python || 
+          `def solution(params):\n    # Your solution here\n    \n    return result`,
+        java: problemData.solutionSteps[2]?.codeSamples?.java || 
+          `class Solution {\n    public Result solution(Params params) {\n        // Your solution here\n        \n        return result;\n    }\n}`
+      };
+      
+      // Create a unique ID based on the problem title
+      const id = problemData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      
+      // Create the DSA problem object
+      const problem: DSAProblem = {
+        id,
+        title: problemData.title,
+        difficulty: problemData.difficulty,
+        description: problemData.description,
+        examples: problemData.examples,
+        codeTemplate: problemData.solutionSteps[2]?.codeSamples?.javascript || codeTemplates.javascript,
+        codeTemplates,
+        language: 'javascript',
+        status: 'incomplete',
+        testCases: problemData.testCases || [
+          { input: "Example Input", expectedOutput: "Example Output" }
+        ],
+        patternHint: problemData.patternHint,
+        solutionSteps: problemData.solutionSteps || []
+      };
+      
       problems.push(problem);
+      
+    } catch (error) {
+      console.error("Error generating problem with OpenAI:", error);
     }
   }
   
@@ -435,5 +616,6 @@ export {
   generateAndSaveDSAProblems,
   generateDSAProblemWithOpenAI,
   generateDSAProblemSetWithOpenAI,
-  generateAndSaveProblemSetWithOpenAI
+  generateAndSaveProblemSetWithOpenAI,
+  generateDSAProblemsWithAI
 };

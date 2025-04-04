@@ -16,6 +16,9 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
+import { generateDSAProblemsWithAI } from '@/utils/generateDSAProblemsData';
 
 const CourseManagementPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,11 +27,14 @@ const CourseManagementPage = () => {
   const [activeTab, setActiveTab] = useState("course-content");
   const [isGenerating, setIsGenerating] = useState(false);
   const [showAIDialog, setShowAIDialog] = useState(false);
+  const [generatedProblems, setGeneratedProblems] = useState<DSAProblem[]>([]);
   const [generationSettings, setGenerationSettings] = useState({
     count: 5,
     includeVisualization: false,
     complexityLevel: 50,
-    apiKey: ''
+    apiKey: '',
+    pattern: '',
+    difficulty: ''
   });
 
   const handleModuleCreated = () => {
@@ -50,6 +56,8 @@ const CourseManagementPage = () => {
       title: "Problem Generated",
       description: `New DSA problem "${problem.title}" has been generated successfully.`,
     });
+    // Add to the list of generated problems
+    setGeneratedProblems(prev => [...prev, problem]);
   };
 
   const handleGenerateProblemSet = () => {
@@ -69,21 +77,43 @@ const CourseManagementPage = () => {
     setIsGenerating(true);
     setShowAIDialog(false);
 
-    // This is a client-side implementation that would be simulated here
-    // In a real environment, this would be an API call to a server endpoint
-    toast({
-      title: "Starting Problem Generation",
-      description: `Generating ${generationSettings.count} DSA problems with AI...`,
-    });
-
-    // Simulate the generation process with a delay
-    setTimeout(() => {
+    try {
       toast({
-        title: "Problem Set Generated",
-        description: `Successfully generated ${generationSettings.count} DSA problems with AI assistance.`,
+        title: "Starting Problem Generation",
+        description: `Generating ${generationSettings.count} DSA problems with AI...`,
       });
+
+      const problems = await generateDSAProblemsWithAI(generationSettings.count, {
+        apiKey: generationSettings.apiKey,
+        complexityLevel: generationSettings.complexityLevel / 100,
+        includeVisualization: generationSettings.includeVisualization,
+        pattern: generationSettings.pattern || undefined,
+        difficulty: generationSettings.difficulty as 'Easy' | 'Medium' | 'Hard' || undefined
+      });
+
+      if (problems.length > 0) {
+        setGeneratedProblems(prev => [...prev, ...problems]);
+        toast({
+          title: "Problem Set Generated",
+          description: `Successfully generated ${problems.length} DSA problems with AI assistance.`,
+        });
+      } else {
+        toast({
+          title: "Generation Failed",
+          description: "Failed to generate problems. Please check the console for errors.",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error("Error generating problems:", error);
+      toast({
+        title: "Generation Error",
+        description: error instanceof Error ? error.message : "An unknown error occurred",
+        variant: "destructive"
+      });
+    } finally {
       setIsGenerating(false);
-    }, 3000);
+    }
   };
 
   const handleSettingsChange = (key: string, value: any) => {
@@ -134,10 +164,12 @@ const CourseManagementPage = () => {
                   <Database className="mr-2 h-5 w-5" />
                   <h3 className="text-lg font-semibold">Generated Problems</h3>
                 </div>
+                
                 <p className="text-muted-foreground mb-4">
                   Problems you generate will be saved to the database and can be used in your courses.
                 </p>
-                <div className="space-y-4">
+                
+                <div className="space-y-4 mb-6">
                   <Button 
                     variant="outline" 
                     onClick={handleGenerateProblemSet}
@@ -159,9 +191,44 @@ const CourseManagementPage = () => {
                 
                 {isGenerating && (
                   <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-950/30 rounded border border-amber-200 dark:border-amber-800">
-                    <p className="text-amber-800 dark:text-amber-300 text-sm">
-                      Generating problems... This may take a minute.
-                    </p>
+                    <div className="flex items-center">
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin text-amber-800 dark:text-amber-300" />
+                      <p className="text-amber-800 dark:text-amber-300 text-sm">
+                        Generating problems... This may take a minute.
+                      </p>
+                    </div>
+                  </div>
+                )}
+                
+                {generatedProblems.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="font-medium mb-2">Recently Generated Problems</h4>
+                    <div className="max-h-60 overflow-y-auto">
+                      {generatedProblems.map((problem, index) => (
+                        <div 
+                          key={problem.id || index} 
+                          className="p-3 mb-2 bg-background rounded-md border"
+                        >
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <h5 className="font-medium">{problem.title}</h5>
+                              <div className="flex items-center mt-1">
+                                <span className={`text-xs px-2 py-0.5 rounded-full ${
+                                  problem.difficulty === 'Easy' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
+                                  problem.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' :
+                                  'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                                }`}>
+                                  {problem.difficulty}
+                                </span>
+                              </div>
+                            </div>
+                            <Button variant="ghost" size="sm" onClick={() => console.log(problem)}>
+                              View
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -204,6 +271,48 @@ const CourseManagementPage = () => {
                   value={generationSettings.count.toString()}
                   onChange={(e) => handleSettingsChange('count', parseInt(e.target.value) || 1)}
                 />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="pattern">Algorithm Pattern (Optional)</Label>
+                <Select 
+                  onValueChange={(value) => handleSettingsChange('pattern', value)}
+                  value={generationSettings.pattern}
+                >
+                  <SelectTrigger id="pattern">
+                    <SelectValue placeholder="Select pattern (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Any Pattern</SelectItem>
+                    <SelectItem value="Binary Search">Binary Search</SelectItem>
+                    <SelectItem value="Two Pointers">Two Pointers</SelectItem>
+                    <SelectItem value="Sliding Window">Sliding Window</SelectItem>
+                    <SelectItem value="Depth-First Search">Depth-First Search</SelectItem>
+                    <SelectItem value="Breadth-First Search">Breadth-First Search</SelectItem>
+                    <SelectItem value="Dynamic Programming">Dynamic Programming</SelectItem>
+                    <SelectItem value="Backtracking">Backtracking</SelectItem>
+                    <SelectItem value="Greedy Algorithms">Greedy Algorithms</SelectItem>
+                    <SelectItem value="Hash Table">Hash Table</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="difficulty">Difficulty Level (Optional)</Label>
+                <Select 
+                  onValueChange={(value) => handleSettingsChange('difficulty', value)}
+                  value={generationSettings.difficulty}
+                >
+                  <SelectTrigger id="difficulty">
+                    <SelectValue placeholder="Select difficulty (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Any Difficulty</SelectItem>
+                    <SelectItem value="Easy">Easy</SelectItem>
+                    <SelectItem value="Medium">Medium</SelectItem>
+                    <SelectItem value="Hard">Hard</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               
               <div className="space-y-2">

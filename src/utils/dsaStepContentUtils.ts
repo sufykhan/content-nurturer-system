@@ -1,20 +1,66 @@
 
-interface StepContentData {
-  title: string;
-  content: string;
-  options?: string[];
-  code?: string;
-  codeSamples?: {
-    [key: string]: string;
-  };
-  explanation?: string;
-  hint?: string;
-}
+import { findProblemById } from '@/data/dsaProblems';
+import { SolutionStep, StepContentData } from '@/types/course';
 
 export function getStepContent(
+  problemId: string,
   step: number, 
   selectedOptionNumber: number | null,
   language: string = 'javascript'
+): StepContentData {
+  const problem = findProblemById(problemId);
+  
+  if (!problem) {
+    return defaultStepContent(step, selectedOptionNumber);
+  }
+  
+  // Find the appropriate step for this problem
+  const solutionStep = problem.solutionSteps.find(s => s.stepNumber === step);
+  
+  if (!solutionStep) {
+    return defaultStepContent(step, selectedOptionNumber);
+  }
+  
+  // Handle code samples for different languages if available
+  let code = solutionStep.code;
+  if (solutionStep.codeSamples && solutionStep.codeSamples[language]) {
+    code = solutionStep.codeSamples[language];
+  }
+  
+  // Return the step content with potentially personalized explanation based on user's choice
+  return {
+    title: solutionStep.title,
+    content: solutionStep.content,
+    options: solutionStep.options,
+    code: code,
+    codeSamples: solutionStep.codeSamples,
+    explanation: selectedOptionNumber !== null && solutionStep.explanation 
+      ? personalizeExplanation(solutionStep.explanation, selectedOptionNumber, step)
+      : solutionStep.explanation,
+    hint: solutionStep.hint
+  };
+}
+
+// Helper function to personalize explanations based on user selections
+function personalizeExplanation(
+  explanation: string, 
+  selectedOption: number,
+  step: number
+): string {
+  // For steps 1 & 2, we're considering option 1 as correct (per the original implementation)
+  if ((step === 1 || step === 2) && selectedOption === 1) {
+    return explanation.replace('[FEEDBACK]', 'Correct!');
+  } else if (step === 1 || step === 2) {
+    return explanation.replace('[FEEDBACK]', 'Not quite right.');
+  }
+  
+  return explanation;
+}
+
+// Fallback default content for steps
+function defaultStepContent(
+  step: number, 
+  selectedOptionNumber: number | null
 ): StepContentData {
   switch (step) {
     case 1:
@@ -38,119 +84,30 @@ export function getStepContent(
       return {
         title: "Step 2: Choose the Template",
         content: `
-          <p>Which Binary Search template would be most appropriate for this problem?</p>
+          <p>Which approach would be most appropriate for this problem?</p>
         `,
         options: [
-          "Template I: Basic Binary Search",
-          "Template II: Binary Search with Pre-processing",
-          "Template III: Binary Search with Post-processing",
-          "Template IV: Binary Search on Answer"
+          "Template I: Basic Approach",
+          "Template II: With Pre-processing",
+          "Template III: With Post-processing",
+          "Template IV: Advanced Technique"
         ],
         explanation: selectedOptionNumber === 1 
-          ? "Correct! Template I is sufficient since we're searching for an exact value in a sorted array."
-          : "The basic Binary Search template is perfect for finding exact matches in a sorted array.",
-        hint: "Consider what you're searching for. Is it a direct match of a value or something more complex? Do you need to process the result after finding a potential match?"
+          ? "Correct! The basic template is sufficient for this problem."
+          : "The basic template works well for straightforward implementations of this algorithm.",
+        hint: "Consider what you're trying to accomplish. Is it a direct application or something more complex?"
       };
     case 3:
-      const codeSamples = {
-        javascript: `function binarySearch(nums, target) {
-  let left = 0;
-  let right = nums.length - 1;
-  
-  while (left <= right) {
-    const mid = Math.floor((left + right) / 2);
-    
-    if (nums[mid] === target) {
-      return mid;
-    } else if (nums[mid] < target) {
-      left = mid + 1;
-    } else {
-      right = mid - 1;
-    }
-  }
-  
-  return -1;
-}`,
-        python: `def binary_search(nums, target):
-    left = 0
-    right = len(nums) - 1
-    
-    while left <= right:
-        mid = (left + right) // 2
-        
-        if nums[mid] == target:
-            return mid
-        elif nums[mid] < target:
-            left = mid + 1
-        else:
-            right = mid - 1
-            
-    return -1`,
-        java: `public int binarySearch(int[] nums, int target) {
-    int left = 0;
-    int right = nums.length - 1;
-    
-    while (left <= right) {
-        int mid = left + (right - left) / 2;
-        
-        if (nums[mid] == target) {
-            return mid;
-        } else if (nums[mid] < target) {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
-    }
-    
-    return -1;
-}`,
-        cpp: `int binarySearch(vector<int>& nums, int target) {
-    int left = 0;
-    int right = nums.size() - 1;
-    
-    while (left <= right) {
-        int mid = left + (right - left) / 2;
-        
-        if (nums[mid] == target) {
-            return mid;
-        } else if (nums[mid] < target) {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
-    }
-    
-    return -1;
-}`,
-        c: `int binarySearch(int* nums, int numsSize, int target) {
-    int left = 0;
-    int right = numsSize - 1;
-    
-    while (left <= right) {
-        int mid = left + (right - left) / 2;
-        
-        if (nums[mid] == target) {
-            return mid;
-        } else if (nums[mid] < target) {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
-    }
-    
-    return -1;
-}`
-      };
-
       return {
         title: "Step 3: Implement Solution",
-        content: `
-          <p>Now, let's implement the Binary Search algorithm to solve this problem:</p>
-        `,
-        code: codeSamples[language] || codeSamples.javascript,
-        codeSamples,
-        explanation: "The implementation maintains two pointers, left and right, and narrows down the search space by half in each iteration.",
-        hint: "Remember the key components of binary search: calculating the middle index, comparing with target, and updating search boundaries. Make sure to handle the base case when the target is not found."
+        content: `<p>Now, let's implement the solution to solve this problem:</p>`,
+        code: `// Basic implementation in JavaScript
+function solve(input) {
+  // Implementation details would go here
+  return result;
+}`,
+        explanation: "The implementation details depend on the specific problem being solved.",
+        hint: "Remember the key components of the algorithm and ensure you handle edge cases."
       };
     case 4:
     default:
@@ -159,13 +116,12 @@ export function getStepContent(
         content: `
           <p>Let's analyze the time and space complexity of our solution:</p>
           <ul>
-            <li><strong>Time Complexity:</strong> O(log n) - In each step, we reduce the search space by half.</li>
-            <li><strong>Space Complexity:</strong> O(1) - We only use a constant amount of extra space.</li>
+            <li><strong>Time Complexity:</strong> Depends on the algorithm used.</li>
+            <li><strong>Space Complexity:</strong> Depends on the data structures used.</li>
           </ul>
-          <p>The Binary Search algorithm is optimal for this problem, as searching in a sorted array can be done in logarithmic time.</p>
         `,
-        explanation: "This implementation achieves the optimal O(log N) time complexity required by the problem.",
-        hint: "Think about how the input size affects the number of operations. For binary search, what happens to the search space in each iteration? And how much extra memory do we need to perform the algorithm?"
+        explanation: "Understanding complexity is crucial for optimizing solutions.",
+        hint: "Think about how the input size affects the number of operations and memory usage."
       };
   }
 }

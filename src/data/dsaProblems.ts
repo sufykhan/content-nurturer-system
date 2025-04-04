@@ -1,36 +1,10 @@
-export interface TestCase {
-  input: string;
-  expectedOutput: string;
+import { DSAProblem, TestCase } from '@/types/course';
+
+export function findProblemById(id: string): DSAProblem | undefined {
+  return problems.find(problem => problem.id === id);
 }
 
-export interface SolutionStep {
-  title: string;
-  content: string;
-  code?: string;
-  options?: string[];
-  helpText?: string;
-}
-
-export interface Problem {
-  id: string;
-  title: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
-  description: string;
-  examples: string;
-  codeTemplate: string;
-  codeTemplates?: {
-    [key: string]: string;
-  };
-  language: string;
-  status: 'completed' | 'timed' | 'incomplete';
-  testCases: TestCase[];
-  patternHint?: string;
-  solution?: {
-    steps: SolutionStep[];
-  };
-}
-
-export const problems: Problem[] = [
+export const problems: DSAProblem[] = [
   {
     id: "binary-search",
     title: "Binary Search",
@@ -95,79 +69,171 @@ Explanation: 2 is not found in the array.`,
         expectedOutput: "-1"
       }
     ],
-    solution: {
-      steps: [
-        {
-          title: "Step 1: Understand the Problem",
-          content: `<p>Before we start coding, let's make sure we understand what we need to do:</p>
-          <ul>
-            <li>We have a sorted array of integers.</li>
-            <li>We need to find the index of a target value in this array.</li>
-            <li>If the target is not found, we return -1.</li>
-            <li>We need to use binary search to achieve O(log n) time complexity.</li>
-          </ul>`,
-          helpText: "Make sure you understand the problem before attempting to solve it."
-        },
-        {
-          title: "Step 2: Design an Algorithm",
-          content: `<p>Binary search works as follows:</p>
+    solutionSteps: [
+      {
+        stepNumber: 1,
+        title: "Step 1: Identify the Pattern",
+        content: `
+          <p>Based on the problem description, which algorithm pattern would be most efficient to solve this problem?</p>
+          <p>We have a <strong>sorted array</strong> and need to find a target value efficiently.</p>
+        `,
+        options: [
+          "Binary Search",
+          "Two Pointers",
+          "Sliding Window",
+          "Brute Force"
+        ],
+        explanation: "[FEEDBACK] Binary search is the most efficient way to search a sorted array in O(log N) time compared to linear search which takes O(N) time.",
+        hint: "Look at the array characteristics. It's sorted, which is a key clue. What's the optimal search strategy for sorted arrays?",
+        isInteractive: true
+      },
+      {
+        stepNumber: 2,
+        title: "Step 2: Choose the Template",
+        content: `
+          <p>Which Binary Search template would be most appropriate for this problem?</p>
+          <p>Consider what we're looking for and what needs to be returned.</p>
+        `,
+        options: [
+          "Template I: Basic Binary Search",
+          "Template II: Binary Search with Pre-processing",
+          "Template III: Binary Search with Post-processing",
+          "Template IV: Binary Search on Answer"
+        ],
+        explanation: "[FEEDBACK] Template I is sufficient since we're searching for an exact value in a sorted array and returning its index (or -1 if not found).",
+        hint: "Consider what you're searching for. Is it a direct match or something more complex? Do you need to process the result after finding a potential match?",
+        isInteractive: true
+      },
+      {
+        stepNumber: 3,
+        title: "Step 3: Implement Solution",
+        content: `
+          <p>Now, let's implement the Binary Search algorithm to solve this problem:</p>
+          <p>Remember key steps:</p>
           <ol>
-            <li>Set left pointer to the start of the array and right pointer to the end.</li>
-            <li>While left ≤ right, calculate the middle index.</li>
-            <li>If the element at the middle index equals the target, return the middle index.</li>
-            <li>If the target is less than the element at middle, search the left half.</li>
-            <li>If the target is greater than the element at middle, search the right half.</li>
-            <li>If the target is not found, return -1.</li>
-          </ol>`,
-          helpText: "Binary search is efficient for sorted arrays."
-        },
-        {
-          title: "Step 3: Implementation",
-          content: `<p>Now let's implement the binary search algorithm:</p>`,
-          code: `function binarySearch(nums, target) {
+            <li>Initialize pointers to the start and end of the array</li>
+            <li>Calculate the middle index</li>
+            <li>Compare target with middle element</li>
+            <li>Adjust search space based on comparison</li>
+            <li>Return index if found, or -1 if not found</li>
+          </ol>
+        `,
+        codeSamples: {
+          javascript: `function binarySearch(nums, target) {
   let left = 0;
   let right = nums.length - 1;
   
   while (left <= right) {
-    // Calculate middle index using integer division
     const mid = Math.floor((left + right) / 2);
     
-    // If target is found at mid, return mid
     if (nums[mid] === target) {
       return mid;
-    } 
-    // If target is less than element at mid, search left half
-    else if (nums[mid] > target) {
-      right = mid - 1;
-    } 
-    // If target is greater than element at mid, search right half
-    else {
+    } else if (nums[mid] < target) {
       left = mid + 1;
+    } else {
+      right = mid - 1;
     }
   }
   
-  // Target not found
   return -1;
 }`,
-          helpText: "Pay attention to the stopping condition and boundary updates."
-        },
-        {
-          title: "Step 4: Analyze Time & Space Complexity",
-          content: `<p>Let's analyze the time and space complexity of our solution:</p>
-          <ul>
-            <li><strong>Time Complexity:</strong> O(log n) - In each step we reduce the search space by half.</li>
-            <li><strong>Space Complexity:</strong> O(1) - We only use a constant amount of extra space.</li>
-          </ul>`,
-          options: [
-            "O(N) time, O(1) space",
-            "O(log N) time, O(1) space",
-            "O(log N) time, O(log N) space",
-            "O(N log N) time, O(1) space"
-          ],
-          helpText: "Binary search has logarithmic time complexity."
+          python: `def binary_search(nums, target):
+    left = 0
+    right = len(nums) - 1
+    
+    while left <= right:
+        mid = (left + right) // 2
+        
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+            
+    return -1`,
+          java: `public int binarySearch(int[] nums, int target) {
+    int left = 0;
+    int right = nums.length - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
         }
-      ]
     }
+    
+    return -1;
+}`,
+          cpp: `int binarySearch(vector<int>& nums, int target) {
+    int left = 0;
+    int right = nums.size() - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    
+    return -1;
+}`,
+          c: `int binarySearch(int* nums, int numsSize, int target) {
+    int left = 0;
+    int right = numsSize - 1;
+    
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    
+    return -1;
+}`
+        },
+        explanation: "This implementation maintains two pointers, left and right, and narrows down the search space by half in each iteration, achieving O(log n) time complexity.",
+        hint: "Remember the key components of binary search: calculating the middle index, comparing with target, and updating search boundaries. Make sure to handle the base case when the target is not found."
+      },
+      {
+        stepNumber: 4,
+        title: "Step 4: Analyze Complexity",
+        content: `
+          <p>Let's analyze the time and space complexity of our solution:</p>
+          <ul>
+            <li><strong>Time Complexity:</strong> O(log n) - In each step, we reduce the search space by half.</li>
+            <li><strong>Space Complexity:</strong> O(1) - We only use a constant amount of extra space regardless of input size.</li>
+          </ul>
+          <h3>Why is Binary Search O(log n)?</h3>
+          <p>Consider an array of size n:</p>
+          <ul>
+            <li>After 1st comparison: at most n/2 elements remain</li>
+            <li>After 2nd comparison: at most n/4 elements remain</li>
+            <li>After 3rd comparison: at most n/8 elements remain</li>
+            <li>...</li>
+            <li>After k comparisons: at most n/2^k elements remain</li>
+          </ul>
+          <p>When only 1 element remains: n/2^k = 1, so n = 2^k, thus k = log₂(n)</p>
+        `,
+        explanation: "Binary search achieves O(log n) time complexity because it divides the problem size in half with each step. This is much more efficient than linear search (O(n)) for large datasets.",
+        hint: "Think about how the input size affects the number of operations. For binary search, what happens to the search space in each iteration? How does this translate to computational steps?"
+      }
+    ]
   },
   {
     id: "flood-fill",
@@ -222,6 +288,127 @@ int** floodFill(int** image, int imageSize, int* imageColSize, int sr, int sc, i
       {
         input: "[[1,1,1],[1,1,0],[1,0,1]]\n1\n1\n2",
         expectedOutput: "[[2,2,2],[2,2,0],[2,0,1]]"
+      }
+    ],
+    solutionSteps: [
+      {
+        stepNumber: 1,
+        title: "Step 1: Identify the Pattern",
+        content: `
+          <p>Based on the problem description, which algorithm pattern would be most appropriate for this problem?</p>
+          <p>We need to change connected pixels with the same color starting from a given pixel.</p>
+        `,
+        options: [
+          "Graph Traversal (DFS/BFS)",
+          "Dynamic Programming",
+          "Greedy Algorithm",
+          "Binary Search"
+        ],
+        explanation: "[FEEDBACK] Graph traversal using DFS or BFS is ideal for this problem as we need to visit all connected pixels with the same original color.",
+        hint: "Think about how pixels are connected and how we need to explore adjacent pixels. What algorithm is best for exploring connected components?",
+        isInteractive: true
+      },
+      {
+        stepNumber: 2,
+        title: "Step 2: Choose the Approach",
+        content: `
+          <p>Which specific approach would be most efficient for flood fill?</p>
+          <p>Consider how we need to traverse connected pixels.</p>
+        `,
+        options: [
+          "Depth-First Search (DFS)",
+          "Breadth-First Search (BFS)",
+          "Union-Find",
+          "Iterative Scanning"
+        ],
+        explanation: "[FEEDBACK] DFS is a simple and efficient approach for flood fill because we can recursively explore all connected pixels with the same color.",
+        hint: "Between DFS and BFS, one is slightly easier to implement for this specific problem. Which one uses the call stack to naturally track the pixels to process?",
+        isInteractive: true
+      },
+      {
+        stepNumber: 3,
+        title: "Step 3: Implement Solution",
+        content: `
+          <p>Let's implement the Flood Fill algorithm using DFS:</p>
+          <p>Key steps:</p>
+          <ol>
+            <li>Check if the starting pixel already has the new color (to avoid infinite loops)</li>
+            <li>Get the original color to identify connected pixels</li>
+            <li>Use recursive DFS to fill all connected pixels with the same original color</li>
+            <li>Check bounds and original color match in each recursive call</li>
+          </ol>
+        `,
+        codeSamples: {
+          javascript: `function floodFill(image, sr, sc, color) {
+  // If starting pixel already has the new color, no change needed
+  if (image[sr][sc] === color) return image;
+  
+  const originalColor = image[sr][sc];
+  const rows = image.length;
+  const cols = image[0].length;
+  
+  function dfs(r, c) {
+    // Check boundaries and if current pixel has original color
+    if (r < 0 || r >= rows || c < 0 || c >= cols || image[r][c] !== originalColor) {
+      return;
+    }
+    
+    // Change color of current pixel
+    image[r][c] = color;
+    
+    // Recursively fill adjacent pixels
+    dfs(r+1, c); // Down
+    dfs(r-1, c); // Up
+    dfs(r, c+1); // Right
+    dfs(r, c-1); // Left
+  }
+  
+  dfs(sr, sc);
+  return image;
+}`,
+          python: `def flood_fill(image, sr, sc, color):
+    rows, cols = len(image), len(image[0])
+    original_color = image[sr][sc]
+    
+    # If starting pixel already has the new color, no change needed
+    if original_color == color:
+        return image
+    
+    def dfs(r, c):
+        # Check boundaries and if current pixel has original color
+        if r < 0 or r >= rows or c < 0 or c >= cols or image[r][c] != original_color:
+            return
+        
+        # Change color of current pixel
+        image[r][c] = color
+        
+        # Recursively fill adjacent pixels
+        dfs(r+1, c)  # Down
+        dfs(r-1, c)  # Up
+        dfs(r, c+1)  # Right
+        dfs(r, c-1)  # Left
+    
+    dfs(sr, sc)
+    return image`
+        },
+        explanation: "This implementation uses DFS to recursively fill all connected pixels that have the same original color. We first check if the starting pixel already has the target color to avoid unnecessary work.",
+        hint: "Remember to check boundary conditions and avoid infinite loops by changing the color before making recursive calls. Also, be careful not to modify pixels that don't match the original color."
+      },
+      {
+        stepNumber: 4,
+        title: "Step 4: Analyze Complexity",
+        content: `
+          <p>Let's analyze the time and space complexity of our solution:</p>
+          <ul>
+            <li><strong>Time Complexity:</strong> O(n) where n is the number of pixels in the image. In the worst case, we might have to visit all pixels (if they all have the same original color and are connected).</li>
+            <li><strong>Space Complexity:</strong> O(n) for the recursion call stack. In the worst case, this could be all pixels in the image.</li>
+          </ul>
+          <h3>Alternative BFS Approach</h3>
+          <p>While we used DFS, a BFS approach using a queue would also work well and would have the same complexity.</p>
+          <p>The main difference is that BFS would fill pixels layer by layer (first all immediate neighbors, then neighbors of neighbors, etc.), while DFS goes as deep as possible along one path before backtracking.</p>
+        `,
+        explanation: "The time complexity is O(n) because in the worst case, we might visit all pixels in the image. The space complexity is also O(n) due to the recursion stack in DFS.",
+        hint: "Think about what happens in the worst-case scenario where all pixels have the same color and are connected. How many pixels would be processed? How deep could the recursion stack get?"
       }
     ]
   },
@@ -910,7 +1097,3 @@ Output: 3`,
     ]
   }
 ];
-
-export function findProblemById(id: string): Problem | undefined {
-  return problems.find(problem => problem.id === id);
-}

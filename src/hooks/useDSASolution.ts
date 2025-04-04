@@ -61,7 +61,7 @@ export function useDSASolution(problemId: string, step: number) {
   };
 
   // Get the current step content
-  const currentStepContent = getStepContent(step, selectedOptionNumber, selectedLanguage);
+  const currentStepContent = getStepContent(problemId, step, selectedOptionNumber, selectedLanguage);
 
   return {
     selectedOptionNumber,

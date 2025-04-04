@@ -143,3 +143,51 @@ export interface DragItem {
   type: string;
   index: number;
 }
+
+export interface DSAProblem {
+  id: string;
+  title: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  description: string;
+  examples: string;
+  codeTemplate: string;
+  codeTemplates?: {
+    [key: string]: string;
+  };
+  language: string;
+  status: 'completed' | 'timed' | 'incomplete';
+  testCases: TestCase[];
+  patternHint?: string;
+  solutionSteps: SolutionStep[];
+}
+
+export interface SolutionStep {
+  stepNumber: number;
+  title: string;
+  content: string;
+  options?: string[];
+  code?: string;
+  codeSamples?: {
+    [key: string]: string;
+  };
+  explanation?: string;
+  hint?: string;
+  isInteractive?: boolean;
+}
+
+export interface TestCase {
+  input: string;
+  expectedOutput: string;
+}
+
+export interface StepContentData {
+  title: string;
+  content: string;
+  options?: string[];
+  code?: string;
+  codeSamples?: {
+    [key: string]: string;
+  };
+  explanation?: string;
+  hint?: string;
+}

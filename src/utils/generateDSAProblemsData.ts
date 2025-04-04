@@ -5,6 +5,63 @@ import fs from 'fs';
 import path from 'path';
 
 /**
+ * Helper functions for problem generation
+ */
+function generateId(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function generateCodeTemplates(title: string, pattern: string): Record<string, string> {
+  return {
+    javascript: `/**
+ * Problem: ${title}
+ * Pattern: ${pattern}
+ */
+function solution(params) {
+  // Your solution here
+  
+  return result;
+}`,
+    python: `"""
+Problem: ${title}
+Pattern: ${pattern}
+"""
+def solution(params):
+    # Your solution here
+    
+    return result`,
+    java: `/**
+ * Problem: ${title}
+ * Pattern: ${pattern}
+ */
+class Solution {
+    public Result solution(Params params) {
+        // Your solution here
+        
+        return result;
+    }
+}`
+  };
+}
+
+function generateTestCases(description: string): { input: string; expectedOutput: string }[] {
+  // Simple example test cases generator
+  return [
+    {
+      input: "Example Input 1",
+      expectedOutput: "Example Output 1"
+    },
+    {
+      input: "Example Input 2",
+      expectedOutput: "Example Output 2"
+    }
+  ];
+}
+
+/**
  * Generate DSA problems data and save to a file
  */
 function generateAndSaveDSAProblems(
@@ -539,56 +596,6 @@ Provide the output as a valid JSON object with no additional text or formatting.
   }
   
   return problems;
-}
-
-/**
- * Save a set of problems generated with OpenAI to a file
- */
-async function generateAndSaveProblemSetWithOpenAI(
-  count: number = 5,
-  options: { 
-    complexityLevel?: number;
-    includeVisualization?: boolean;
-  } = {}
-): Promise<void> {
-  console.log(`🚀 Generating ${count} DSA problems using OpenAI...`);
-  
-  const problems = await generateDSAProblemSetWithOpenAI(count, options);
-  
-  // Format the problems as a JavaScript export
-  const fileContent = `
-/**
- * Auto-generated DSA problems using OpenAI
- * Generated on: ${new Date().toISOString()}
- * Generation options: ${JSON.stringify(options)}
- */
-import { DSAProblem } from '@/types/course';
-
-export const dsaProblems: DSAProblem[] = ${JSON.stringify(problems, null, 2)};
-
-/**
- * Helper function to find a problem by ID
- */
-export function findProblemById(id: string): DSAProblem | undefined {
-  return dsaProblems.find(problem => problem.id === id);
-}
-`;
-
-  // Ensure the data directory exists
-  const dataDir = path.resolve(__dirname, '../../src/data');
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
-  }
-
-  // Write the file
-  fs.writeFileSync(
-    path.resolve(dataDir, 'dsaProblems.ts'),
-    fileContent,
-    'utf-8'
-  );
-
-  console.log(`✅ Generated ${problems.length} DSA problems using OpenAI and saved to src/data/dsaProblems.ts`);
-  console.log(`   Generation options: ${JSON.stringify(options)}`);
 }
 
 // If this script is run directly (not imported)

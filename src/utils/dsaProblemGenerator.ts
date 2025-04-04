@@ -1,8 +1,13 @@
-
 import { DSAProblem, SolutionStep, TestCase } from '@/types/course';
 
 // Difficulty levels for problems
 type Difficulty = 'Easy' | 'Medium' | 'Hard';
+
+// Advanced options for problem generation
+interface GenerationOptions {
+  complexityLevel?: number;  // 0 to 1, affects the complexity of solutions
+  includeVisualization?: boolean; // Whether to include visualization hints
+}
 
 // Languages supported for code templates
 const SUPPORTED_LANGUAGES = ['javascript', 'python', 'java', 'cpp', 'c'];
@@ -145,17 +150,29 @@ function generateTestCases(problemDescription: string): TestCase[] {
 }
 
 /**
- * Generates solution steps for a problem
+ * Generates solution steps for a problem with optional customization
  */
-function generateSolutionSteps(problemTitle: string, pattern: string): SolutionStep[] {
-  // In a real implementation, you would use an LLM to generate appropriate solution steps
-  // This is a simplified version that creates a standard 4-step solution
-  return [
+function generateSolutionSteps(
+  problemTitle: string, 
+  pattern: string,
+  options: GenerationOptions = {}
+): SolutionStep[] {
+  const { complexityLevel = 0.5, includeVisualization = false } = options;
+  
+  // Determine step count based on complexity level
+  const stepCount = complexityLevel < 0.3 ? 3 : 
+                    complexityLevel < 0.7 ? 4 : 5;
+  
+  // Basic steps that are always included
+  const baseSteps: SolutionStep[] = [
     {
       stepNumber: 1,
       title: "Step 1: Identify the Pattern",
       content: `
         <p>Based on the problem description, which algorithm pattern would be most efficient to solve "${problemTitle}"?</p>
+        ${includeVisualization ? `<div class="viz-container p-4 bg-muted rounded-md my-4">
+          <p class="text-sm text-muted-foreground">Pattern visualization will appear here</p>
+        </div>` : ''}
       `,
       options: [
         pattern,
@@ -172,6 +189,9 @@ function generateSolutionSteps(problemTitle: string, pattern: string): SolutionS
       title: "Step 2: Plan the Approach",
       content: `
         <p>What key strategy should we use to implement the ${pattern} for "${problemTitle}"?</p>
+        ${includeVisualization ? `<div class="viz-container p-4 bg-muted rounded-md my-4">
+          <p class="text-sm text-muted-foreground">Strategy visualization will appear here</p>
+        </div>` : ''}
       `,
       options: [
         "Implement the standard template with proper boundary checks",
@@ -182,18 +202,29 @@ function generateSolutionSteps(problemTitle: string, pattern: string): SolutionS
       explanation: `[FEEDBACK] The standard template with proper boundary checks works well for most ${pattern} problems, including "${problemTitle}".`,
       hint: `Consider the edge cases and boundary conditions specific to this problem.`,
       isInteractive: true
-    },
-    {
-      stepNumber: 3,
-      title: "Step 3: Implement Solution",
-      content: `<p>Now, let's implement the solution to solve "${problemTitle}" using the ${pattern} approach:</p>`,
-      codeSamples: generateCodeTemplates(problemTitle, pattern),
-      explanation: `The implementation above uses ${pattern} to solve "${problemTitle}" efficiently.`,
-      hint: `Pay attention to the initialization of variables and loop conditions.`
-    },
-    {
-      stepNumber: 4,
-      title: "Step 4: Analyze Complexity",
+    }
+  ];
+  
+  // Add implementation step
+  baseSteps.push({
+    stepNumber: 3,
+    title: "Step 3: Implement Solution",
+    content: `
+      <p>Now, let's implement the solution to solve "${problemTitle}" using the ${pattern} approach:</p>
+      ${includeVisualization ? `<div class="viz-container p-4 bg-muted rounded-md my-4">
+        <p class="text-sm text-muted-foreground">Code visualization will appear here</p>
+      </div>` : ''}
+    `,
+    codeSamples: generateCodeTemplates(problemTitle, pattern),
+    explanation: `The implementation above uses ${pattern} to solve "${problemTitle}" efficiently.`,
+    hint: `Pay attention to the initialization of variables and loop conditions.`
+  });
+  
+  // For higher complexity, add optimization step
+  if (complexityLevel >= 0.3) {
+    baseSteps.push({
+      stepNumber: baseSteps.length + 1,
+      title: `Step ${baseSteps.length + 1}: Analyze Complexity`,
       content: `
         <p>Let's analyze the time and space complexity of our ${pattern} solution for "${problemTitle}":</p>
         <ul>
@@ -204,8 +235,31 @@ function generateSolutionSteps(problemTitle: string, pattern: string): SolutionS
       `,
       explanation: `The ${pattern} approach for "${problemTitle}" achieves ${getTimeComplexity(pattern)} time complexity, which is optimal for this type of problem.`,
       hint: `Consider how the problem constraints affect the worst-case performance.`
-    }
-  ];
+    });
+  }
+  
+  // For highest complexity, add optimization & edge cases step
+  if (complexityLevel >= 0.7) {
+    baseSteps.push({
+      stepNumber: baseSteps.length + 1,
+      title: `Step ${baseSteps.length + 1}: Optimize & Handle Edge Cases`,
+      content: `
+        <p>Let's optimize our solution and handle edge cases for "${problemTitle}":</p>
+        <ul>
+          <li><strong>Edge Case 1:</strong> Empty input</li>
+          <li><strong>Edge Case 2:</strong> Single element input</li>
+          <li><strong>Edge Case 3:</strong> Duplicates in input</li>
+        </ul>
+        ${includeVisualization ? `<div class="viz-container p-4 bg-muted rounded-md my-4">
+          <p class="text-sm text-muted-foreground">Optimization visualization will appear here</p>
+        </div>` : ''}
+      `,
+      explanation: `Handling these edge cases ensures our ${pattern} solution for "${problemTitle}" is robust and production-ready.`,
+      hint: `Think about what could go wrong with unusual inputs.`
+    });
+  }
+  
+  return baseSteps;
 }
 
 /**
@@ -281,19 +335,20 @@ function getSpaceComplexity(pattern: string): string {
 }
 
 /**
- * Generates a complete DSA problem
+ * Generates a complete DSA problem with customization options
  */
 export function generateDSAProblem(
   title: string, 
   difficulty: Difficulty,
   pattern: string,
   description: string,
-  examples: string
+  examples: string,
+  options: GenerationOptions = {}
 ): DSAProblem {
   const id = generateId(title);
   const codeTemplates = generateCodeTemplates(title, pattern);
   const testCases = generateTestCases(description);
-  const solutionSteps = generateSolutionSteps(title, pattern);
+  const solutionSteps = generateSolutionSteps(title, pattern, options);
   
   return {
     id,
@@ -312,9 +367,9 @@ export function generateDSAProblem(
 }
 
 /**
- * Generate a full set of DSA problems
+ * Generate a full set of DSA problems with more tailored options
  */
-export function generateDSAProblemSet(count: number = 15): DSAProblem[] {
+export function generateDSAProblemSet(count: number = 15, options: GenerationOptions = {}): DSAProblem[] {
   // In a real implementation, you would use an LLM API to generate these
   // This is a simplified version with predefined problems
   
@@ -325,14 +380,16 @@ export function generateDSAProblemSet(count: number = 15): DSAProblem[] {
       "Binary Search",
       `<p>Given a sorted array of distinct integers and a target value, return the index if the target is found. If not, return the index where it would be if it were inserted in order.</p>
        <p>You must write an algorithm with O(log n) runtime complexity.</p>`,
-      "Input: nums = [1,3,5,6], target = 5\nOutput: 2"
+      "Input: nums = [1,3,5,6], target = 5\nOutput: 2",
+      options
     ),
     generateDSAProblem(
       "Longest Substring Without Repeating Characters",
       "Medium",
       "Sliding Window",
       `<p>Given a string s, find the length of the longest substring without repeating characters.</p>`,
-      "Input: s = \"abcabcbb\"\nOutput: 3\nExplanation: The answer is \"abc\", with the length of 3."
+      "Input: s = \"abcabcbb\"\nOutput: 3\nExplanation: The answer is \"abc\", with the length of 3.",
+      options
     ),
     generateDSAProblem(
       "Two Sum",
@@ -340,17 +397,19 @@ export function generateDSAProblemSet(count: number = 15): DSAProblem[] {
       "Hash Table",
       `<p>Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.</p>
        <p>You may assume that each input would have exactly one solution, and you may not use the same element twice.</p>`,
-      "Input: nums = [2,7,11,15], target = 9\nOutput: [0,1]\nExplanation: Because nums[0] + nums[1] == 9, we return [0, 1]."
+      "Input: nums = [2,7,11,15], target = 9\nOutput: [0,1]\nExplanation: Because nums[0] + nums[1] == 9, we return [0, 1].",
+      options
     )
   ];
   
-  // Add more problems to reach the desired count
+  // Add more problems to reach the desired count with balanced distribution
   const patterns = PROBLEM_PATTERNS;
   const difficulties: Difficulty[] = ['Easy', 'Medium', 'Hard'];
   
   while (problems.length < count) {
+    // Ensure diverse distribution of patterns and difficulties
     const patternIndex = problems.length % patterns.length;
-    const difficultyIndex = problems.length % difficulties.length;
+    const difficultyIndex = Math.floor(problems.length / patterns.length) % difficulties.length;
     
     const title = `${patterns[patternIndex]} Problem ${problems.length + 1}`;
     const difficulty = difficulties[difficultyIndex];
@@ -358,20 +417,29 @@ export function generateDSAProblemSet(count: number = 15): DSAProblem[] {
     const description = `<p>This is a problem that demonstrates the ${pattern} technique. Implement a solution that solves it efficiently.</p>`;
     const examples = `Input: example\nOutput: solution\nExplanation: This is how the solution works.`;
     
-    problems.push(generateDSAProblem(title, difficulty, pattern, description, examples));
+    // Adjust complexity based on difficulty
+    const complexityLevel = difficulty === 'Easy' ? 0.3 : 
+                           difficulty === 'Medium' ? 0.6 : 0.9;
+    
+    const adjustedOptions = {
+      ...options,
+      complexityLevel
+    };
+    
+    problems.push(generateDSAProblem(title, difficulty, pattern, description, examples, adjustedOptions));
   }
   
   return problems;
 }
 
 /**
- * Usage example:
- * 
- * import { generateDSAProblemSet } from './dsaProblemGenerator';
- * 
- * // Generate 15 DSA problems
- * const problems = generateDSAProblemSet(15);
- * 
- * // Use the problems in your application
- * console.log(JSON.stringify(problems, null, 2));
+ * Export a function to generate and save problems
  */
+export function generateAndSaveProblemSet(count: number = 15, options: GenerationOptions = {}): DSAProblem[] {
+  const problems = generateDSAProblemSet(count, options);
+  
+  // In a real implementation, you would save these to a database or file
+  console.log(`Generated ${problems.length} DSA problems with the following options:`, options);
+  
+  return problems;
+}

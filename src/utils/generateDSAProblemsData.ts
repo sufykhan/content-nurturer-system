@@ -7,14 +7,21 @@ import path from 'path';
 /**
  * Generate DSA problems data and save to a file
  */
-function generateAndSaveDSAProblems(count: number = 15): void {
-  const problems = generateDSAProblemSet(count);
+function generateAndSaveDSAProblems(
+  count: number = 15, 
+  options: { 
+    complexityLevel?: number;
+    includeVisualization?: boolean;
+  } = {}
+): void {
+  const problems = generateDSAProblemSet(count, options);
   
   // Format the problems as a JavaScript export
   const fileContent = `
 /**
  * Auto-generated DSA problems for the learning platform
  * Generated on: ${new Date().toISOString()}
+ * Generation options: ${JSON.stringify(options)}
  */
 import { DSAProblem } from '@/types/course';
 
@@ -42,12 +49,20 @@ export function findProblemById(id: string): DSAProblem | undefined {
   );
 
   console.log(`✅ Generated ${problems.length} DSA problems and saved to src/data/dsaProblems.ts`);
+  console.log(`   Generation options: ${JSON.stringify(options)}`);
 }
 
 // If this script is run directly (not imported)
 if (require.main === module) {
-  const count = process.argv[2] ? parseInt(process.argv[2]) : 15;
-  generateAndSaveDSAProblems(count);
+  const args = process.argv.slice(2);
+  const count = args[0] ? parseInt(args[0]) : 15;
+  const includeViz = args[1] === 'viz' || args[1] === 'true';
+  const complexity = args[2] ? parseFloat(args[2]) : 0.5;
+  
+  generateAndSaveDSAProblems(count, {
+    includeVisualization: includeViz,
+    complexityLevel: complexity
+  });
 }
 
 export { generateAndSaveDSAProblems };

@@ -619,10 +619,11 @@ if (require.main === module) {
   }
 }
 
+// Export all the necessary functions, ensuring generateDSAProblemsWithAI is only exported once
 export { 
   generateAndSaveDSAProblems,
   generateDSAProblemWithOpenAI,
   generateDSAProblemSetWithOpenAI,
-  generateAndSaveProblemSetWithOpenAI,
-  generateDSAProblemsWithAI
+  generateAndSaveProblemSetWithOpenAI
+  // generateDSAProblemsWithAI is already exported above, so don't include it here
 };

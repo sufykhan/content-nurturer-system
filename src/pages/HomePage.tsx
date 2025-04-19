@@ -8,6 +8,7 @@ import GoogleOneTap from '@/components/auth/GoogleOneTap';
 import WorkflowSteps from '@/components/home/WorkflowSteps';
 import CuratedContent from '@/components/home/CuratedContent';
 import InitialHook from '@/components/home/InitialHook';
+import TestimonialCarousel from '@/components/home/TestimonialCarousel';
 
 const HomePage = () => {
   return (
@@ -16,6 +17,7 @@ const HomePage = () => {
       <HeroSection />
       <CuratedContent />
       <WorkflowSteps />
+      <TestimonialCarousel />
       <FeaturedTopics />
       <CtaSection />
       <GoogleOneTap />

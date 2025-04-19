@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, BookOpen, User, LogOut, ChevronDown } from 'lucide-react';
-import { ThemeToggle } from '../theme/ThemeToggle';
+import ThemeToggle from '../theme/ThemeToggle';  // Changed from named import to default import
 import { Button } from '@/components/ui/button';
 import { 
   NavigationMenu, 

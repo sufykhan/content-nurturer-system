@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, BookOpen, User, LogOut, ChevronDown } from 'lucide-react';
@@ -29,13 +28,15 @@ const HeaderThemeToggle = () => {
 
   return (
     <header className={cn(
-      "sticky top-0 z-50 w-full border-b backdrop-blur supports-[backdrop-filter]:bg-background/60",
-      isDark ? "bg-gray-900/95 border-gray-800" : "bg-white/95 border-gray-200"
+      "sticky top-0 z-50 w-full border-b",
+      isDark 
+        ? "bg-background/95 border-border backdrop-blur" 
+        : "bg-background/95 border-border backdrop-blur"
     )}>
       <div className="container flex items-center h-14 px-4 mx-auto">
         <Link to="/" className={cn(
           "flex items-center gap-2 mr-4",
-          isDark ? "text-gray-100" : "text-gray-900"
+          isDark ? "text-primary-foreground" : "text-primary"
         )}>
           <BookOpen className="h-6 w-6" />
           <span className="text-xl font-bold hidden sm:inline-block">EduNest</span>
@@ -49,8 +50,8 @@ const HeaderThemeToggle = () => {
                 <Link to="/" className={cn(
                   "px-4 py-2 text-sm font-medium transition-colors",
                   isActive('/') 
-                    ? (isDark ? "text-white" : "text-primary")
-                    : (isDark ? "text-gray-400 hover:text-white" : "text-gray-600 hover:text-primary"),
+                    ? "text-primary" 
+                    : "text-muted-foreground hover:text-primary"
                 )}>
                   Home
                 </Link>
@@ -59,8 +60,8 @@ const HeaderThemeToggle = () => {
                 <NavigationMenuTrigger 
                   className={cn(
                     isActive('/topics') 
-                      ? (isDark ? "text-white" : "text-primary")
-                      : (isDark ? "text-gray-400 hover:text-white" : "text-gray-600 hover:text-primary")
+                      ? "text-primary" 
+                      : "text-muted-foreground hover:text-primary"
                   )}
                 >
                   Topics
@@ -68,7 +69,7 @@ const HeaderThemeToggle = () => {
                 <NavigationMenuContent>
                   <div className={cn(
                     "w-[400px] p-4 grid gap-3",
-                    isDark ? "bg-gray-900" : "bg-white"
+                    isDark ? "bg-popover" : "bg-background"
                   )}>
                     <div className="grid grid-cols-2 gap-2">
                       <Link to="/topics/algorithms" className={cn(
@@ -104,8 +105,8 @@ const HeaderThemeToggle = () => {
                 <Link to="/problems" className={cn(
                   "px-4 py-2 text-sm font-medium transition-colors",
                   isActive('/problems') 
-                    ? (isDark ? "text-white" : "text-primary")
-                    : (isDark ? "text-gray-400 hover:text-white" : "text-gray-600 hover:text-primary")
+                    ? "text-primary" 
+                    : "text-muted-foreground hover:text-primary"
                 )}>
                   Problems
                 </Link>
@@ -114,8 +115,8 @@ const HeaderThemeToggle = () => {
                 <Link to="/about" className={cn(
                   "px-4 py-2 text-sm font-medium transition-colors",
                   isActive('/about') 
-                    ? (isDark ? "text-white" : "text-primary")
-                    : (isDark ? "text-gray-400 hover:text-white" : "text-gray-600 hover:text-primary")
+                    ? "text-primary" 
+                    : "text-muted-foreground hover:text-primary"
                 )}>
                   About
                 </Link>
@@ -128,18 +129,14 @@ const HeaderThemeToggle = () => {
             
             {isLoggedIn ? (
               <div className="flex items-center gap-4">
-                <Link to="/profile" className={cn(
-                  "hover:text-primary transition-colors",
-                  isDark ? "text-gray-300" : "text-gray-700"
-                )}>Profile</Link>
+                <Link to="/profile" className="text-muted-foreground hover:text-primary transition-colors">
+                  Profile
+                </Link>
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className={cn(
-                    "flex items-center gap-2",
-                    isDark ? "border-gray-700 hover:border-gray-600" : ""
-                  )}
                   onClick={toggleLogin}
+                  className="flex items-center gap-2"
                 >
                   <LogOut className="h-4 w-4" />
                   Sign Out
@@ -149,11 +146,8 @@ const HeaderThemeToggle = () => {
               <Button 
                 variant="outline" 
                 size="sm" 
-                className={cn(
-                  "flex items-center gap-2",
-                  isDark ? "border-gray-700 hover:border-gray-600" : ""
-                )}
                 onClick={toggleLogin}
+                className="flex items-center gap-2"
               >
                 <User className="h-4 w-4" />
                 Sign In
@@ -168,7 +162,7 @@ const HeaderThemeToggle = () => {
           <button 
             className={cn(
               "ml-4 p-2",
-              isDark ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-900"
+              "text-muted-foreground hover:text-primary"
             )}
             onClick={toggleMenu}
             aria-label="Toggle menu"
@@ -180,67 +174,46 @@ const HeaderThemeToggle = () => {
       
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className={cn(
-          "container md:hidden",
-          isDark ? "bg-gray-900" : "bg-white"
-        )}>
+        <div className="container md:hidden">
           <nav className={cn(
             "flex flex-col space-y-4 py-4 px-4 border-t",
-            isDark ? "border-gray-800" : "border-gray-200"
+            isDark ? "border-border" : "border-border"
           )}>
             <Link 
               to="/" 
-              className={cn(
-                "py-2",
-                isDark ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-900"
-              )}
+              className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >
               Home
             </Link>
             <Link 
               to="/topics" 
-              className={cn(
-                "py-2",
-                isDark ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-900"
-              )}
+              className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >
               Topics
             </Link>
             <Link 
               to="/problems" 
-              className={cn(
-                "py-2",
-                isDark ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-900"
-              )}
+              className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >
               Problems
             </Link>
             <Link 
               to="/about" 
-              className={cn(
-                "py-2",
-                isDark ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-900"
-              )}
+              className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >
               About
             </Link>
             
-            <div className={cn(
-              "pt-2",
-              isDark ? "border-t border-gray-800" : "border-t border-gray-200"
-            )}>
+            <div className="pt-2 border-t border-border">
               {isLoggedIn ? (
                 <>
                   <Link 
                     to="/profile" 
-                    className={cn(
-                      "py-2 block",
-                      isDark ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-900"
-                    )}
+                    className="py-2 block text-muted-foreground hover:text-primary transition-colors"
                     onClick={toggleMenu}
                   >
                     Profile
@@ -248,10 +221,7 @@ const HeaderThemeToggle = () => {
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className={cn(
-                      "w-full justify-center mt-2",
-                      isDark ? "border-gray-700 hover:border-gray-600" : ""
-                    )}
+                    className="w-full justify-center mt-2"
                     onClick={() => {toggleLogin(); toggleMenu();}}
                   >
                     <LogOut className="h-4 w-4 mr-2" />
@@ -262,10 +232,7 @@ const HeaderThemeToggle = () => {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className={cn(
-                    "w-full justify-center",
-                    isDark ? "border-gray-700 hover:border-gray-600" : ""
-                  )}
+                  className="w-full justify-center"
                   onClick={() => {toggleLogin(); toggleMenu();}}
                 >
                   <User className="h-4 w-4 mr-2" />
@@ -281,4 +248,3 @@ const HeaderThemeToggle = () => {
 };
 
 export default HeaderThemeToggle;
-

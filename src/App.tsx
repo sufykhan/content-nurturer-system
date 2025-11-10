@@ -24,6 +24,7 @@ import DSAProblemListPage from "./pages/DSAProblemListPage";
 import DSAProblemDetailPage from "./pages/DSAProblemDetailPage";
 import DSAProblemSolutionPage from "./pages/DSAProblemSolutionPage";
 import CourseManagementPage from './pages/CourseManagementPage';
+import ProgressDashboard from './pages/ProgressDashboard';
 
 const queryClient = new QueryClient();
 
@@ -52,7 +53,10 @@ const App = () => (
               <Route path="/problems" element={<DSAProblemListPage />} />
               <Route path="/problems/:id" element={<DSAProblemDetailPage />} />
               <Route path="/problems/:id/solution/:step" element={<DSAProblemSolutionPage />} />
-              
+
+              {/* Progress Dashboard */}
+              <Route path="/progress" element={<ProgressDashboard />} />
+
               {/* Protected routes - require authentication */}
               <Route element={<ProtectedRoute />}>
                 <Route path="/profile" element={<ProfilePage />} />

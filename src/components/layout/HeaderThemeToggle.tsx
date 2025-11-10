@@ -104,18 +104,28 @@ const HeaderThemeToggle = () => {
               <NavigationMenuItem>
                 <Link to="/problems" className={cn(
                   "px-4 py-2 text-sm font-medium transition-colors",
-                  isActive('/problems') 
-                    ? "text-primary" 
+                  isActive('/problems')
+                    ? "text-primary"
                     : "text-muted-foreground hover:text-primary"
                 )}>
                   Problems
                 </Link>
               </NavigationMenuItem>
               <NavigationMenuItem>
+                <Link to="/progress" className={cn(
+                  "px-4 py-2 text-sm font-medium transition-colors",
+                  isActive('/progress')
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-primary"
+                )}>
+                  Progress
+                </Link>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
                 <Link to="/about" className={cn(
                   "px-4 py-2 text-sm font-medium transition-colors",
-                  isActive('/about') 
-                    ? "text-primary" 
+                  isActive('/about')
+                    ? "text-primary"
                     : "text-muted-foreground hover:text-primary"
                 )}>
                   About
@@ -193,15 +203,22 @@ const HeaderThemeToggle = () => {
             >
               Topics
             </Link>
-            <Link 
-              to="/problems" 
+            <Link
+              to="/problems"
               className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >
               Problems
             </Link>
-            <Link 
-              to="/about" 
+            <Link
+              to="/progress"
+              className="text-muted-foreground hover:text-primary transition-colors"
+              onClick={toggleMenu}
+            >
+              Progress
+            </Link>
+            <Link
+              to="/about"
               className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >

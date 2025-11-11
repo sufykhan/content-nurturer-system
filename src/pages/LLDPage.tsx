@@ -146,10 +146,12 @@ export default function LLDPage() {
                         </div>
                       </div>
 
-                      <Button className="w-full group-hover:bg-purple-600 transition-colors">
-                        View Solution
-                        <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </Button>
+                      <Link to={`/lld/${problem.id}`}>
+                        <Button className="w-full group-hover:bg-purple-600 transition-colors">
+                          View Solution
+                          <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        </Button>
+                      </Link>
                     </CardContent>
                   </Card>
                 ))}

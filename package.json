@@ -52,6 +52,7 @@
     "lucide-react": "^0.462.0",
     "markdown-it": "^14.1.0",
     "marked": "^11.2.0",
+    "mermaid": "^11.12.1",
     "next-themes": "^0.3.0",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",

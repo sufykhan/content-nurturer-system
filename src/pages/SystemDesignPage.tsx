@@ -133,10 +133,12 @@ export default function SystemDesignPage() {
                         </div>
                       </div>
 
-                      <Button className="w-full group-hover:bg-blue-600 transition-colors">
-                        View Solution
-                        <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </Button>
+                      <Link to={`/system-design/${problem.id}`}>
+                        <Button className="w-full group-hover:bg-blue-600 transition-colors">
+                          View Solution
+                          <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        </Button>
+                      </Link>
                     </CardContent>
                   </Card>
                 ))}

@@ -8,6 +8,8 @@ export interface LLDProblem {
   solidPrinciples: string[];
   classCount: number;
   requirements: string[];
+  classDiagram?: string; // Class diagram (Mermaid)
+  sequence?: string; // Sequence diagram (Mermaid)
 }
 
 export const lldProblems: LLDProblem[] = [
@@ -29,6 +31,136 @@ export const lldProblems: LLDProblem[] = [
       "Find nearest available spot",
       "Display available spots count",
     ],
+    classDiagram: `classDiagram
+    class ParkingLot {
+        -String name
+        -List~ParkingFloor~ floors
+        -List~EntryGate~ entryGates
+        -List~ExitGate~ exitGates
+        +addFloor(floor)
+        +getAvailableSpot(vehicleType) ParkingSpot
+        +isFull() bool
+    }
+
+    class ParkingFloor {
+        -int floorNumber
+        -List~ParkingSpot~ spots
+        +getAvailableSpot(vehicleType) ParkingSpot
+        +updateDisplayBoard()
+    }
+
+    class ParkingSpot {
+        -String spotId
+        -VehicleType type
+        -bool isAvailable
+        -Vehicle vehicle
+        +assignVehicle(vehicle)
+        +removeVehicle()
+        +isAvailable() bool
+    }
+
+    class Vehicle {
+        <<abstract>>
+        -String licensePlate
+        -VehicleType type
+        +getType() VehicleType
+    }
+
+    class Car {
+        +getType() VehicleType
+    }
+
+    class Bike {
+        +getType() VehicleType
+    }
+
+    class Truck {
+        +getType() VehicleType
+    }
+
+    class ParkingTicket {
+        -String ticketId
+        -DateTime entryTime
+        -DateTime exitTime
+        -ParkingSpot spot
+        -Vehicle vehicle
+        +calculateFee() double
+    }
+
+    class EntryGate {
+        -int gateId
+        +issueTicket(vehicle) ParkingTicket
+    }
+
+    class ExitGate {
+        -int gateId
+        +processExit(ticket) double
+    }
+
+    class PaymentProcessor {
+        <<interface>>
+        +processPayment(amount) bool
+    }
+
+    class CashPayment {
+        +processPayment(amount) bool
+    }
+
+    class CardPayment {
+        +processPayment(amount) bool
+    }
+
+    class DisplayBoard {
+        -ParkingFloor floor
+        +updateDisplay()
+    }
+
+    ParkingLot "1" *-- "many" ParkingFloor
+    ParkingLot "1" *-- "many" EntryGate
+    ParkingLot "1" *-- "many" ExitGate
+    ParkingFloor "1" *-- "many" ParkingSpot
+    ParkingFloor "1" -- "1" DisplayBoard
+    ParkingSpot "1" -- "0..1" Vehicle
+    Vehicle <|-- Car
+    Vehicle <|-- Bike
+    Vehicle <|-- Truck
+    ParkingTicket "1" -- "1" ParkingSpot
+    ParkingTicket "1" -- "1" Vehicle
+    PaymentProcessor <|.. CashPayment
+    PaymentProcessor <|.. CardPayment
+    ExitGate ..> PaymentProcessor`,
+    sequence: `sequenceDiagram
+    actor Driver
+    participant Entry as Entry Gate
+    participant PL as Parking Lot
+    participant Spot as Parking Spot
+    participant Ticket as Parking Ticket
+    participant Exit as Exit Gate
+    participant Payment as Payment Processor
+
+    Note over Driver,Payment: Vehicle Entry
+    Driver->>Entry: Request entry with Vehicle
+    Entry->>PL: Find available spot for vehicle type
+    PL->>Spot: Get available spot
+    Spot-->>PL: Return available spot
+    PL-->>Entry: Spot assigned
+    Entry->>Ticket: Create ticket (spot, vehicle, time)
+    Ticket-->>Entry: Ticket created
+    Entry-->>Driver: Issue ticket
+
+    Note over Driver,Payment: Parking Duration
+    Note over Spot: Vehicle parked<br/>Spot marked occupied
+
+    Note over Driver,Payment: Vehicle Exit
+    Driver->>Exit: Present ticket
+    Exit->>Ticket: Get ticket details
+    Ticket-->>Exit: Spot, vehicle, entry time
+    Exit->>Ticket: Calculate parking fee
+    Ticket-->>Exit: Fee amount
+    Exit->>Payment: Process payment
+    Payment-->>Exit: Payment successful
+    Exit->>Spot: Mark spot available
+    Exit-->>Driver: Exit gate opens`,
   },
   {
     id: "elevator-system",
@@ -87,6 +219,116 @@ export const lldProblems: LLDProblem[] = [
       "Player turns",
       "Undo/Redo functionality",
     ],
+    classDiagram: `classDiagram
+    class ChessGame {
+        -Board board
+        -Player[] players
+        -GameStatus status
+        -List~Move~ moveHistory
+        +makeMove(move) bool
+        +undoMove()
+        +isCheckmate() bool
+        +isStalemate() bool
+    }
+
+    class Board {
+        -Cell[][] cells
+        +getCell(x, y) Cell
+        +resetBoard()
+        +printBoard()
+    }
+
+    class Cell {
+        -int x
+        -int y
+        -Piece piece
+        +getPiece() Piece
+        +setPiece(piece)
+        +isEmpty() bool
+    }
+
+    class Player {
+        -String name
+        -Color color
+        -bool isHuman
+        +makeMove() Move
+    }
+
+    class Piece {
+        <<abstract>>
+        -Color color
+        -bool isAlive
+        +canMove(board, start, end) bool
+        +move(board, start, end)
+    }
+
+    class King {
+        -bool hasMoved
+        +canMove(board, start, end) bool
+        +canCastle() bool
+    }
+
+    class Queen {
+        +canMove(board, start, end) bool
+    }
+
+    class Rook {
+        -bool hasMoved
+        +canMove(board, start, end) bool
+    }
+
+    class Bishop {
+        +canMove(board, start, end) bool
+    }
+
+    class Knight {
+        +canMove(board, start, end) bool
+    }
+
+    class Pawn {
+        -bool hasMoved
+        +canMove(board, start, end) bool
+        +canEnPassant() bool
+    }
+
+    class Move {
+        -Player player
+        -Cell start
+        -Cell end
+        -Piece pieceMoved
+        -Piece pieceCaptured
+        +execute()
+        +undo()
+    }
+
+    class GameStatus {
+        <<enumeration>>
+        ACTIVE
+        CHECK
+        CHECKMATE
+        STALEMATE
+        RESIGN
+    }
+
+    class Color {
+        <<enumeration>>
+        WHITE
+        BLACK
+    }
+
+    ChessGame "1" *-- "1" Board
+    ChessGame "1" *-- "2" Player
+    ChessGame "1" *-- "many" Move
+    Board "1" *-- "64" Cell
+    Cell "1" o-- "0..1" Piece
+    Piece <|-- King
+    Piece <|-- Queen
+    Piece <|-- Rook
+    Piece <|-- Bishop
+    Piece <|-- Knight
+    Piece <|-- Pawn
+    Move "1" -- "1" Player
+    Move "1" -- "2" Cell`,
   },
   {
     id: "atm-system",

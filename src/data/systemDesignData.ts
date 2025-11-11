@@ -10,6 +10,8 @@ export interface SystemDesignProblem {
   requirements: string[];
   constraints: string[];
   components: string[];
+  hld?: string; // High-Level Design diagram (Mermaid)
+  sequence?: string; // Sequence diagram (Mermaid)
 }
 
 export const systemDesignProblems: SystemDesignProblem[] = [
@@ -45,6 +47,88 @@ export const systemDesignProblems: SystemDesignProblem[] = [
       "Cache (Redis)",
       "Analytics Service",
     ],
+    hld: `graph TB
+    subgraph "Client Layer"
+        C[Clients/Browsers]
+    end
+
+    subgraph "Load Balancing"
+        LB[Load Balancer]
+    end
+
+    subgraph "Application Layer"
+        API1[API Server 1]
+        API2[API Server 2]
+        API3[API Server 3]
+    end
+
+    subgraph "Cache Layer"
+        Redis[(Redis Cache)]
+    end
+
+    subgraph "Database Layer"
+        DB[(PostgreSQL/MySQL)]
+        AnalyticsDB[(Analytics DB)]
+    end
+
+    subgraph "Services"
+        ShortURL[Short URL Generator]
+        Analytics[Analytics Service]
+    end
+
+    C --> LB
+    LB --> API1
+    LB --> API2
+    LB --> API3
+
+    API1 --> Redis
+    API2 --> Redis
+    API3 --> Redis
+
+    API1 --> DB
+    API2 --> DB
+    API3 --> DB
+
+    API1 --> ShortURL
+    API2 --> ShortURL
+    API3 --> ShortURL
+
+    API1 --> Analytics
+    API2 --> Analytics
+    API3 --> Analytics
+
+    Analytics --> AnalyticsDB`,
+    sequence: `sequenceDiagram
+    actor User
+    participant LB as Load Balancer
+    participant API as API Server
+    participant Cache as Redis Cache
+    participant DB as Database
+    participant Gen as URL Generator
+
+    Note over User,Gen: Create Short URL Flow
+    User->>LB: POST /shorten (long_url)
+    LB->>API: Forward request
+    API->>Gen: Generate short code
+    Gen-->>API: Return short code (abc123)
+    API->>DB: Store mapping (abc123 -> long_url)
+    DB-->>API: Success
+    API->>Cache: Cache mapping
+    Cache-->>API: Cached
+    API-->>User: Return short URL
+
+    Note over User,Gen: Redirect Flow
+    User->>LB: GET /abc123
+    LB->>API: Forward request
+    API->>Cache: Check cache for abc123
+    alt Cache Hit
+        Cache-->>API: Return long_url
+    else Cache Miss
+        API->>DB: Query mapping
+        DB-->>API: Return long_url
+        API->>Cache: Update cache
+    end
+    API-->>User: 302 Redirect to long_url`,
   },
   {
     id: "twitter-feed",
@@ -151,6 +235,103 @@ export const systemDesignProblems: SystemDesignProblem[] = [
       "Notification Service",
       "WebSocket Server",
     ],
+    hld: `graph TB
+    subgraph "Client Applications"
+        RiderApp[Rider Mobile App]
+        DriverApp[Driver Mobile App]
+    end
+
+    subgraph "API Gateway Layer"
+        Gateway[API Gateway]
+    end
+
+    subgraph "WebSocket Layer"
+        WS1[WebSocket Server 1]
+        WS2[WebSocket Server 2]
+    end
+
+    subgraph "Core Services"
+        UserSvc[User Service]
+        DriverSvc[Driver Service]
+        TripSvc[Trip Service]
+        MatchSvc[Matching Service]
+    end
+
+    subgraph "Location Services"
+        LocationSvc[Location Service]
+        GeoSpatial[(GeoSpatial DB<br/>QuadTree/S2)]
+    end
+
+    subgraph "Supporting Services"
+        PaymentSvc[Payment Service]
+        NotifSvc[Notification Service]
+        PricingSvc[Pricing Service]
+    end
+
+    subgraph "Data Layer"
+        UserDB[(User DB)]
+        TripDB[(Trip DB)]
+        Cache[(Redis Cache)]
+    end
+
+    RiderApp --> Gateway
+    DriverApp --> Gateway
+
+    Gateway --> WS1
+    Gateway --> WS2
+
+    WS1 --> LocationSvc
+    WS2 --> LocationSvc
+
+    Gateway --> UserSvc
+    Gateway --> DriverSvc
+    Gateway --> TripSvc
+    Gateway --> MatchSvc
+
+    MatchSvc --> LocationSvc
+    LocationSvc --> GeoSpatial
+
+    TripSvc --> PaymentSvc
+    TripSvc --> NotifSvc
+    TripSvc --> PricingSvc
+
+    UserSvc --> UserDB
+    TripSvc --> TripDB
+    MatchSvc --> Cache`,
+    sequence: `sequenceDiagram
+    actor Rider
+    actor Driver
+    participant Gateway as API Gateway
+    participant Match as Matching Service
+    participant Loc as Location Service
+    participant Trip as Trip Service
+    participant Notif as Notification Service
+    participant Payment as Payment Service
+
+    Note over Rider,Payment: Ride Request Flow
+    Rider->>Gateway: Request ride (pickup location)
+    Gateway->>Match: Find available drivers
+    Match->>Loc: Query drivers within 5km
+    Loc-->>Match: Return nearby drivers (10 drivers)
+    Match->>Match: Apply matching algorithm
+    Match-->>Gateway: Best driver match
+    Gateway->>Notif: Send request to Driver
+    Notif->>Driver: Push notification
+
+    Note over Rider,Payment: Driver Accepts
+    Driver->>Gateway: Accept ride
+    Gateway->>Trip: Create trip record
+    Trip-->>Gateway: Trip ID
+    Gateway->>Notif: Notify Rider
+    Notif->>Rider: Driver on the way
+
+    Note over Rider,Payment: Trip Completion
+    Driver->>Gateway: Complete trip
+    Gateway->>Trip: Update trip status
+    Trip->>Payment: Process payment
+    Payment-->>Trip: Payment confirmed
+    Trip->>Notif: Send receipt
+    Notif->>Rider: Trip completed + Receipt`,
   },
   {
     id: "rate-limiter",

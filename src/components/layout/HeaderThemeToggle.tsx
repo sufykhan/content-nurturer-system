@@ -108,7 +108,27 @@ const HeaderThemeToggle = () => {
                     ? "text-primary"
                     : "text-muted-foreground hover:text-primary"
                 )}>
-                  Problems
+                  DSA
+                </Link>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <Link to="/system-design" className={cn(
+                  "px-4 py-2 text-sm font-medium transition-colors",
+                  isActive('/system-design')
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-primary"
+                )}>
+                  System Design
+                </Link>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <Link to="/lld" className={cn(
+                  "px-4 py-2 text-sm font-medium transition-colors",
+                  isActive('/lld')
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-primary"
+                )}>
+                  LLD
                 </Link>
               </NavigationMenuItem>
               <NavigationMenuItem>
@@ -208,7 +228,21 @@ const HeaderThemeToggle = () => {
               className="text-muted-foreground hover:text-primary transition-colors"
               onClick={toggleMenu}
             >
-              Problems
+              DSA
+            </Link>
+            <Link
+              to="/system-design"
+              className="text-muted-foreground hover:text-primary transition-colors"
+              onClick={toggleMenu}
+            >
+              System Design
+            </Link>
+            <Link
+              to="/lld"
+              className="text-muted-foreground hover:text-primary transition-colors"
+              onClick={toggleMenu}
+            >
+              LLD
             </Link>
             <Link
               to="/progress"
@@ -216,6 +250,13 @@ const HeaderThemeToggle = () => {
               onClick={toggleMenu}
             >
               Progress
+            </Link>
+            <Link
+              to="/submit-problem"
+              className="text-muted-foreground hover:text-primary transition-colors"
+              onClick={toggleMenu}
+            >
+              Submit Problem
             </Link>
             <Link
               to="/about"

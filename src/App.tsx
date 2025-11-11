@@ -25,6 +25,10 @@ import DSAProblemDetailPage from "./pages/DSAProblemDetailPage";
 import DSAProblemSolutionPage from "./pages/DSAProblemSolutionPage";
 import CourseManagementPage from './pages/CourseManagementPage';
 import ProgressDashboard from './pages/ProgressDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import SubmitProblemPage from './pages/SubmitProblemPage';
+import SystemDesignPage from './pages/SystemDesignPage';
+import LLDPage from './pages/LLDPage';
 
 const queryClient = new QueryClient();
 
@@ -57,12 +61,21 @@ const App = () => (
               {/* Progress Dashboard */}
               <Route path="/progress" element={<ProgressDashboard />} />
 
+              {/* System Design & LLD */}
+              <Route path="/system-design" element={<SystemDesignPage />} />
+              <Route path="/low-level-design" element={<LLDPage />} />
+              <Route path="/lld" element={<LLDPage />} />
+
+              {/* Problem Submission */}
+              <Route path="/submit-problem" element={<SubmitProblemPage />} />
+
               {/* Protected routes - require authentication */}
               <Route element={<ProtectedRoute />}>
                 <Route path="/profile" element={<ProfilePage />} />
               </Route>
-              
-              {/* Course Management routes - accessible by admins */}
+
+              {/* Admin routes - accessible by admins */}
+              <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/course-management/:id" element={<CourseManagementPage />} />
             </Routes>
           </Router>
